@@ -37,7 +37,7 @@ final class Tembolok {
             .setCache(buka(c))
             .setUpstreamDataSourceFactory(
                 new DefaultHttpDataSource.Factory()
-                    .setUserAgent("Havana/0.2.0")
+                    .setUserAgent("Havana/" + BuildConfig.VERSION_NAME + "")
                     .setConnectTimeoutMs(10000)
                     .setReadTimeoutMs(20000))
             .setFlags(CacheDataSource.FLAG_IGNORE_CACHE_ON_ERROR);

@@ -12,7 +12,9 @@ final class Jejaring {
     var http = (HttpURLConnection) new URL(alamat).openConnection();
     http.setConnectTimeout(9000);
     http.setReadTimeout(13000);
-    http.setRequestProperty("User-Agent", "Havana/0.2.0 (https://github.com/hairift/Havana)");
+    http.setRequestProperty(
+        "User-Agent",
+        "Havana/" + BuildConfig.VERSION_NAME + " (https://github.com/hairift/Havana)");
     http.setInstanceFollowRedirects(false);
     if (token != null) http.setRequestProperty("Authorization", "Bearer " + token);
     try {

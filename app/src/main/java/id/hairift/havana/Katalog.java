@@ -7,6 +7,26 @@ import java.util.*;
 import org.json.*;
 
 final class Katalog {
+  static String identitas(String artis, String nama) {
+    return Aturan.normal(artis) + "|" + Aturan.judul(nama);
+  }
+
+  static List<Hasil> pilih(
+      List<Hasil> calon, String artis, Set<String> dikenal, boolean lagu, long hari) {
+    var hasil = new ArrayList<Hasil>();
+    var unik = new HashSet<String>();
+    for (var h : calon) {
+      if (!Aturan.normal(h.artis()).equals(Aturan.normal(artis)) || h.nama().trim().isEmpty())
+        continue;
+      String id = identitas(h.artis(), h.nama());
+      if (lagu && (dikenal.contains(id) || !unik.add(id))) continue;
+      hasil.add(h);
+    }
+    if (lagu) Collections.shuffle(hasil, new Random(hari ^ artis.hashCode()));
+    else hasil.sort(Comparator.comparing(Hasil::tanggal).reversed());
+    return hasil.subList(0, Math.min(lagu ? 5 : 1, hasil.size()));
+  }
+
   static List<Hasil> dunia() throws Exception {
     Map<String, Integer> poin = new HashMap<>();
     Map<String, Hasil> unik = new HashMap<>();
@@ -40,7 +60,7 @@ final class Katalog {
     var koneksi = (HttpURLConnection) new URL(alamat).openConnection();
     koneksi.setConnectTimeout(8000);
     koneksi.setReadTimeout(12000);
-    koneksi.setRequestProperty("User-Agent", "Havana/0.2.0");
+    koneksi.setRequestProperty("User-Agent", "Havana/" + BuildConfig.VERSION_NAME + "");
     try (var aliran = koneksi.getInputStream();
         var isi = new ByteArrayOutputStream()) {
       byte[] blok = new byte[8192];
