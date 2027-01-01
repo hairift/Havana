@@ -47,6 +47,10 @@ Ketuk gambar untuk melihat ukuran penuh. Galeri lokal menggunakan berkas audio h
 
 ### Musik daring dan unduhan
 
+| Pilih format | Pantau unduhan | Putar luring |
+|:---:|:---:|:---:|
+| [<img src="docs/img/pilihan-audio.png" width="200" alt="Pilihan MP3, FLAC dan WAV beserta ukurannya">](docs/img/pilihan-audio.png) | [<img src="docs/img/progres-unduhan.png" width="200" alt="Progres 65 persen dan jumlah byte">](docs/img/progres-unduhan.png) | [<img src="docs/img/siap-luring.png" width="200" alt="Satu berkas selesai diputar tanpa koneksi">](docs/img/siap-luring.png) |
+
 Pada versi 0.4.1, perbarui satu daftar akun, buka lagu atau daftar di aplikasi YouTube Music, dan pantau unduhan Havana dari **Koleksi → Unduh**. [Panduan layanan](docs/layanan.md) menjelaskan izin akun, pilihan format dan cara memutar berkas yang sudah lengkap.
 
 | Katalog | Album dan lisensi | Pilihan format |
