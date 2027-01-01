@@ -5,7 +5,9 @@
     <string name="terkecil">Smallest per track</string>
     <string name="terbesar">Largest per track</string>
     <string name="terjadwal">Already downloaded or queued</string>
-    <string name="layananmusik">YouTube Music handles your account, background playback, downloads and audio quality. Background music and music downloads require Premium. If the app is unavailable, the link opens in a browser.</string>
+    <string name="audiohavana">Audio · Havana</string>
+    <string name="izinaudio">Send titles and artists for %1$d entries to Internet Archive to find licensed recordings? Audio comes from Internet Archive. Review matches before linking.</string>
+    <string name="tidakcocok">No matching recording. Link a file from your library.</string>
     <string name="siapluring">Available offline</string>
     <string name="ulangunduh">Retry</string>
 </resources>

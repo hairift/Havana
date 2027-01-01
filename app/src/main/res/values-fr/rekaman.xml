@@ -5,7 +5,9 @@
     <string name="terkecil">Plus petit fichier par titre</string>
     <string name="terbesar">Plus grand fichier par titre</string>
     <string name="terjadwal">En attente ou déjà téléchargé</string>
-    <string name="layananmusik">YouTube Music gère votre compte, la lecture en arrière-plan, les téléchargements et la qualité audio. La musique en arrière-plan et les téléchargements musicaux nécessitent Premium. Si l’application est indisponible, le navigateur s’ouvre.</string>
+    <string name="audiohavana">Audio · Havana</string>
+    <string name="izinaudio">Envoyer les titres et artistes de %1$d entrées à Internet Archive pour rechercher des enregistrements sous licence ? Le son provient d’Internet Archive. Vérifiez les résultats avant de les associer.</string>
+    <string name="tidakcocok">Aucune correspondance. Associez un fichier de votre bibliothèque.</string>
     <string name="siapluring">Disponible hors connexion</string>
     <string name="ulangunduh">Réessayer</string>
 </resources>

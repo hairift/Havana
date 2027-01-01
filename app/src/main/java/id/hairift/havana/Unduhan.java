@@ -101,6 +101,10 @@ final class Unduhan {
   }
 
   void pilih(List<Lagu> daftar) {
+    pilih(daftar, layar::segarkan);
+  }
+
+  void pilih(List<Lagu> daftar, Runnable selesai) {
     var tersisa = new ArrayList<Lagu>();
     for (var lagu : daftar) {
       var nilai = status.get(lagu.alamat());
@@ -137,7 +141,7 @@ final class Unduhan {
                         jumlah == 0
                             ? layar.s(R.string.terjadwal)
                             : layar.s(R.string.unduh) + " · " + jumlah);
-                    layar.segarkan();
+                    selesai.run();
                   };
                 }));
   }

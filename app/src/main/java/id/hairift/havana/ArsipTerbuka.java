@@ -44,6 +44,10 @@ final class ArsipTerbuka {
         "mediatype:audio AND subject:music AND licenseurl:*creativecommons.org* AND title:("
             + teks
             + ")";
+    return telusuri(q);
+  }
+
+  static List<Album> telusuri(String q) throws Exception {
     var data =
         Jejaring.json(
                 ASAL

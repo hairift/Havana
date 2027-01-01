@@ -32,7 +32,7 @@ final class Akun {
 
   private String tujuanGoogle;
 
-  private void imporGoogle(String id) {
+  void imporGoogle(String id) {
     tujuanGoogle = id;
     google(token -> sinkron(false, id, token));
   }
@@ -207,10 +207,10 @@ final class Akun {
           layar.s(R.string.putus),
           "Spotify JSON / YouTube CSV",
           "YouTube · Video",
-          "YouTube Music ↗"
+          "YouTube · " + layar.s(R.string.koleksi)
         },
         i -> {
-          if (i == 6) layar.musikResmi("https://music.youtube.com/library");
+          if (i == 6) layar.pustakaYouTube();
           if (i == 0) imporGoogle("");
           if (i == 1) spotify("");
           if (i == 4) layar.buka(Berkas.ARSIP);
@@ -371,6 +371,7 @@ final class Akun {
                   .putString(spotify ? "profilSpotify" : "profilGoogle", hasil.profil())
                   .apply();
             layar.terimaArsip(hasil.daftar());
+            if (!spotify && kode.isEmpty()) layar.pustakaYouTube();
             if (hasil.terlewat() > 0)
               layar.pesan(
                   layar.s(R.string.sinkron)

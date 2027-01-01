@@ -5,7 +5,9 @@
     <string name="terkecil">Ukuran terkecil per lagu</string>
     <string name="terbesar">Ukuran terbesar per lagu</string>
     <string name="terjadwal">Sudah diunduh atau masuk antrean</string>
-    <string name="layananmusik">Akun, pemutaran latar belakang, unduhan dan kualitas audio dikelola di YouTube Music. Musik memerlukan Premium untuk diputar di latar belakang atau diunduh. Jika aplikasi tidak tersedia, tautan dibuka di peramban.</string>
+    <string name="audiohavana">Audio · Havana</string>
+    <string name="izinaudio">Kirim judul dan artis dari %1$d entri ke Internet Archive untuk mencari rekaman berlisensi? Audio berasal dari Internet Archive. Periksa hasil sebelum memasangkan.</string>
+    <string name="tidakcocok">Tidak ada rekaman yang cocok. Pasangkan berkas dari Koleksi.</string>
     <string name="siapluring">Siap luring</string>
     <string name="ulangunduh">Coba lagi</string>
 </resources>
