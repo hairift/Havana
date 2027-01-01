@@ -1,3 +1,5 @@
+import com.android.build.api.instrumentation.*
+import org.objectweb.asm.*
 plugins { id 'com.android.application' version '9.5.3' }
 android {
     namespace 'id.hairift.havana'
@@ -11,6 +13,7 @@ android {
         versionName '0.7.0'
     }
     compileOptions {
+        coreLibraryDesugaringEnabled true
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
     }
@@ -30,6 +33,7 @@ android {
     }
 }
 dependencies {
+    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.5'
     implementation 'com.github.teamnewpipe:NewPipeExtractor:v0.27.3'
     implementation 'androidx.media3:media3-exoplayer:1.6.1'
     implementation 'androidx.media3:media3-session:1.6.1'
@@ -40,4 +44,35 @@ dependencies {
     implementation 'androidx.media3:media3-exoplayer-dash:1.6.1'
     testImplementation 'org.json:json:20240303'
     testImplementation 'junit:junit:4.13.2'
+}
+
+// Pada Android lama, URLDecoder dan URLEncoder menerima nama charset.
+abstract class PenyesuaiUrl implements AsmClassVisitorFactory<InstrumentationParameters.None> {
+    @Override boolean isInstrumentable(ClassData data) {
+        return data.className.startsWith('org.schabi.newpipe.extractor.')
+    }
+
+    @Override ClassVisitor createClassVisitor(ClassContext konteks, ClassVisitor berikutnya) {
+        return new ClassVisitor(Opcodes.ASM9, berikutnya) {
+            @Override MethodVisitor visitMethod(int akses, String nama, String tipe, String tanda, String[] galat) {
+                def metode = super.visitMethod(akses, nama, tipe, tanda, galat)
+                return new MethodVisitor(Opcodes.ASM9, metode) {
+                    @Override void visitMethodInsn(int kode, String pemilik, String fungsi, String pola, boolean antarmuka) {
+                        if (kode == Opcodes.INVOKESTATIC &&
+                                pemilik in ['java/net/URLDecoder', 'java/net/URLEncoder'] &&
+                                pola == '(Ljava/lang/String;Ljava/nio/charset/Charset;)Ljava/lang/String;') {
+                            super.visitMethodInsn(Opcodes.INVOKEVIRTUAL, 'java/nio/charset/Charset', 'name', '()Ljava/lang/String;', false)
+                            pola = '(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;'
+                        }
+                        super.visitMethodInsn(kode, pemilik, fungsi, pola, antarmuka)
+                    }
+                }
+            }
+        }
+    }
+}
+androidComponents {
+    onVariants(selector().all()) { varian ->
+        varian.instrumentation.transformClassesWith(PenyesuaiUrl, InstrumentationScope.ALL) {}
+    }
 }
