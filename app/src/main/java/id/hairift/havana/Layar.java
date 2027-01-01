@@ -44,6 +44,7 @@ abstract class Layar extends androidx.activity.ComponentActivity {
         teks=terang?0xff18181c:0xfff8f7f2;
         panel=ColorUtils.blendARGB(latar,teks,terang?.065f:.078f);
         redup=ColorUtils.blendARGB(teks,latar,.32f);
+        aksen |= 0xff000000;
         while(ColorUtils.calculateContrast(aksen,latar)<4.5) aksen=ColorUtils.blendARGB(aksen,teks,.12f);
         kontras=ColorUtils.calculateLuminance(aksen)>.35?0xff14151a:Color.WHITE;
         getWindow().setBackgroundDrawable(new ColorDrawable(latar));

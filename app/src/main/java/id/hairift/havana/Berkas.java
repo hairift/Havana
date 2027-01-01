@@ -71,7 +71,7 @@ abstract class Berkas extends Layar {
         Intent pilih=new Intent(kode==CADANGAN?Intent.ACTION_CREATE_DOCUMENT:Intent.ACTION_OPEN_DOCUMENT);
         pilih.setType(kode==AUDIO?"audio/*":kode==CADANGAN?"application/json":"*/*");
         pilih.addCategory(Intent.CATEGORY_OPENABLE);
-        if(kode==AUDIO) pilih.putExtra(Intent.EXTRA_ALLOW_MULTIPLE,true);
+        if(kode==AUDIO) pilih.setType("*/*").putExtra(Intent.EXTRA_MIME_TYPES,new String[]{"audio/*","video/*"}).putExtra(Intent.EXTRA_ALLOW_MULTIPLE,true);
         if(kode==CADANGAN) pilih.putExtra(Intent.EXTRA_TITLE,"Havana.json");
         startActivityForResult(pilih,kode);
     }
