@@ -228,6 +228,10 @@ public final class Utama extends Berkas implements Player.Listener {
 
   @Override
   public void onPlayerError(PlaybackException galat) {
+    Throwable akarGalat = galat;
+    while (akarGalat.getCause() != null) akarGalat = akarGalat.getCause();
+    android.util.Log.w(
+        "Havana", galat.getErrorCodeName() + " / " + akarGalat.getClass().getSimpleName());
     pesan(s(R.string.gagal));
   }
 
@@ -1838,14 +1842,7 @@ public final class Utama extends Berkas implements Player.Listener {
   private List<Katalog.Hasil> cariMusik(String kata, int jenis) throws Exception {
     String id = VideoResmi.id(Uri.parse(kata));
     if (jenis != 0 || id == null) return MusikPublik.cari(kata, jenis);
-    var data = AudioYouTube.baca(id);
-    return Collections.singletonList(
-        new Katalog.Hasil(
-            data.nama(),
-            data.artis(),
-            "https://i.ytimg.com/vi/" + id + "/hqdefault.jpg",
-            AudioYouTube.alamat(id),
-            ""));
+    return Collections.singletonList(MusikPublik.tautan(id));
   }
 
   private void cari() {

@@ -134,6 +134,20 @@ final class MusikPublik {
     return new Beranda(urai(data, false), urai(data, true));
   }
 
+  static Katalog.Hasil tautan(String id) throws Exception {
+    String alamat = AudioYouTube.alamat(id);
+    String url =
+        "https://www.youtube.com/oembed?format=json&url=https%3A%2F%2Fwww.youtube.com%2Fwatch%3Fv%3D"
+            + id;
+    var data = new JSONObject(Jejaring.baca(url, null, null));
+    return new Katalog.Hasil(
+        data.getString("title"),
+        data.optString("author_name", "YouTube"),
+        "https://i.ytimg.com/vi/" + id + "/hqdefault.jpg",
+        alamat,
+        "");
+  }
+
   static List<Katalog.Hasil> cari(String kata, int filter) throws Exception {
     return urai(
         minta("search", new JSONObject().put("query", kata).put("params", FILTER[filter])),
