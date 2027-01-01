@@ -12,6 +12,12 @@ import java.util.concurrent.*;
 import org.json.*;
 
 abstract class Berkas extends Layar {
+  Unduhan unduhan;
+  @Override protected void onCreate(Bundle keadaan){
+     super.onCreate(keadaan);
+     unduhan=new Unduhan(this);
+     unduhan.perbarui();
+  }
   static final int AUDIO = 10, CADANGAN = 11, PULIHKAN = 12, LIRIK = 13;
   final ExecutorService pekerja = Executors.newSingleThreadExecutor();
 
@@ -144,6 +150,7 @@ abstract class Berkas extends Layar {
   @Override
   protected void onActivityResult(int kode, int status, Intent hasil) {
     super.onActivityResult(kode, status, hasil);
+    if(kode!=AUDIO && kode!=CADANGAN && kode!=PULIHKAN && kode!=LIRIK)return;
     if (status != RESULT_OK || hasil == null) return;
     if (kode == AUDIO) {
       audio(hasil, false);
@@ -211,22 +218,4 @@ abstract class Berkas extends Layar {
         });
   }
 
-  void unduh(Lagu lagu) {
-    var permintaan =
-        new DownloadManager.Request(Uri.parse(lagu.alamat()))
-            .setTitle(lagu.judul())
-            .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
-    if (Build.VERSION.SDK_INT >= 29) {
-      String nama = Uri.parse(lagu.alamat()).getLastPathSegment();
-      if (nama == null || nama.isEmpty()) nama = "audio.m4a";
-      permintaan.setDestinationInExternalPublicDir(
-          Environment.DIRECTORY_DOWNLOADS, "Havana/" + nama.replaceAll("[^a-zA-Z0-9._-]", "_"));
-    }
-    try {
-      getSystemService(DownloadManager.class).enqueue(permintaan);
-      pesan(s(R.string.unduh));
-    } catch (RuntimeException gagal) {
-      pesan(s(R.string.gagal));
-    }
-  }
 }

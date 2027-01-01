@@ -30,7 +30,10 @@ final class Tembolok {
       .setFlags(CacheDataSource.FLAG_IGNORE_CACHE_ON_ERROR);
   }
   DefaultMediaSourceFactory sumber(Context c){
-    return new DefaultMediaSourceFactory(new DefaultDataSource.Factory(c,pabrik));
+    return new DefaultMediaSourceFactory(new ResolvingDataSource.Factory(new DefaultDataSource.Factory(c,pabrik),spesifikasi->{
+      var lokal=Unduhan.lokal(c,spesifikasi.uri.toString());
+      return lokal==null?spesifikasi:spesifikasi.withUri(lokal);
+    }));
   }
   boolean diizinkan(String alamat){
     if(!alamat.startsWith("https://")) return true;

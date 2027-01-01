@@ -115,7 +115,7 @@ abstract class Layar extends androidx.activity.ComponentActivity {
     aksen |= 0xff000000;
     while (ColorUtils.calculateContrast(aksen, latar) < 4.5)
       aksen = ColorUtils.blendARGB(aksen, teks, .12f);
-    kontras = ColorUtils.calculateLuminance(aksen) > .35 ? 0xff14151a : Color.WHITE;
+    kontras = ColorUtils.calculateContrast(0xff14151a,aksen)>ColorUtils.calculateContrast(Color.WHITE,aksen) ? 0xff14151a : Color.WHITE;
     getWindow().setBackgroundDrawable(new ColorDrawable(latar));
     androidx.core.view.WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
     var bilah =

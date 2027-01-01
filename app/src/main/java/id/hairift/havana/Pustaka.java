@@ -37,7 +37,7 @@ final class Pustaka {
   List<Lagu> pindai() {
     var hasil = new ArrayList<Lagu>();
     Uri sumber = Media.EXTERNAL_CONTENT_URI;
-    String[] kolom = {
+    String[] kolom = android.os.Build.VERSION.SDK_INT>=30 ? new String[]{Media._ID, Media.TITLE, Media.ARTIST, Media.ALBUM, Media.ALBUM_ID, Media.DURATION,"genre"}:new String[]{
       Media._ID, Media.TITLE, Media.ARTIST, Media.ALBUM, Media.ALBUM_ID, Media.DURATION
     };
     try (var k =
@@ -53,7 +53,7 @@ final class Pustaka {
                 Objects.toString(k.getString(2), ""),
                 Objects.toString(k.getString(3), ""),
                 "content://media/external/audio/albumart/" + k.getLong(4),
-                k.getLong(5)));
+                k.getLong(5),k.getColumnCount()>6?Objects.toString(k.getString(6),""):"","[]"));
       }
     }
     return hasil;
@@ -69,7 +69,7 @@ final class Pustaka {
           Objects.toString(pembaca.extractMetadata(2), ""),
           Objects.toString(pembaca.extractMetadata(1), ""),
           "",
-          Long.parseLong(pembaca.extractMetadata(9)));
+          Long.parseLong(pembaca.extractMetadata(9)),Objects.toString(pembaca.extractMetadata(6),""),"[]");
     } finally {
       pembaca.release();
     }
