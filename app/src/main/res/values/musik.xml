@@ -1,0 +1,14 @@
+<resources>
+    <string name="untukmu">Untukmu</string>
+    <string name="cepat">Putar cepat</string>
+    <string name="semua">Lihat semua</string>
+    <string name="suasana">Suasana</string>
+    <string name="kosongkoleksi">Koleksimu masih kosong</string>
+    <string name="petunjukkoleksi">Simpan lagu favorit, buat daftar putar, atau tambahkan musik dari perangkat.</string>
+    <string name="gagalmuat">Tidak dapat memuat lagu</string>
+    <string name="lainnya">Layanan lain</string>
+    <string name="terakhircari">Terakhir dicari</string>
+    <string name="mainaudio">Putar audio</string>
+    <string name="mulaidengar">Pilih lagu untuk mulai mendengarkan</string>
+    <string name="memuatmusik">Memuat musik…</string>
+</resources>

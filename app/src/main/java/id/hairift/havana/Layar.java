@@ -3,6 +3,7 @@ package id.hairift.havana;
 import static android.view.ViewGroup.LayoutParams.*;
 
 import android.app.*;
+import android.content.res.ColorStateList;
 import android.graphics.*;
 import android.graphics.drawable.*;
 import android.os.*;
@@ -11,6 +12,10 @@ import android.view.*;
 import android.widget.*;
 import androidx.core.graphics.ColorUtils;
 import com.bumptech.glide.Glide;
+import com.google.android.material.bottomnavigation.BottomNavigationView;
+import com.google.android.material.button.MaterialButton;
+import com.google.android.material.chip.Chip;
+import com.google.android.material.navigation.NavigationBarView;
 import java.util.*;
 
 abstract class Layar extends androidx.activity.ComponentActivity {
@@ -207,14 +212,95 @@ abstract class Layar extends androidx.activity.ComponentActivity {
     induk.addView(t);
   }
 
-  TextView tombol(String nama, boolean utama, Runnable aksi) {
-    var t = label(nama, 15, utama ? kontras : teks, true);
-    t.setGravity(Gravity.CENTER);
+  MaterialButton tombol(String nama, boolean utama, Runnable aksi) {
+    var t = new MaterialButton(this);
+    t.setText(nama);
+    t.setAllCaps(false);
+    t.setMaxLines(1);
+    t.setEllipsize(TextUtils.TruncateAt.END);
+    t.setLetterSpacing(0);
+    t.setTextSize(14);
+    t.setInsetTop(0);
+    t.setInsetBottom(0);
     t.setMinHeight(dp(48));
-    t.setBackground(bentuk(utama ? aksen : panel, 26));
-    jarak(t, 16, 8);
+    t.setMinimumWidth(0);
+    t.setMinWidth(0);
+    t.setCornerRadius(dp(23));
+    t.setElevation(0);
+    t.setStateListAnimator(null);
+    t.setBackgroundTintList(ColorStateList.valueOf(utama ? aksen : panel));
+    t.setTextColor(utama ? kontras : teks);
+    jarak(t, 14, 8);
     klik(t, aksi);
     return t;
+  }
+
+  Chip cip(String nama, boolean dipilih, Runnable aksi) {
+    var c = new Chip(this);
+    c.setText(nama);
+    c.setTextSize(14);
+    c.setTextColor(dipilih ? kontras : teks);
+    c.setChipBackgroundColor(ColorStateList.valueOf(dipilih ? aksen : panel));
+    c.setChipStrokeWidth(0);
+    c.setChipMinHeight(dp(36));
+    c.setEnsureMinTouchTargetSize(true);
+    c.setCheckable(true);
+    c.setCheckedIconVisible(false);
+    c.setChecked(dipilih);
+    klik(c, aksi);
+    return c;
+  }
+
+  LinearLayout rel(LinearLayout induk) {
+    var geser = new HorizontalScrollView(this);
+    geser.setHorizontalScrollBarEnabled(false);
+    var jalur = grup(true);
+    jalur.setGravity(Gravity.TOP);
+    geser.addView(jalur);
+    induk.addView(geser, MATCH_PARENT, WRAP_CONTENT);
+    return jalur;
+  }
+
+  void bilah(
+      LinearLayout induk,
+      int[] menu,
+      int[] simbol,
+      int aktif,
+      java.util.function.IntConsumer pindah) {
+    var nav = new BottomNavigationView(this);
+    nav.setLabelVisibilityMode(NavigationBarView.LABEL_VISIBILITY_LABELED);
+    nav.setItemHorizontalTranslationEnabled(false);
+    nav.setBackgroundColor(latar);
+    nav.setElevation(0);
+    nav.setItemIconSize(dp(24));
+    nav.setItemActiveIndicatorEnabled(true);
+    nav.setItemActiveIndicatorWidth(dp(60));
+    nav.setItemActiveIndicatorHeight(dp(32));
+    nav.setItemActiveIndicatorColor(ColorStateList.valueOf(aksen));
+    int[][] status = {{android.R.attr.state_checked}, {}};
+    nav.setItemIconTintList(new ColorStateList(status, new int[] {kontras, redup}));
+    nav.setItemTextColor(new ColorStateList(status, new int[] {teks, redup}));
+    for (int i = 0; i < menu.length; i++)
+      nav.getMenu()
+          .add(0, menu[i], i, menu[i] == R.string.jelajah ? "Vibes" : s(menu[i]))
+          .setIcon(simbol[i]);
+    nav.setSelectedItemId(aktif);
+    nav.setOnItemSelectedListener(
+        item -> {
+          if (item.getItemId() != aktif) pindah.accept(item.getItemId());
+          return true;
+        });
+    androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(nav, (v, inset) -> inset);
+    induk.addView(nav, MATCH_PARENT, WRAP_CONTENT);
+  }
+
+  void bagian(LinearLayout induk, String nama, Runnable semua) {
+    spasi(induk, 15);
+    var r = baris(induk);
+    r.setMinimumHeight(dp(44));
+    isi(r, label(nama, 21, teks, true));
+    if (semua != null) ikon(r, R.drawable.maju, R.string.semua, 44, aksen, semua);
+    spasi(induk, 5);
   }
 
   void aksi(LinearLayout grup, String nama, Runnable aksi) {
@@ -237,7 +323,7 @@ abstract class Layar extends androidx.activity.ComponentActivity {
 
   ImageView sampul(Lagu lagu, int ukuran) {
     var gambar = new ImageView(this);
-    gambar.setBackground(bentuk(panel, ukuran > 100 ? 28 : 12));
+    gambar.setBackground(bentuk(panel, ukuran > 100 ? 18 : 10));
     gambar.setClipToOutline(true);
     gambar.setScaleType(ImageView.ScaleType.CENTER_CROP);
     var ilustrasi = new Sampul(lagu.album().isEmpty() ? lagu.judul() : lagu.album());

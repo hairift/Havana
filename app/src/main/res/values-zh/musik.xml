@@ -1,0 +1,14 @@
+<resources>
+    <string name="untukmu">为你推荐</string>
+    <string name="cepat">快速选曲</string>
+    <string name="semua">查看全部</string>
+    <string name="suasana">心情</string>
+    <string name="kosongkoleksi">音乐库为空</string>
+    <string name="petunjukkoleksi">收藏歌曲、创建歌单或从设备添加音乐。</string>
+    <string name="gagalmuat">无法加载音乐</string>
+    <string name="lainnya">其他服务</string>
+    <string name="terakhircari">最近搜索</string>
+    <string name="mainaudio">播放音频</string>
+    <string name="mulaidengar">选择一首歌曲开始收听</string>
+    <string name="memuatmusik">正在加载音乐…</string>
+</resources>

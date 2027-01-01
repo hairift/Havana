@@ -117,6 +117,36 @@ final class Unduhan {
   }
 
   private void pilihFormat(List<Lagu> daftar, Runnable selesai) {
+    if (daftar.stream()
+        .anyMatch(
+            l -> AudioYouTube.sumber(l.alamat()) && l.format().equals("[]") && !ada(l.alamat()))) {
+      layar.pesan(layar.s(R.string.memuatmusik));
+      layar.jalankan(
+          () -> {
+            var siap = new ArrayList<Lagu>();
+            for (var l : daftar) {
+              if (!AudioYouTube.sumber(l.alamat()) || !l.format().equals("[]") || ada(l.alamat()))
+                siap.add(l);
+              else
+                try {
+                  String id = Uri.parse(l.alamat()).getQueryParameter("v");
+                  siap.add(AudioYouTube.lagu(id, AudioYouTube.baca(id)));
+                } catch (Exception gagal) {
+                  /* Abaikan video yang tidak lagi tersedia. */
+                }
+            }
+            return () -> {
+              if (siap.isEmpty()) {
+                layar.pesan(layar.s(R.string.tidakcocok));
+                return;
+              }
+              for (var lagu : siap) layar.pustaka.koleksi.replace(lagu.alamat(), lagu);
+              layar.pustaka.simpan();
+              pilihFormat(siap, selesai);
+            };
+          });
+      return;
+    }
     var tersisa = new ArrayList<Lagu>();
     for (var lagu : daftar) {
       var nilai = status.get(lagu.alamat());

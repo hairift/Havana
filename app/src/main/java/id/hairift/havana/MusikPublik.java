@@ -7,7 +7,7 @@ import java.util.*;
 import java.util.regex.*;
 import org.json.*;
 
-/** Metadata publik. Pemutaran tetap melalui pemutar resmi penyedia. */
+/** Metadata publik untuk beranda, pencarian dan antrean. */
 final class MusikPublik {
   private MusikPublik() {}
 
@@ -111,7 +111,13 @@ final class MusikPublik {
         String foto = "";
         if (gambar != null && gambar.optJSONArray("thumbnails") != null) {
           var list = gambar.optJSONArray("thumbnails");
-          if (list.optJSONObject(0) != null) foto = list.optJSONObject(0).optString("url", "");
+          for (int j = 0; j < list.length(); j++) {
+            var ukuran = list.optJSONObject(j);
+            if (ukuran != null && ukuran.optString("url").startsWith("https://")) {
+              foto = ukuran.optString("url");
+              if (ukuran.optInt("width") >= 480) break;
+            }
+          }
         }
         unik.putIfAbsent(
             alamat,
@@ -119,6 +125,13 @@ final class MusikPublik {
       }
     }
     return new ArrayList<>(unik.values());
+  }
+
+  record Beranda(List<Katalog.Hasil> lagu, List<Katalog.Hasil> daftar) {}
+
+  static Beranda beranda() throws Exception {
+    JSONObject data = minta("browse", new JSONObject().put("browseId", "FEmusic_home"));
+    return new Beranda(urai(data, false), urai(data, true));
   }
 
   static List<Katalog.Hasil> cari(String kata, int filter) throws Exception {
