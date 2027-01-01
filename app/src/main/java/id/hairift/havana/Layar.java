@@ -328,13 +328,23 @@ abstract class Layar extends androidx.activity.ComponentActivity {
     gambar.setScaleType(ImageView.ScaleType.CENTER_CROP);
     var ilustrasi = new Sampul(lagu.album().isEmpty() ? lagu.judul() : lagu.album());
     if (lagu.gambar().isEmpty()) gambar.setImageDrawable(ilustrasi);
-    else
-      Glide.with(this)
-          .load(lagu.gambar())
-          .placeholder(ilustrasi)
-          .error(ilustrasi)
-          .centerCrop()
-          .into(gambar);
+    else {
+      String sumber = lagu.gambar();
+      var glide = Glide.with(this);
+      var asli = glide.load(sumber).centerCrop().error(ilustrasi);
+      if (ukuran > 100
+          && sumber.matches(
+              "https://[a-z0-9.-]+[.](googleusercontent[.]com|ggpht[.]com)/.*=w[0-9]+-h[0-9]+.*")) {
+        var besar = sumber.replaceFirst("=w[0-9]+-h[0-9]+", "=w640-h640");
+        glide
+            .load(besar)
+            .placeholder(ilustrasi)
+            .thumbnail(asli.clone())
+            .error(asli)
+            .centerCrop()
+            .into(gambar);
+      } else asli.placeholder(ilustrasi).into(gambar);
+    }
     return gambar;
   }
 

@@ -258,7 +258,10 @@ public final class Utama extends Berkas implements Player.Listener {
                 });
           }
           if (halaman == R.string.jelajah && jelajah != null) {
-            if (aktif() != null && racikan.contains(aktif())) {
+            if (aktif() != null
+                && racikan.contains(aktif())
+                && jelajah.getScrollState()
+                    == androidx.viewpager2.widget.ViewPager2.SCROLL_STATE_IDLE) {
               menggulir = true;
               jelajah.setCurrentItem(racikan.indexOf(aktif()), false);
               menggulir = false;
@@ -635,6 +638,7 @@ public final class Utama extends Berkas implements Player.Listener {
                 && halaman == R.string.jelajah
                 && indeks != mesin.getCurrentMediaItemIndex()) {
               mesin.seekToDefaultPosition(indeks);
+              if (mesin.getPlaybackState() == Player.STATE_IDLE) mesin.prepare();
               mesin.play();
             }
           }
@@ -1831,6 +1835,19 @@ public final class Utama extends Berkas implements Player.Listener {
         });
   }
 
+  private List<Katalog.Hasil> cariMusik(String kata, int jenis) throws Exception {
+    String id = VideoResmi.id(Uri.parse(kata));
+    if (jenis != 0 || id == null) return MusikPublik.cari(kata, jenis);
+    var data = AudioYouTube.baca(id);
+    return Collections.singletonList(
+        new Katalog.Hasil(
+            data.nama(),
+            data.artis(),
+            "https://i.ytimg.com/vi/" + id + "/hqdefault.jpg",
+            AudioYouTube.alamat(id),
+            ""));
+  }
+
   private void cari() {
     var wadah = baris(isi);
     wadah.setBackground(bentuk(panel, 28));
@@ -1842,6 +1859,9 @@ public final class Utama extends Berkas implements Player.Listener {
     input.setTextColor(teks);
     input.setTextSize(16);
     input.setSingleLine();
+    input.setInputType(
+        android.text.InputType.TYPE_CLASS_TEXT
+            | android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
     input.setBackground(null);
     input.setMinHeight(dp(55));
     input.setImeOptions(android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH);
@@ -2008,7 +2028,7 @@ public final class Utama extends Berkas implements Player.Listener {
                   katalogDaring.execute(
                       () -> {
                         try {
-                          var daftar = MusikPublik.cari(kata, jenis);
+                          var daftar = cariMusik(kata, jenis);
                           runOnUiThread(
                               () -> {
                                 if (isDestroyed()
