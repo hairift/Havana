@@ -1,0 +1,8 @@
+<resources>
+    <string name="pasangkan">Match recording</string>
+    <string name="lepas">Unlink recording</string>
+    <string name="latar">Play library</string>
+    <string name="terkecil">Smallest per track</string>
+    <string name="terbesar">Largest per track</string>
+    <string name="terjadwal">Already downloaded or queued</string>
+</resources>

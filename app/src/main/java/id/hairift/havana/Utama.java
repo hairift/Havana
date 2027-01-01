@@ -803,14 +803,23 @@ public final class Utama extends Berkas implements Player.Listener {
     boolean daring = lagu.alamat().startsWith("https://");
     if (daring) {
       opsi.add(s(R.string.unduh));
-      if (unduhan.ada(lagu.alamat())) opsi.add(s(R.string.hapus) + " · " + s(R.string.unduh));
+      if (unduhan.ada(lagu.alamat())) {
+        opsi.add(s(R.string.hapus) + " · " + s(R.string.unduh));
+        opsi.add(unduhan.rincian(lagu.alamat()));
+      }
     }
+    int varian = opsi.size();
+    if (daring) opsi.add(s(R.string.putar) + " · " + s(R.string.format));
     if (lagu.alamat().startsWith("content://media/external/audio/media/"))
       opsi.add(s(R.string.asli));
     pilih(
         lagu.judul(),
         opsi.toArray(new String[0]),
         i -> {
+          if (daring && i == varian) {
+            putarVarian(lagu);
+            return;
+          }
           if (i == 0) pustaka.balik("suka", lagu.alamat());
           if (i == 1)
             mesin.addMediaItem(
@@ -847,6 +856,10 @@ public final class Utama extends Berkas implements Player.Listener {
             }
           }
           if (i == 9 && daring) unduhan.hapus(lagu.alamat());
+          if (i == 10 && daring) {
+            pesan(unduhan.rincian(lagu.alamat()));
+            return;
+          }
           if (i == 8 && daring) unduhan.pilih(Collections.singletonList(lagu));
           else if (i == 8 && !daring && Build.VERSION.SDK_INT < 30) {
             hapusAsli = lagu.alamat();
@@ -1042,6 +1055,7 @@ public final class Utama extends Berkas implements Player.Listener {
                             .remove("luar:" + kunci)
                             .remove("hasil:" + kunci)
                             .remove("asal:" + kunci)
+                            .remove("akun:" + kunci)
                             .apply();
                         kembali();
                       })
@@ -1070,7 +1084,13 @@ public final class Utama extends Berkas implements Player.Listener {
       info.addView(label(lagu.judul().isEmpty() ? lagu.url() : lagu.judul(), 16, teks, true));
       if (!lagu.artis().isEmpty()) info.addView(label(lagu.artis(), 13, redup, false));
       isi(baris, info);
-      baris.addView(label("↗", 18, aksen, false));
+      ikon(
+          baris,
+          R.drawable.opsi,
+          R.string.pasangkan,
+          44,
+          aksen,
+          () -> kaitkan(lagu.url(), lagu.judul()));
       klik(
           baris,
           () -> {
@@ -1815,7 +1835,93 @@ public final class Utama extends Berkas implements Player.Listener {
           .show();
   }
 
+  private void putarVarian(Lagu lagu) {
+    var pilihan = Unduhan.format(lagu, s(R.string.asalsumber));
+    if (pilihan.isEmpty()) {
+      putar(Collections.singletonList(lagu), 0);
+      return;
+    }
+    pilih(
+        s(R.string.format),
+        pilihan.stream()
+            .map(
+                f ->
+                    f.nama()
+                        + (f.ukuran() > 0
+                            ? " · " + android.text.format.Formatter.formatFileSize(this, f.ukuran())
+                            : ""))
+            .toArray(String[]::new),
+        i -> {
+          mesin.setMediaItem(lagu.mediaDari(pilihan.get(i).alamat()));
+          mesin.prepare();
+          mesin.play();
+          bukaHalaman(R.string.putar);
+        });
+  }
+
+  private void kaitkan(String url, String nama) {
+    if (pustaka.koleksi.isEmpty()) {
+      tambah();
+      return;
+    }
+    var lagu = new ArrayList<>(pustaka.koleksi.values());
+    var opsi = new ArrayList<String>();
+    for (var l : lagu) opsi.add(l.judul() + " · " + l.artis() + " · " + l.album());
+    if (!pref("rekaman:" + url, "").isEmpty()) opsi.add(s(R.string.lepas));
+    pilih(
+        nama,
+        opsi.toArray(new String[0]),
+        i -> {
+          var editor = pustaka.data.edit();
+          if (i == lagu.size()) editor.remove("rekaman:" + url);
+          else editor.putString("rekaman:" + url, lagu.get(i).alamat());
+          editor.apply();
+          if (halaman == R.string.opsi && !kunci.isEmpty()) pustaka.cocokkan(kunci);
+          segarkan();
+        });
+  }
+
+  private void menuRekaman(Katalog.Hasil h, Lagu lagu) {
+    var opsi = new ArrayList<String>();
+    opsi.add(s(R.string.tautan));
+    opsi.add(s(R.string.pasangkan));
+    if (lagu != null) {
+      opsi.add(s(R.string.latar) + " · " + lagu.judul());
+      if (lagu.alamat().startsWith("https://")) {
+        opsi.add(s(R.string.unduh));
+        opsi.add(s(R.string.format));
+      }
+    }
+    pilih(
+        h.nama(),
+        opsi.toArray(new String[0]),
+        i -> {
+          switch (i) {
+            case 0 -> tautan(h.tautan());
+            case 1 -> kaitkan(h.tautan(), h.nama());
+            case 2 -> putar(Collections.singletonList(lagu), 0);
+            case 3 -> unduhan.pilih(Collections.singletonList(lagu));
+            case 4 -> putarVarian(lagu);
+          }
+        });
+  }
+
   private void katalog() {
+    var indeks = pustaka.padanan();
+    var padanan = indeks.dariKatalog(temuan);
+    if (!padanan.isEmpty()) {
+      var kontrol = baris(isi);
+      isi(
+          kontrol,
+          tombol(
+              s(R.string.latar) + " · " + padanan.size() + "/" + temuan.size(),
+              false,
+              () -> putar(padanan, 0)));
+      if (padanan.stream().anyMatch(l -> l.alamat().startsWith("https://"))) {
+        spasi(kontrol, 6);
+        isi(kontrol, tombol(s(R.string.unduh), false, () -> unduhan.pilih(padanan)));
+      }
+    }
     if (!temuan.isEmpty() && VideoResmi.id(Uri.parse(temuan.get(0).tautan())) != null) {
       var kontrol = baris(isi);
       isi(kontrol, tombol(s(R.string.putar), true, () -> putarVideo(temuan, false)));
@@ -1843,6 +1949,12 @@ public final class Utama extends Berkas implements Player.Listener {
       kolom.addView(label(hasil.nama(), 16, teks, true));
       kolom.addView(label(hasil.artis() + "  " + hasil.tanggal(), 13, redup, false));
       isi(baris, kolom);
+      if (VideoResmi.id(Uri.parse(hasil.tautan())) != null) {
+        Lagu padan = indeks.cari(hasil.tautan(), hasil.nama(), hasil.artis());
+        if (padan != null)
+          kolom.addView(label(s(R.string.koleksi) + " · " + padan.album(), 12, aksen, false));
+        ikon(baris, R.drawable.opsi, R.string.opsi, 44, redup, () -> menuRekaman(hasil, padan));
+      }
       klik(
           baris,
           () -> {

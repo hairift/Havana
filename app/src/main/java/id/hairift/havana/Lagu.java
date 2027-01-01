@@ -19,6 +19,17 @@ record Lagu(
 
   MediaItem media(android.content.Context c) {
     String sumber = c.getSharedPreferences("unduhan", 0).getString("berkas:" + alamat, alamat);
+    if (sumber.equals(alamat)
+        && alamat.startsWith("https://")
+        && !format.equals("[]")
+        && "hemat".equals(c.getSharedPreferences("pustaka", 0).getString("jaringan", "otomatis"))) {
+      var pilihan = Unduhan.format(this, "");
+      if (!pilihan.isEmpty()) sumber = Unduhan.berdasarkanUkuran(pilihan, true).alamat();
+    }
+    return mediaDari(sumber);
+  }
+
+  MediaItem mediaDari(String sumber) {
     var info = new MediaMetadata.Builder().setTitle(judul).setArtist(artis).setAlbumTitle(album);
     if (!gambar.isEmpty()) info.setArtworkUri(Uri.parse(gambar));
     return new MediaItem.Builder()

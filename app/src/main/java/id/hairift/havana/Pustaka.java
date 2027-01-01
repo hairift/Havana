@@ -124,18 +124,20 @@ final class Pustaka {
     ubah("riwayat", riwayat.subList(0, Math.min(riwayat.size(), 10000)));
   }
 
+  Padanan padanan() {
+    return new Padanan(koleksi, tautan -> data.getString("rekaman:" + tautan, ""));
+  }
+
   void cocokkan(String kunci) {
     List<String> sumber = daftar("luar:" + kunci);
-    if (sumber.isEmpty()) return;
+    if (sumber.isEmpty() && !data.contains("luar:" + kunci)) return;
     var cocok = new ArrayList<String>();
+    var indeks = padanan();
     for (String teks : sumber)
       try {
         var entri = Penyedia.Entri.baca(teks);
-        for (var lagu : koleksi.values())
-          if (Aturan.cocok(lagu.judul(), lagu.artis(), entri.judul(), entri.artis())) {
-            cocok.add(lagu.alamat());
-            break;
-          }
+        var lagu = indeks.cari(entri.url(), entri.judul(), entri.artis());
+        if (lagu != null) cocok.add(lagu.alamat());
       } catch (JSONException diabaikan) {
         /* Lewati metadata yang tidak lengkap. */
       }

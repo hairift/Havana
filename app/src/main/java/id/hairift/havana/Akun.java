@@ -189,12 +189,20 @@ final class Akun {
     return true;
   }
 
+  private String label(boolean spotify) {
+    String nama = layar.pref(spotify ? "profilSpotify" : "profilGoogle", "");
+    return (spotify ? "Spotify" : "YouTube")
+        + " · "
+        + layar.s(R.string.sinkron)
+        + (nama.isEmpty() ? "" : " · " + nama);
+  }
+
   void menu() {
     layar.pilih(
         layar.s(R.string.imporakun),
         new String[] {
-          "YouTube · " + layar.s(R.string.sinkron),
-          "Spotify · " + layar.s(R.string.sinkron),
+          label(false),
+          label(true),
           "URL · Spotify / YouTube",
           layar.s(R.string.putus),
           "Spotify JSON / YouTube CSV",
@@ -215,15 +223,20 @@ final class Akun {
           if (i == 3) {
             status = rahasia = null;
             lanjut = null;
-            layar.pustaka.data.edit().remove("spotifyId").apply();
+            tujuanGoogle = null;
             layar.pilih(
                 layar.s(R.string.putus),
                 new String[] {"Google", "Spotify"},
-                j ->
-                    layar.tautan(
-                        j == 0
-                            ? "https://myaccount.google.com/connections"
-                            : "https://www.spotify.com/account/apps/"));
+                j -> {
+                  var editor = layar.pustaka.data.edit();
+                  if (j == 0) editor.remove("profilGoogle");
+                  else editor.remove("profilSpotify").remove("spotifyId");
+                  editor.apply();
+                  layar.tautan(
+                      j == 0
+                          ? "https://myaccount.google.com/connections"
+                          : "https://www.spotify.com/account/apps/");
+                });
           }
         });
   }
@@ -322,14 +335,43 @@ final class Akun {
     layar.pesan(layar.s(R.string.sinkron) + " …");
     layar.jalankan(
         () -> {
-          List<Penyedia.Daftar> hasil = Penyedia.impor(spotify, kode, token);
-          return () -> layar.terimaArsip(hasil);
+          var hasil = Penyedia.impor(spotify, kode, url -> Jejaring.json(url, token));
+          return () -> {
+            if (kode.isEmpty())
+              layar
+                  .pustaka
+                  .data
+                  .edit()
+                  .putString(spotify ? "profilSpotify" : "profilGoogle", hasil.profil())
+                  .apply();
+            layar.terimaArsip(hasil.daftar());
+            if (hasil.terlewat() > 0)
+              layar.pesan(
+                  layar.s(R.string.sinkron)
+                      + " · "
+                      + hasil.daftar().size()
+                      + " ✓ · "
+                      + hasil.terlewat()
+                      + " !");
+          };
         });
   }
 
   void terima(List<Penyedia.Daftar> hasil) {
     for (var daftar : hasil) {
       String nama = daftar.nama();
+      if (!daftar.sumber().isEmpty()) {
+        var sebelumnya = layar.pustaka.daftar("daftar");
+        for (String lama : sebelumnya) {
+          if (daftar.sumber().equals(layar.pref("akun:p:" + lama, ""))) {
+            nama = lama;
+            break;
+          }
+        }
+        String asal = layar.pref("akun:p:" + nama, "");
+        if (!asal.isEmpty() && !asal.equals(daftar.sumber())) nama += " · " + daftar.sumber();
+        layar.pustaka.data.edit().putString("akun:p:" + nama, daftar.sumber()).apply();
+      }
       if (!layar.pustaka.daftar("daftar").contains(nama)) layar.pustaka.balik("daftar", nama);
       var isi = new ArrayList<String>();
       for (var lagu : daftar.isi()) isi.add(lagu.simpan());

@@ -37,7 +37,9 @@ final class Unduhan {
       for (int i = 0; i < pilihan.length(); i++) {
         JSONObject sumber = pilihan.getJSONObject(i);
         String alamat = sumber.getString("url"), nama = sumber.getString("format");
-        if (!alamat.startsWith("https://") || nama.isEmpty()) continue;
+        if (!alamat.startsWith("https://")
+            || nama.isEmpty()
+            || alamat.toLowerCase(Locale.ROOT).matches(".*[.](m3u8|mpd)([?].*)?")) continue;
         long laju = sumber.optLong("kbps", 0);
         hasil.add(
             new Format(
@@ -51,58 +53,96 @@ final class Unduhan {
     return hasil;
   }
 
-  void pilih(List<Lagu> daftar) {
-    String asal = layar.s(R.string.asalsumber);
-    List<Lagu> sumber = new ArrayList<>();
-    List<String> pilihan = new ArrayList<>();
-    for (var lagu : daftar) {
-      if (!lagu.alamat().startsWith("https://")) continue;
-      var nama = new ArrayList<String>();
-      for (var f : format(lagu, asal)) nama.add(f.nama());
-      if (nama.isEmpty()) continue;
-      if (sumber.isEmpty()) pilihan.addAll(nama);
-      else pilihan.retainAll(nama);
-      sumber.add(lagu);
+  record Paket(String nama, Map<Lagu, Format> isi) {
+    long ukuran() {
+      long hasil = 0;
+      for (var f : isi.values()) {
+        if (f.ukuran() <= 0 || Long.MAX_VALUE - hasil < f.ukuran()) return 0;
+        hasil += f.ukuran();
+      }
+      return hasil;
     }
+  }
+
+  static Format berdasarkanUkuran(List<Format> semua, boolean kecil) {
+    Format hasil = null;
+    for (Format f : semua) {
+      if (f.ukuran() <= 0) continue;
+      if (hasil == null || (kecil ? f.ukuran() < hasil.ukuran() : f.ukuran() > hasil.ukuran()))
+        hasil = f;
+    }
+    return hasil == null ? semua.get(0) : hasil;
+  }
+
+  static List<Paket> paket(List<Lagu> daftar, String asal, String kecil, String besar) {
+    var grup = new LinkedHashMap<String, Map<Lagu, Format>>();
+    var hemat = new LinkedHashMap<Lagu, Format>();
+    var lengkap = new LinkedHashMap<Lagu, Format>();
+    var unik = new HashSet<String>();
+    for (var lagu : daftar) {
+      if (!lagu.alamat().startsWith("https://") || !unik.add(lagu.alamat())) continue;
+      var pilihan = format(lagu, asal);
+      if (pilihan.isEmpty()) continue;
+      for (var f : pilihan)
+        grup.computeIfAbsent(f.nama(), k -> new LinkedHashMap<>()).putIfAbsent(lagu, f);
+      hemat.put(lagu, berdasarkanUkuran(pilihan, true));
+      lengkap.put(lagu, berdasarkanUkuran(pilihan, false));
+    }
+    var hasil = new ArrayList<Paket>();
+    for (var grupFormat : grup.entrySet())
+      if (grupFormat.getValue().size() == hemat.size())
+        hasil.add(new Paket(grupFormat.getKey(), grupFormat.getValue()));
+    if (hemat.size() > 1) {
+      if (!grup.containsValue(hemat)) hasil.add(new Paket(kecil, hemat));
+      if (!hemat.equals(lengkap) && !grup.containsValue(lengkap))
+        hasil.add(new Paket(besar, lengkap));
+    }
+    return hasil;
+  }
+
+  void pilih(List<Lagu> daftar) {
+    var tersisa = new ArrayList<Lagu>();
+    for (var lagu : daftar) {
+      var nilai = status.get(lagu.alamat());
+      if (!ada(lagu.alamat()) || nilai == null || nilai.kode() == DownloadManager.STATUS_FAILED)
+        tersisa.add(lagu);
+    }
+    var pilihan =
+        paket(
+            tersisa,
+            layar.s(R.string.asalsumber),
+            layar.s(R.string.terkecil),
+            layar.s(R.string.terbesar));
     if (pilihan.isEmpty()) {
-      layar.pesan(layar.s(R.string.hasil));
+      layar.pesan(tersisa.isEmpty() ? layar.s(R.string.terjadwal) : layar.s(R.string.hasil));
       return;
     }
     var opsi = new ArrayList<String>();
-    for (String nama : pilihan) {
-      long jumlah = 0;
-      boolean lengkap = true;
-      for (var lagu : sumber)
-        for (var f : format(lagu, asal))
-          if (f.nama().equals(nama)) {
-            jumlah += f.ukuran();
-            if (f.ukuran() <= 0) lengkap = false;
-            break;
-          }
-      opsi.add(nama + (lengkap ? " · ≈ " + Formatter.formatFileSize(layar, jumlah) : ""));
-    }
+    for (var p : pilihan)
+      opsi.add(
+          p.nama() + (p.ukuran() > 0 ? " · ≈ " + Formatter.formatFileSize(layar, p.ukuran()) : ""));
     layar.pilih(
-        layar.s(R.string.format) + " · " + sumber.size() + "/" + daftar.size(),
+        layar.s(R.string.format) + " · " + pilihan.get(0).isi().size() + "/" + daftar.size(),
         opsi.toArray(new String[0]),
         i ->
             layar.jalankan(
                 () -> {
+                  periksa();
                   int masuk = 0;
-                  for (var lagu : sumber)
-                    for (var f : format(lagu, asal))
-                      if (f.nama().equals(pilihan.get(i))) {
-                        if (mulai(lagu, f)) masuk++;
-                        break;
-                      }
+                  for (var entri : pilihan.get(i).isi().entrySet())
+                    if (mulai(entri.getKey(), entri.getValue())) masuk++;
                   int jumlah = masuk;
                   return () -> {
-                    layar.pesan(layar.s(R.string.unduh) + " · " + jumlah);
+                    layar.pesan(
+                        jumlah == 0
+                            ? layar.s(R.string.terjadwal)
+                            : layar.s(R.string.unduh) + " · " + jumlah);
                     layar.segarkan();
                   };
                 }));
   }
 
-  private boolean mulai(Lagu lagu, Format f) {
+  private synchronized boolean mulai(Lagu lagu, Format f) {
     String id = lagu.alamat();
     if (data.contains(id)
         && (!status.containsKey(id) || status.get(id).kode() != DownloadManager.STATUS_FAILED))
@@ -131,7 +171,18 @@ final class Unduhan {
       else
         permintaan.setDestinationInExternalFilesDir(layar, Environment.DIRECTORY_DOWNLOADS, nama);
       long kode = pengelola.enqueue(permintaan);
-      data.edit().putLong(id, kode).apply();
+      long lama = data.getLong(id, -1);
+      data.edit()
+          .putLong(id, kode)
+          .putString("jenis:" + id, f.nama())
+          .remove("berkas:" + id)
+          .apply();
+      if (lama >= 0)
+        try {
+          pengelola.remove(lama);
+        } catch (RuntimeException diabaikan) {
+          /* Entri sebelumnya sudah tidak tersedia. */
+        }
       status.put(id, new Status(DownloadManager.STATUS_PENDING, 0, -1));
       return true;
     } catch (RuntimeException gagal) {
@@ -152,7 +203,7 @@ final class Unduhan {
         });
   }
 
-  private void periksa() {
+  private synchronized void periksa() {
     var alamat = new HashMap<Long, String>();
     for (var entri : data.getAll().entrySet())
       if (entri.getValue() instanceof Long id) alamat.put(id, entri.getKey());
@@ -176,7 +227,7 @@ final class Unduhan {
       for (String id : alamat.values()) {
         var editor = data.edit();
         if (!baru.containsKey(id)) {
-          editor.remove(id).remove("berkas:" + id);
+          editor.remove(id).remove("berkas:" + id).remove("jenis:" + id);
         } else if (baru.get(id).kode() == DownloadManager.STATUS_SUCCESSFUL
             && !data.contains("berkas:" + id)) {
           Uri uri = lokal(layar, id);
@@ -195,10 +246,21 @@ final class Unduhan {
     return data.contains(alamat);
   }
 
+  String rincian(String alamat) {
+    String jenis = data.getString("jenis:" + alamat, "");
+    var entri = status.get(alamat);
+    if (entri == null) return jenis;
+    String nilai = Formatter.formatShortFileSize(layar, entri.diterima());
+    if (entri.total() > 0) nilai += " / " + Formatter.formatShortFileSize(layar, entri.total());
+    return jenis + " · " + tanda(alamat) + " · " + nilai;
+  }
+
   String tanda(String alamat) {
     var entri = status.get(alamat);
     if (entri == null) return "";
     if (entri.kode() == DownloadManager.STATUS_SUCCESSFUL) return "↓ ✓";
+    if (entri.kode() == DownloadManager.STATUS_PAUSED) return "↓ Ⅱ";
+    if (entri.kode() == DownloadManager.STATUS_PENDING) return "↓ …";
     if (entri.kode() == DownloadManager.STATUS_FAILED) return "↓ !";
     if (entri.total() <= 0) return "↓ " + Formatter.formatShortFileSize(layar, entri.diterima());
     return "↓ " + Math.min(100, 100 * entri.diterima() / entri.total()) + "%";
@@ -226,7 +288,11 @@ final class Unduhan {
             (d, i) -> {
               try {
                 pengelola.remove(id);
-                data.edit().remove(alamat).remove("berkas:" + alamat).apply();
+                data.edit()
+                    .remove(alamat)
+                    .remove("berkas:" + alamat)
+                    .remove("jenis:" + alamat)
+                    .apply();
                 status.remove(alamat);
                 layar.segarkan();
               } catch (RuntimeException gagal) {

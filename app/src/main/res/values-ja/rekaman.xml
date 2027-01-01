@@ -1,0 +1,8 @@
+<resources>
+    <string name="pasangkan">音源を関連付ける</string>
+    <string name="lepas">関連付けを解除</string>
+    <string name="latar">ライブラリを再生</string>
+    <string name="terkecil">各曲の最小ファイル</string>
+    <string name="terbesar">各曲の最大ファイル</string>
+    <string name="terjadwal">ダウンロード済みまたは待機中</string>
+</resources>

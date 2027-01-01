@@ -1,0 +1,8 @@
+<resources>
+    <string name="pasangkan">关联曲目</string>
+    <string name="lepas">取消关联</string>
+    <string name="latar">播放曲库</string>
+    <string name="terkecil">每首最小文件</string>
+    <string name="terbesar">每首最大文件</string>
+    <string name="terjadwal">已下载或已加入队列</string>
+</resources>

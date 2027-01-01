@@ -1,0 +1,8 @@
+<resources>
+    <string name="pasangkan">Associer un titre</string>
+    <string name="lepas">Dissocier</string>
+    <string name="latar">Lire la bibliothèque</string>
+    <string name="terkecil">Plus petit fichier par titre</string>
+    <string name="terbesar">Plus grand fichier par titre</string>
+    <string name="terjadwal">En attente ou déjà téléchargé</string>
+</resources>

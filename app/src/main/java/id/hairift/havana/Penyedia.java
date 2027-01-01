@@ -20,7 +20,25 @@ final class Penyedia {
     }
   }
 
-  record Daftar(String nama, List<Entri> isi) {}
+  record Daftar(String nama, List<Entri> isi, String sumber) {
+    Daftar(String nama, List<Entri> isi) {
+      this(nama, isi, "");
+    }
+  }
+
+  record Sinkron(String profil, List<Daftar> daftar, int terlewat) {}
+
+  interface Permintaan {
+    JSONObject baca(String alamat) throws Exception;
+  }
+
+  private static String berikut(JSONObject data, boolean spotify, Set<String> lalu)
+      throws IOException {
+    String kunci = spotify ? "next" : "nextPageToken";
+    String token = data.isNull(kunci) ? "" : data.optString(kunci, "");
+    if (!token.isEmpty() && !lalu.add(token)) throw new IOException("Halaman berulang");
+    return token;
+  }
 
   private Penyedia() {}
 
@@ -46,82 +64,114 @@ final class Penyedia {
     return hasil;
   }
 
-  static List<Daftar> impor(boolean spotify, String id, String token) throws Exception {
-    List<Daftar> hasil = new ArrayList<>();
+  static Sinkron impor(boolean spotify, String id, Permintaan api) throws Exception {
+    var hasil = new ArrayList<Daftar>();
+    String profil = "", suka = "";
+    if (id.isEmpty()) {
+      try {
+        if (spotify) {
+          JSONObject akun = api.baca(SP + "me");
+          profil = akun.optString("display_name", akun.optString("id", ""));
+        } else {
+          JSONArray kanal =
+              api.baca(YT + "channels?part=snippet,contentDetails&mine=true").getJSONArray("items");
+          if (kanal.length() > 0) {
+            JSONObject info = kanal.getJSONObject(0);
+            profil = info.getJSONObject("snippet").optString("title");
+            if (info.has("contentDetails"))
+              suka =
+                  info.getJSONObject("contentDetails")
+                      .getJSONObject("relatedPlaylists")
+                      .optString("likes", "");
+          }
+        }
+      } catch (IOException | JSONException e) {
+        // Profil opsional. Izin baca daftar bisa tersedia tanpa profil.
+      }
+    }
+    int posisi = 0, terlewat = 0;
+    var lalu = new HashSet<String>();
+    var unik = new HashSet<String>();
     String halaman = "";
-    int posisi = 0;
     do {
-      String api =
+      String url =
           spotify
               ? SP + (id.isEmpty() ? "me/playlists?limit=50&offset=" + posisi : "playlists/" + id)
               : YT
                   + "playlists?part=snippet&maxResults=50&"
                   + (id.isEmpty() ? "mine=true" : "id=" + id)
                   + "&pageToken="
-                  + Uri.encode(halaman);
-      JSONObject isi = Jejaring.json(api, token);
+                  + java.net.URLEncoder.encode(halaman, "UTF-8");
+      JSONObject isi = api.baca(url);
       JSONArray daftar =
           spotify && !id.isEmpty() ? new JSONArray().put(isi) : isi.getJSONArray("items");
       for (int i = 0; i < daftar.length(); i++) {
-        var item = daftar.getJSONObject(i);
+        var item = daftar.optJSONObject(i);
+        if (item == null) {
+          terlewat++;
+          continue;
+        }
+        String kode = item.optString("id", "");
+        if (!kode.matches("[A-Za-z0-9_-]+") || !unik.add(kode)) continue;
         String nama =
             spotify ? item.getString("name") : item.getJSONObject("snippet").getString("title");
-        String kode = item.getString("id");
-        if (!kode.matches("[A-Za-z0-9_-]+")) continue;
         try {
-          List<Entri> lagu = lagu(spotify, kode, token);
-          if (!lagu.isEmpty())
-            hasil.add(
-                new Daftar(
-                    (spotify ? "Spotify" : "YouTube")
-                        + " · "
-                        + nama
-                        + " · "
-                        + kode.substring(Math.max(0, kode.length() - 5)),
-                    lagu));
+          var lagu = lagu(spotify, kode, api);
+          hasil.add(
+              new Daftar(
+                  (spotify ? "Spotify" : "YouTube")
+                      + " · "
+                      + nama
+                      + " · "
+                      + kode.substring(Math.max(0, kode.length() - 5)),
+                  lagu,
+                  (spotify ? "sp:" : "yt:") + kode));
         } catch (IOException gagal) {
-          if (!id.isEmpty()
-              || !("HTTP 403".equals(gagal.getMessage()) || "HTTP 404".equals(gagal.getMessage())))
+          if (!id.isEmpty() || !Arrays.asList("HTTP 403", "HTTP 404").contains(gagal.getMessage()))
             throw gagal;
+          terlewat++;
         }
       }
-      halaman =
-          spotify
-              ? (isi.isNull("next") ? "" : isi.optString("next", ""))
-              : isi.optString("next", "");
       posisi += daftar.length();
-      if (!id.isEmpty() || daftar.length() == 0) break;
+      if (!id.isEmpty() || (spotify && daftar.length() == 0)) break;
+      halaman = berikut(isi, spotify, lalu);
     } while (!halaman.isEmpty());
-    return hasil;
+    if (suka.matches("[A-Za-z0-9_-]+") && unik.add(suka)) {
+      try {
+        var favorit = lagu(false, suka, api);
+        hasil.add(new Daftar("YouTube · ♥ · " + profil, favorit, "yt:" + suka));
+      } catch (IOException | JSONException e) {
+        terlewat++;
+      }
+    }
+    return new Sinkron(profil, hasil, terlewat);
   }
 
-  static List<Entri> lagu(boolean spotify, String kode, String token) throws Exception {
-    List<Entri> data = new ArrayList<>();
+  static List<Entri> lagu(boolean spotify, String kode, Permintaan api) throws Exception {
+    var data = new ArrayList<Entri>();
     String halaman = "";
+    var lalu = new HashSet<String>();
     int offset = 0;
     do {
-      String alamat =
+      String url =
           spotify
               ? SP + "playlists/" + kode + "/items?limit=50&offset=" + offset
               : YT
                   + "playlistItems?part=snippet&maxResults=50&playlistId="
                   + kode
                   + "&pageToken="
-                  + Uri.encode(halaman);
-      JSONObject isi = Jejaring.json(alamat, token);
+                  + java.net.URLEncoder.encode(halaman, "UTF-8");
+      var isi = api.baca(url);
       var daftar = isi.getJSONArray("items");
       for (int i = 0; i < daftar.length(); i++) {
         var item = daftar.optJSONObject(i);
         if (item == null) continue;
-        var entri = entri(item, spotify);
-        if (entri != null) data.add(entri);
+        var lagu = entri(item, spotify);
+        if (lagu != null) data.add(lagu);
       }
       offset += daftar.length();
-      halaman =
-          spotify
-              ? (isi.isNull("next") ? "" : isi.optString("next", ""))
-              : isi.optString("next", "");
-      if (daftar.length() == 0) break;
+      if (spotify && daftar.length() == 0) break;
+      halaman = berikut(isi, spotify, lalu);
     } while (!halaman.isEmpty());
     return data;
   }

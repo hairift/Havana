@@ -1,0 +1,8 @@
+<resources>
+    <string name="pasangkan">Pasangkan rekaman</string>
+    <string name="lepas">Lepas pasangan</string>
+    <string name="latar">Putar koleksi</string>
+    <string name="terkecil">Ukuran terkecil per lagu</string>
+    <string name="terbesar">Ukuran terbesar per lagu</string>
+    <string name="terjadwal">Sudah diunduh atau masuk antrean</string>
+</resources>
