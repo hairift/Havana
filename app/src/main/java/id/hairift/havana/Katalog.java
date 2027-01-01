@@ -30,6 +30,39 @@ final class Katalog {
     return hasil.subList(0, Math.min(lagu ? 5 : 3, hasil.size()));
   }
 
+  static List<Hasil> pilihanArtis(List<String> artis, Set<String> dikenal, boolean rekomendasi)
+      throws Exception {
+    var layanan = java.util.concurrent.Executors.newFixedThreadPool(3);
+    try {
+      var tugas = new ArrayList<java.util.concurrent.Callable<List<Hasil>>>();
+      long hari = java.time.LocalDate.now().toEpochDay();
+      for (String nama : artis)
+        tugas.add(
+            () ->
+                pilih(
+                    temukan(nama, rekomendasi ? "song" : "album", "id"),
+                    nama,
+                    dikenal,
+                    rekomendasi,
+                    hari));
+      var unik = new LinkedHashMap<String, Hasil>();
+      boolean berhasil = false;
+      for (var hasil : layanan.invokeAll(tugas, 15, java.util.concurrent.TimeUnit.SECONDS)) {
+        if (hasil.isCancelled()) continue;
+        try {
+          for (var h : hasil.get()) unik.putIfAbsent(h.tautan(), h);
+          berhasil = true;
+        } catch (java.util.concurrent.ExecutionException gagal) {
+          // Gangguan pada satu artis tidak membuang hasil artis lain.
+        }
+      }
+      if (!berhasil) throw new IOException();
+      return new ArrayList<>(unik.values());
+    } finally {
+      layanan.shutdownNow();
+    }
+  }
+
   static List<Hasil> dunia() throws Exception {
     Map<String, Integer> poin = new HashMap<>();
     Map<String, Hasil> unik = new HashMap<>();

@@ -174,11 +174,13 @@ final class MusikPublik {
     return new Halaman(nama.isEmpty() ? id : nama, hasil);
   }
 
-  static Katalog.Hasil pasangan(Penyedia.Entri item,List<Katalog.Hasil> calon){
-    String utama=item.artis().split(", | & | feat[.] ",2)[0];
-    for(var lagu:calon){
-      if(Aturan.cocok(item.judul(),item.artis(),lagu.nama(),lagu.artis()) ||
-        Aturan.cocok(item.judul(),utama,lagu.nama(),lagu.artis().split(", | & | feat[.] ",2)[0]))return lagu;
+  static Katalog.Hasil pasangan(Penyedia.Entri item, List<Katalog.Hasil> calon) {
+    String utama = item.artis().split(", | & | feat[.] ", 2)[0];
+    for (var lagu : calon) {
+      if (Aturan.cocok(item.judul(), item.artis(), lagu.nama(), lagu.artis())
+          || Aturan.cocok(
+              item.judul(), utama, lagu.nama(), lagu.artis().split(", | & | feat[.] ", 2)[0]))
+        return lagu;
     }
     return null;
   }

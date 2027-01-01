@@ -48,6 +48,7 @@ final class VideoResmi {
     var web = new WebView(layar);
     web.setBackgroundColor(Color.BLACK);
     web.getSettings().setJavaScriptEnabled(true);
+    web.getSettings().setMediaPlaybackRequiresUserGesture(false);
     web.getSettings().setDomStorageEnabled(true);
     web.getSettings().setAllowFileAccess(false);
     web.getSettings().setAllowContentAccess(false);
@@ -72,7 +73,7 @@ final class VideoResmi {
             posisi[0] = baru;
             hitung.setText((baru + 1) + " / " + daftar.size());
             web.loadUrl(
-                "https://www.youtube.com/embed/" + daftar.get(baru),
+                "https://www.youtube.com/embed/" + daftar.get(baru) + "?autoplay=1",
                 Collections.singletonMap("Referer", "https://" + layar.getPackageName() + "/"));
           };
       layar.isi(arah, layar.tombol("↑", false, () -> geser.accept(-1)));
@@ -114,9 +115,10 @@ final class VideoResmi {
     web.loadUrl(
         "https://www.youtube.com/embed/"
             + id
+            + "?autoplay=1"
             + (vertikal || daftar.size() == 1
                 ? ""
-                : "?playlist=" + String.join(",", daftar.subList(1, Math.min(daftar.size(), 100)))),
+                : "&playlist=" + String.join(",", daftar.subList(1, Math.min(daftar.size(), 100)))),
         Collections.singletonMap("Referer", "https://" + layar.getPackageName() + "/"));
     return dialog;
   }

@@ -25,7 +25,16 @@ final class Akun {
   }
 
   void gagal() {
+    tujuanGoogle = null;
+    lanjut = null;
     layar.pesan(layar.s(R.string.akses));
+  }
+
+  private String tujuanGoogle;
+
+  private void imporGoogle(String id) {
+    tujuanGoogle = id;
+    google(token -> sinkron(false, id, token));
   }
 
   void google(Consumer<String> berikut) {
@@ -50,7 +59,12 @@ final class Akun {
   }
 
   void hasil(int kode, Intent data) {
-    if (kode != IZIN || data == null) return;
+    if (kode != IZIN) return;
+    if (data == null) {
+      tujuanGoogle = null;
+      lanjut = null;
+      return;
+    }
     try {
       selesai(
           Identity.getAuthorizationClient(layar)
@@ -63,6 +77,7 @@ final class Akun {
 
   private void selesai(String token) {
     var aksi = lanjut;
+    tujuanGoogle = null;
     lanjut = null;
     if (token == null || aksi == null) {
       gagal();
@@ -120,6 +135,7 @@ final class Akun {
   }
 
   void simpan(android.os.Bundle b) {
+    b.putString("tujuanGoogle", tujuanGoogle);
     if (status != null) {
       b.putString("oauthStatus", status);
       b.putString("oauthBukti", rahasia);
@@ -128,6 +144,11 @@ final class Akun {
   }
 
   void pulih(android.os.Bundle b) {
+    tujuanGoogle = b.getString("tujuanGoogle");
+    if (tujuanGoogle != null) {
+      String id = tujuanGoogle;
+      lanjut = token -> sinkron(false, id, token);
+    }
     status = b.getString("oauthStatus");
     rahasia = b.getString("oauthBukti");
     daftarSpotify = b.getString("oauthDaftar");
@@ -180,7 +201,7 @@ final class Akun {
           "YouTube · Video"
         },
         i -> {
-          if (i == 0) google(token -> sinkron(false, "", token));
+          if (i == 0) imporGoogle("");
           if (i == 1) spotify("");
           if (i == 4) layar.buka(Berkas.ARSIP);
           if (i == 5)
@@ -208,6 +229,15 @@ final class Akun {
   }
 
   void tautan(String alamat) {
+    alamat = alamat.trim();
+    if (alamat.matches("[a-zA-Z0-9]{22}")) {
+      imporPublik(true, alamat);
+      return;
+    }
+    if (alamat.matches("(PL|OLAK5uy_|RD|UU)[A-Za-z0-9_-]{10,140}")) {
+      imporPublik(false, alamat);
+      return;
+    }
     Uri uri = Uri.parse(alamat);
     if (!uri.isHierarchical()) {
       gagal();
@@ -242,7 +272,7 @@ final class Akun {
         i -> {
           if (i == 1) {
             if (spotify) spotify(id);
-            else google(token -> sinkron(false, id, token));
+            else imporGoogle(id);
             return;
           }
           layar.pesan(layar.s(R.string.imporakun) + " …");
@@ -256,23 +286,36 @@ final class Akun {
                             id)
                         : MusikPublik.daftar(id);
                 return () -> {
-                  layar.pustaka.data.edit().putString("asal:p:"+hasil.nama(),(spotify?"s:":"y:")+id).apply();
+                  layar
+                      .pustaka
+                      .data
+                      .edit()
+                      .putString("asal:p:" + hasil.nama(), (spotify ? "s:" : "y:") + id)
+                      .apply();
                   layar.terimaArsip(Collections.singletonList(hasil));
                 };
               });
         });
   }
 
-  void segarkanPublik(String kunci,String asal){
-    if(!asal.matches("[sy]:[A-Za-z0-9_-]{2,180}"))return;
-    String id=asal.substring(2);
-    layar.pesan(layar.s(R.string.sinkron)+" …");
-    layar.jalankan(()->{
-      var hasil=asal.startsWith("s:") ? MusikPublik.spotify(Jejaring.baca("https://open.spotify.com/embed/playlist/"+id,null,null),id):MusikPublik.daftar(id);
-      return ()->{
-        if(asal.equals(layar.pref("asal:"+kunci,"")))terima(Collections.singletonList(new Penyedia.Daftar(kunci.substring(2),hasil.isi())));
-      };
-    });
+  void segarkanPublik(String kunci, String asal) {
+    if (!asal.matches("[sy]:[A-Za-z0-9_-]{2,180}")) return;
+    String id = asal.substring(2);
+    layar.pesan(layar.s(R.string.sinkron) + " …");
+    layar.jalankan(
+        () -> {
+          var hasil =
+              asal.startsWith("s:")
+                  ? MusikPublik.spotify(
+                      Jejaring.baca("https://open.spotify.com/embed/playlist/" + id, null, null),
+                      id)
+                  : MusikPublik.daftar(id);
+          return () -> {
+            if (asal.equals(layar.pref("asal:" + kunci, "")))
+              terima(
+                  Collections.singletonList(new Penyedia.Daftar(kunci.substring(2), hasil.isi())));
+          };
+        });
   }
 
   void sinkron(boolean spotify, String kode, String token) {
