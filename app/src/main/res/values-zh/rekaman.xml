@@ -5,9 +5,9 @@
     <string name="terkecil">每首最小文件</string>
     <string name="terbesar">每首最大文件</string>
     <string name="terjadwal">已下载或已加入队列</string>
-    <string name="audiohavana">Audio · Havana</string>
-    <string name="izinaudio">将 %1$d 条记录的歌曲名和歌手发送到 Internet Archive 以搜索已授权的录音吗？音频来自 Internet Archive。请在关联前检查结果。</string>
-    <string name="tidakcocok">未找到匹配的录音。请关联音乐库中的文件。</string>
+    <string name="audiohavana">YouTube · Audio</string>
+    <string name="izinaudio">请仅在获得下载许可时继续。</string>
+    <string name="tidakcocok">无法获取 YouTube 音频。请尝试官方视频播放器。</string>
     <string name="siapluring">可离线播放</string>
     <string name="ulangunduh">重试</string>
 </resources>

@@ -21,6 +21,7 @@ record Lagu(
     String sumber = c.getSharedPreferences("unduhan", 0).getString("berkas:" + alamat, alamat);
     if (sumber.equals(alamat)
         && alamat.startsWith("https://")
+        && !AudioYouTube.sumber(alamat)
         && !format.equals("[]")
         && "hemat".equals(c.getSharedPreferences("pustaka", 0).getString("jaringan", "otomatis"))) {
       var pilihan = Unduhan.format(this, "");

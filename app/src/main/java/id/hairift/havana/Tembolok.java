@@ -48,8 +48,17 @@ final class Tembolok {
         new ResolvingDataSource.Factory(
             new DefaultDataSource.Factory(c, pabrik),
             spesifikasi -> {
-              var lokal = Unduhan.lokal(c, spesifikasi.uri.toString());
-              return lokal == null ? spesifikasi : spesifikasi.withUri(lokal);
+              String alamat = spesifikasi.uri.toString();
+              var lokal = Unduhan.lokal(c, alamat);
+              if (lokal != null) return spesifikasi.withUri(lokal);
+              if (!AudioYouTube.sumber(alamat)) return spesifikasi;
+              boolean hemat = "hemat".equals(data.getString("jaringan", "otomatis"));
+              var aliran = AudioYouTube.aliran(alamat, hemat);
+              return spesifikasi
+                  .buildUpon()
+                  .setUri(aliran.lokasi())
+                  .setKey(alamat + "#" + aliran.kode())
+                  .build();
             }));
   }
 
@@ -65,6 +74,7 @@ final class Tembolok {
 
   void siapkan(String alamat) {
     if (!alamat.startsWith("https://")
+        || AudioYouTube.sumber(alamat)
         || !diizinkan(alamat)
         || alamat.contains(".m3u8")
         || alamat.contains(".mpd")) alamat = "";

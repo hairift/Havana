@@ -5,9 +5,9 @@
     <string name="terkecil">Menor tamaño por canción</string>
     <string name="terbesar">Mayor tamaño por canción</string>
     <string name="terjadwal">En cola o descargado</string>
-    <string name="audiohavana">Audio · Havana</string>
-    <string name="izinaudio">¿Enviar títulos y artistas de %1$d entradas a Internet Archive para buscar grabaciones con licencia? El audio procede de Internet Archive. Revisa las coincidencias antes de vincularlas.</string>
-    <string name="tidakcocok">Sin coincidencias. Vincula un archivo de tu biblioteca.</string>
+    <string name="audiohavana">YouTube · Audio</string>
+    <string name="izinaudio">Continúa solo si tienes permiso para descargar estas grabaciones.</string>
+    <string name="tidakcocok">Audio de YouTube no disponible. Prueba el reproductor oficial.</string>
     <string name="siapluring">Sin conexión</string>
     <string name="ulangunduh">Reintentar</string>
 </resources>

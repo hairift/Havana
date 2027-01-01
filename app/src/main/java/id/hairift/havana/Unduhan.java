@@ -29,7 +29,8 @@ final class Unduhan {
   static List<Format> format(Lagu lagu, String asal) {
     var hasil = new ArrayList<Format>();
     String uri = lagu.alamat().toLowerCase(Locale.ROOT).split("[?]", 2)[0];
-    if (!(uri.startsWith("https://archive.org/download/") && !lagu.format().equals("[]"))
+    if (!AudioYouTube.sumber(lagu.alamat())
+        && !(uri.startsWith("https://archive.org/download/") && !lagu.format().equals("[]"))
         && !uri.endsWith(".mpd")
         && !uri.endsWith(".m3u8")) hasil.add(new Format(asal, lagu.alamat(), 0));
     try {
@@ -105,6 +106,17 @@ final class Unduhan {
   }
 
   void pilih(List<Lagu> daftar, Runnable selesai) {
+    if (daftar.stream().anyMatch(l -> AudioYouTube.sumber(l.alamat()))) {
+      new AlertDialog.Builder(layar)
+          .setTitle(R.string.unduh)
+          .setMessage(R.string.izinaudio)
+          .setNegativeButton(R.string.batal, null)
+          .setPositiveButton(R.string.lanjut, (d, i) -> pilihFormat(daftar, selesai))
+          .show();
+    } else pilihFormat(daftar, selesai);
+  }
+
+  private void pilihFormat(List<Lagu> daftar, Runnable selesai) {
     var tersisa = new ArrayList<Lagu>();
     for (var lagu : daftar) {
       var nilai = status.get(lagu.alamat());
@@ -152,7 +164,13 @@ final class Unduhan {
         && (!status.containsKey(id) || status.get(id).kode() != DownloadManager.STATUS_FAILED))
       return false;
     try {
-      String ekstensi = Uri.parse(f.alamat()).getLastPathSegment();
+      String lokasi = f.alamat();
+      String ekstensi = Uri.parse(lokasi).getLastPathSegment();
+      if (AudioYouTube.sumber(lokasi)) {
+        var aliran = AudioYouTube.aliran(lokasi, false);
+        lokasi = aliran.lokasi();
+        ekstensi = "audio." + aliran.jenis();
+      }
       String jenis =
           ekstensi != null && ekstensi.matches(".*[.][a-zA-Z0-9]{2,5}")
               ? ekstensi.substring(ekstensi.lastIndexOf('.'))
@@ -164,7 +182,7 @@ final class Unduhan {
               + UUID.randomUUID().toString().substring(0, 8)
               + jenis;
       var permintaan =
-          new DownloadManager.Request(Uri.parse(f.alamat()))
+          new DownloadManager.Request(Uri.parse(lokasi))
               .setTitle(lagu.judul())
               .setDescription(lagu.artis() + " · " + f.nama())
               .setNotificationVisibility(
@@ -189,7 +207,7 @@ final class Unduhan {
         }
       status.put(id, new Status(DownloadManager.STATUS_PENDING, 0, -1));
       return true;
-    } catch (RuntimeException gagal) {
+    } catch (RuntimeException | java.io.IOException gagal) {
       layar.runOnUiThread(() -> layar.pesan(layar.s(R.string.gagalunduh)));
       return false;
     }

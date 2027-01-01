@@ -27,19 +27,11 @@ final class Padanan {
   }
 
   Lagu cari(String tautan, String judul, String artis) {
+    if (AudioYouTube.sumber(tautan) && alamat.containsKey(tautan)) return alamat.get(tautan);
     var dipilih = alamat.get(pilihan.apply(tautan));
     if (dipilih != null) return dipilih;
     if (Aturan.judul(judul).isEmpty() || Aturan.normal(artis).isEmpty()) return null;
     String id = kunci(judul, artis);
     return ganda.contains(id) ? null : indeks.get(id);
-  }
-
-  List<Lagu> dariKatalog(List<Katalog.Hasil> daftar) {
-    var hasil = new ArrayList<Lagu>();
-    for (var item : daftar) {
-      Lagu lagu = cari(item.tautan(), item.nama(), item.artis());
-      if (lagu != null) hasil.add(lagu);
-    }
-    return hasil;
   }
 }

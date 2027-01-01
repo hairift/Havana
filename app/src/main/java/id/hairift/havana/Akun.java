@@ -1,5 +1,7 @@
 package id.hairift.havana;
 
+import android.accounts.Account;
+import android.accounts.AccountManager;
 import android.content.*;
 import android.net.Uri;
 import com.google.android.gms.auth.api.identity.*;
@@ -13,7 +15,7 @@ import org.json.JSONObject;
 
 final class Akun {
   private static final String BALIK = "id.hairift.havana://oauth/spotify";
-  private static final int IZIN = 187;
+  static final int IZIN = 187, PILIH_AKUN = 188;
   private final Utama layar;
   private Consumer<String> lanjut;
   private String rahasia, status;
@@ -25,6 +27,8 @@ final class Akun {
   }
 
   void gagal() {
+    if (akunDipilih != null) layar.pustaka.data.edit().remove("akunGoogle").apply();
+    akunDipilih = null;
     tujuanGoogle = null;
     lanjut = null;
     layar.pesan(layar.s(R.string.akses));
@@ -39,8 +43,30 @@ final class Akun {
 
   void google(Consumer<String> berikut) {
     lanjut = berikut;
+    String nama = layar.pref("akunGoogle", "");
+    if (!nama.isEmpty()) {
+      otorisasi(nama);
+      return;
+    }
+    try {
+      layar.startActivityForResult(
+          AccountManager.newChooseAccountIntent(
+              null, null, new String[] {"com.google"}, null, null, null, null),
+          PILIH_AKUN);
+    } catch (ActivityNotFoundException | SecurityException e) {
+      gagal();
+    }
+  }
+
+  private String akunDipilih;
+
+  private void otorisasi(String nama) {
+    akunDipilih = nama;
     var permintaan =
-        AuthorizationRequest.builder().setRequestedScopes(Collections.singletonList(baca)).build();
+        AuthorizationRequest.builder()
+            .setAccount(new Account(nama, "com.google"))
+            .setRequestedScopes(Collections.singletonList(baca))
+            .build();
     Identity.getAuthorizationClient(layar)
         .authorize(permintaan)
         .addOnSuccessListener(
@@ -59,10 +85,19 @@ final class Akun {
   }
 
   void hasil(int kode, Intent data) {
-    if (kode != IZIN) return;
+    if (kode != IZIN && kode != PILIH_AKUN) return;
     if (data == null) {
+      akunDipilih = null;
       tujuanGoogle = null;
       lanjut = null;
+      return;
+    }
+    if (kode == PILIH_AKUN) {
+      String nama = data.getStringExtra(AccountManager.KEY_ACCOUNT_NAME);
+      if (nama == null
+          || nama.isEmpty()
+          || !"com.google".equals(data.getStringExtra(AccountManager.KEY_ACCOUNT_TYPE))) gagal();
+      else otorisasi(nama);
       return;
     }
     try {
@@ -83,6 +118,8 @@ final class Akun {
       gagal();
       return;
     }
+    if (akunDipilih != null) layar.pustaka.data.edit().putString("akunGoogle", akunDipilih).apply();
+    akunDipilih = null;
     aksi.accept(token);
   }
 
@@ -135,6 +172,7 @@ final class Akun {
   }
 
   void simpan(android.os.Bundle b) {
+    b.putString("akunDipilih", akunDipilih);
     b.putString("tujuanGoogle", tujuanGoogle);
     if (status != null) {
       b.putString("oauthStatus", status);
@@ -144,6 +182,7 @@ final class Akun {
   }
 
   void pulih(android.os.Bundle b) {
+    akunDipilih = b.getString("akunDipilih");
     tujuanGoogle = b.getString("tujuanGoogle");
     if (tujuanGoogle != null) {
       String id = tujuanGoogle;
@@ -231,7 +270,7 @@ final class Akun {
                 new String[] {"Google", "Spotify"},
                 j -> {
                   var editor = layar.pustaka.data.edit();
-                  if (j == 0) editor.remove("profilGoogle");
+                  if (j == 0) editor.remove("profilGoogle").remove("akunGoogle");
                   else editor.remove("profilSpotify").remove("spotifyId");
                   editor.apply();
                   layar.tautan(
