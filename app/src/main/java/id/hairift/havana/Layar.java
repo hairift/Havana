@@ -1,155 +1,274 @@
 package id.hairift.havana;
 
-import android.app.*;
-import android.os.*;
-import android.widget.*;
-import android.view.*;
-import android.graphics.*;
-import android.graphics.drawable.*;
-import android.text.*;
-import java.util.*;
-import com.bumptech.glide.Glide;
-import androidx.core.graphics.ColorUtils;
 import static android.view.ViewGroup.LayoutParams.*;
 
+import android.app.*;
+import android.graphics.*;
+import android.graphics.drawable.*;
+import android.os.*;
+import android.text.*;
+import android.view.*;
+import android.widget.*;
+import androidx.core.graphics.ColorUtils;
+import com.bumptech.glide.Glide;
+import java.util.*;
+
 abstract class Layar extends androidx.activity.ComponentActivity {
-    Pustaka pustaka;
-    int latar, panel, teks, redup, aksen, kontras;
-    static final String[] TEMA={"Havana","Karang","Laguna","Mawar","Lavender","Mangga","Kopi","Safir","Mint","Senja","Spider-Man","Batman","Hulk","Iron Man","Black Panther","Aang","Sakura","Aurora"};
-    static final int[] WARNA={0xffcef583,0xffff8268,0xff59ced9,0xffff95be,0xffbea2ff,0xffffbe49,0xffd9ad89,0xff8db3ff,0xff6befbb,0xffff985b,0xffff424f,0xffffd644,0xff95db44,0xffffbc41,0xffba8aff,0xff7edfff,0xffe797ae,0xff69f2de};
-    static final int[] DASAR={0xff16171b,0xff251715,0xff0b2227,0xff281725,0xff201a2b,0xff241e14,0xff241b17,0xff101b32,0xff10231f,0xff2f1927,0xff0b2253,0xff131416,0xff281937,0xff580f18,0xff110f1d,0xff1a3044,0xff352531,0xff161635};
-    static final String[] BAHASA={"Bahasa Indonesia","English","中文","日本語","Español","Français"};
-    static final String[] KODE={"id","en","zh","ja","es","fr"};
+  Pustaka pustaka;
+  int latar, panel, teks, redup, aksen, kontras;
+  static final String[] TEMA = {
+    "Havana",
+    "Karang",
+    "Laguna",
+    "Mawar",
+    "Lavender",
+    "Mangga",
+    "Kopi",
+    "Safir",
+    "Mint",
+    "Senja",
+    "Spider-Man",
+    "Batman",
+    "Hulk",
+    "Iron Man",
+    "Black Panther",
+    "Aang",
+    "Sakura",
+    "Aurora"
+  };
+  static final int[] WARNA = {
+    0xffcef583,
+    0xffff8268,
+    0xff59ced9,
+    0xffff95be,
+    0xffbea2ff,
+    0xffffbe49,
+    0xffd9ad89,
+    0xff8db3ff,
+    0xff6befbb,
+    0xffff985b,
+    0xffff424f,
+    0xffffd644,
+    0xff95db44,
+    0xffffbc41,
+    0xffba8aff,
+    0xff7edfff,
+    0xffe797ae,
+    0xff69f2de
+  };
+  static final int[] DASAR = {
+    0xff16171b,
+    0xff251715,
+    0xff0b2227,
+    0xff281725,
+    0xff201a2b,
+    0xff241e14,
+    0xff241b17,
+    0xff101b32,
+    0xff10231f,
+    0xff2f1927,
+    0xff0b2253,
+    0xff131416,
+    0xff281937,
+    0xff580f18,
+    0xff110f1d,
+    0xff1a3044,
+    0xff352531,
+    0xff161635
+  };
+  static final String[] BAHASA = {
+    "Bahasa Indonesia", "English", "中文", "日本語", "Español", "Français"
+  };
+  static final String[] KODE = {"id", "en", "zh", "ja", "es", "fr"};
 
-    @Override protected void attachBaseContext(android.content.Context asal) {
-        String bahasa=asal.getSharedPreferences("pustaka",0).getString("bahasa","");
-        if(!bahasa.isEmpty()) {
-            var aturan=new android.content.res.Configuration(asal.getResources().getConfiguration());
-            aturan.setLocale(Locale.forLanguageTag(bahasa));
-            asal=asal.createConfigurationContext(aturan);
-        }
-        super.attachBaseContext(asal);
+  @Override
+  protected void attachBaseContext(android.content.Context asal) {
+    String bahasa = asal.getSharedPreferences("pustaka", 0).getString("bahasa", "");
+    if (!bahasa.isEmpty()) {
+      var aturan = new android.content.res.Configuration(asal.getResources().getConfiguration());
+      aturan.setLocale(Locale.forLanguageTag(bahasa));
+      asal = asal.createConfigurationContext(aturan);
     }
+    super.attachBaseContext(asal);
+  }
 
-    @Override protected void onCreate(Bundle keadaan) {
-        super.onCreate(keadaan);
-        pustaka=new Pustaka(this);
-        int i=Math.max(0,Arrays.asList(TEMA).indexOf(pref("tema","Havana")));
-        String mode=pref("mode","gelap");
-        boolean terang=mode.equals("terang") || mode.equals("sistem") && (getResources().getConfiguration().uiMode&48)==16;
-        aksen=WARNA[i];
-        if(Build.VERSION.SDK_INT>=31 && pref("tema","").equals("system")) aksen=getColor(android.R.color.system_accent1_200);
-        if(pref("tema","").equals("cover")) aksen=pustaka.data.getInt("warna",aksen);
-        latar=terang?ColorUtils.blendARGB(Color.WHITE,aksen,.09f):mode.equals("oled")?Color.BLACK:DASAR[i];
-        teks=terang?0xff18181c:0xfff8f7f2;
-        panel=ColorUtils.blendARGB(latar,teks,terang?.065f:.078f);
-        redup=ColorUtils.blendARGB(teks,latar,.32f);
-        aksen |= 0xff000000;
-        while(ColorUtils.calculateContrast(aksen,latar)<4.5) aksen=ColorUtils.blendARGB(aksen,teks,.12f);
-        kontras=ColorUtils.calculateLuminance(aksen)>.35?0xff14151a:Color.WHITE;
-        getWindow().setBackgroundDrawable(new ColorDrawable(latar));
-        androidx.core.view.WindowCompat.setDecorFitsSystemWindows(getWindow(),false);
-        var bilah=androidx.core.view.WindowCompat.getInsetsController(getWindow(),getWindow().getDecorView());
-        bilah.setAppearanceLightStatusBars(terang);
-        bilah.setAppearanceLightNavigationBars(terang);
-    }
+  @Override
+  protected void onCreate(Bundle keadaan) {
+    super.onCreate(keadaan);
+    pustaka = new Pustaka(this);
+    int i = Math.max(0, Arrays.asList(TEMA).indexOf(pref("tema", "Havana")));
+    String mode = pref("mode", "gelap");
+    boolean terang =
+        mode.equals("terang")
+            || mode.equals("sistem") && (getResources().getConfiguration().uiMode & 48) == 16;
+    aksen = WARNA[i];
+    if (Build.VERSION.SDK_INT >= 31 && pref("tema", "").equals("system"))
+      aksen = getColor(android.R.color.system_accent1_200);
+    if (pref("tema", "").equals("cover")) aksen = pustaka.data.getInt("warna", aksen);
+    latar =
+        terang
+            ? ColorUtils.blendARGB(Color.WHITE, aksen, .09f)
+            : mode.equals("oled") ? Color.BLACK : DASAR[i];
+    teks = terang ? 0xff18181c : 0xfff8f7f2;
+    panel = ColorUtils.blendARGB(latar, teks, terang ? .065f : .078f);
+    redup = ColorUtils.blendARGB(teks, latar, .32f);
+    aksen |= 0xff000000;
+    while (ColorUtils.calculateContrast(aksen, latar) < 4.5)
+      aksen = ColorUtils.blendARGB(aksen, teks, .12f);
+    kontras = ColorUtils.calculateLuminance(aksen) > .35 ? 0xff14151a : Color.WHITE;
+    getWindow().setBackgroundDrawable(new ColorDrawable(latar));
+    androidx.core.view.WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
+    var bilah =
+        androidx.core.view.WindowCompat.getInsetsController(
+            getWindow(), getWindow().getDecorView());
+    bilah.setAppearanceLightStatusBars(terang);
+    bilah.setAppearanceLightNavigationBars(terang);
+  }
 
-    String pref(String kunci,String nilai) { return pustaka.data.getString(kunci,nilai); }
-    String s(int id) { return getString(id); }
-    int dp(int nilai) { return Math.round(nilai*getResources().getDisplayMetrics().density); }
-    void jarak(View v,int x,int y) { v.setPadding(dp(x),dp(y),dp(x),dp(y)); }
-    void klik(View v,Runnable aksi) {
-        v.setOnClickListener(t->{t.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);aksi.run();});
-    }
-    GradientDrawable bentuk(int warna,int radius) {
-        var latarBaru=new GradientDrawable();
-        latarBaru.setColor(warna);
-        latarBaru.setCornerRadius(dp(radius));
-        return latarBaru;
-    }
-    LinearLayout grup(boolean baris) {
-        var grup=new LinearLayout(this);
-        grup.setOrientation(baris?LinearLayout.HORIZONTAL:LinearLayout.VERTICAL);
-        grup.setGravity(Gravity.CENTER_VERTICAL);
-        return grup;
-    }
-    LinearLayout baris(LinearLayout induk) {
-        var isi=grup(true);
-        induk.addView(isi,MATCH_PARENT,WRAP_CONTENT);
-        return isi;
-    }
-    void isi(LinearLayout induk,View anak) {
-        boolean baris=induk.getOrientation()==LinearLayout.HORIZONTAL;
-        induk.addView(anak,new LinearLayout.LayoutParams(baris?0:MATCH_PARENT,baris?WRAP_CONTENT:0,1));
-    }
-    void spasi(LinearLayout induk,int nilai) { induk.addView(new Space(this),dp(nilai),dp(nilai)); }
-    TextView label(String nama,int ukuran,int warna,boolean tebal) {
-        var t=new TextView(this);
-        t.setText(nama);
-        t.setTextSize(ukuran);
-        t.setTextColor(warna);
-        t.setTypeface(Typeface.create(tebal?"sans-serif-medium":"sans-serif",0));
-        t.setLetterSpacing(ukuran>=24?-.035f:0);
-        t.setGravity(Gravity.CENTER_VERTICAL);
-        t.setMaxLines(1);
-        t.setEllipsize(TextUtils.TruncateAt.END);
-        return t;
-    }
-    void judul(LinearLayout induk,String nama) {
-        var t=label(nama,21,teks,true);
-        t.setPadding(0,dp(22),0,dp(10));
-        induk.addView(t);
-    }
-    TextView tombol(String nama,boolean utama,Runnable aksi) {
-        var t=label(nama,15,utama?kontras:teks,true);
-        t.setGravity(Gravity.CENTER);
-        t.setMinHeight(dp(48));
-        t.setBackground(bentuk(utama?aksen:panel,26));
-        jarak(t,16,8);
-        klik(t,aksi);
-        return t;
-    }
-    void aksi(LinearLayout grup,String nama,Runnable aksi) {
-        spasi(grup,8);
-        grup.addView(tombol(nama,false,aksi),MATCH_PARENT,WRAP_CONTENT);
-    }
-    ImageButton ikon(LinearLayout induk,int gambar,int nama,int ukuran,int warna,Runnable aksi) {
-        var v=new ImageButton(this);
-        v.setImageResource(gambar);
-        v.setContentDescription(s(nama));
-        v.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        v.setColorFilter(warna);
-        v.setBackground(bentuk(Color.TRANSPARENT,ukuran));
-        jarak(v,ukuran/4,ukuran/4);
-        klik(v,aksi);
-        induk.addView(v,dp(ukuran),dp(ukuran));
-        return v;
-    }
-    ImageView sampul(Lagu lagu,int ukuran) {
-        var gambar=new ImageView(this);
-        gambar.setBackground(bentuk(panel,ukuran>100?28:12));
-        gambar.setClipToOutline(true);
-        gambar.setScaleType(ImageView.ScaleType.CENTER_CROP);
-        var ilustrasi=new Sampul(lagu.album().isEmpty()?lagu.judul():lagu.album());
-        if(lagu.gambar().isEmpty()) gambar.setImageDrawable(ilustrasi);
-        else Glide.with(this).load(lagu.gambar()).placeholder(ilustrasi).error(ilustrasi).centerCrop().into(gambar);
-        return gambar;
-    }
-    void pesan(String isi) { Toast.makeText(this,isi,Toast.LENGTH_SHORT).show(); }
-    void pilih(String nama,String[] opsi,java.util.function.IntConsumer hasil) {
-        new AlertDialog.Builder(this).setTitle(nama).setItems(opsi,(d,i)->hasil.accept(i)).show();
-    }
-    void masukan(String nama,java.util.function.Consumer<String> hasil) {
-        var input=new EditText(this);
-        input.setSingleLine();
-        new AlertDialog.Builder(this).setTitle(nama).setView(input).setNegativeButton(R.string.batal,null)
-            .setPositiveButton(android.R.string.ok,(d,i)->{
-                String nilai=input.getText().toString().trim();
-                if(!nilai.isEmpty()) hasil.accept(nilai);
-            }).show();
-    }
-    static String waktu(long ms) {
-        long detik=Math.max(0,ms)/1000;
-        return String.format(Locale.ROOT,"%d:%02d",detik/60,detik%60);
-    }
+  String pref(String kunci, String nilai) {
+    return pustaka.data.getString(kunci, nilai);
+  }
+
+  String s(int id) {
+    return getString(id);
+  }
+
+  int dp(int nilai) {
+    return Math.round(nilai * getResources().getDisplayMetrics().density);
+  }
+
+  void jarak(View v, int x, int y) {
+    v.setPadding(dp(x), dp(y), dp(x), dp(y));
+  }
+
+  void klik(View v, Runnable aksi) {
+    v.setOnClickListener(
+        t -> {
+          t.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
+          aksi.run();
+        });
+  }
+
+  GradientDrawable bentuk(int warna, int radius) {
+    var latarBaru = new GradientDrawable();
+    latarBaru.setColor(warna);
+    latarBaru.setCornerRadius(dp(radius));
+    return latarBaru;
+  }
+
+  LinearLayout grup(boolean baris) {
+    var grup = new LinearLayout(this);
+    grup.setOrientation(baris ? LinearLayout.HORIZONTAL : LinearLayout.VERTICAL);
+    grup.setGravity(Gravity.CENTER_VERTICAL);
+    return grup;
+  }
+
+  LinearLayout baris(LinearLayout induk) {
+    var isi = grup(true);
+    induk.addView(isi, MATCH_PARENT, WRAP_CONTENT);
+    return isi;
+  }
+
+  void isi(LinearLayout induk, View anak) {
+    boolean baris = induk.getOrientation() == LinearLayout.HORIZONTAL;
+    induk.addView(
+        anak, new LinearLayout.LayoutParams(baris ? 0 : MATCH_PARENT, baris ? WRAP_CONTENT : 0, 1));
+  }
+
+  void spasi(LinearLayout induk, int nilai) {
+    induk.addView(new Space(this), dp(nilai), dp(nilai));
+  }
+
+  TextView label(String nama, int ukuran, int warna, boolean tebal) {
+    var t = new TextView(this);
+    t.setText(nama);
+    t.setTextSize(ukuran);
+    t.setTextColor(warna);
+    t.setTypeface(Typeface.create(tebal ? "sans-serif-medium" : "sans-serif", 0));
+    t.setLetterSpacing(ukuran >= 24 ? -.035f : 0);
+    t.setGravity(Gravity.CENTER_VERTICAL);
+    t.setMaxLines(1);
+    t.setEllipsize(TextUtils.TruncateAt.END);
+    return t;
+  }
+
+  void judul(LinearLayout induk, String nama) {
+    var t = label(nama, 21, teks, true);
+    t.setPadding(0, dp(22), 0, dp(10));
+    induk.addView(t);
+  }
+
+  TextView tombol(String nama, boolean utama, Runnable aksi) {
+    var t = label(nama, 15, utama ? kontras : teks, true);
+    t.setGravity(Gravity.CENTER);
+    t.setMinHeight(dp(48));
+    t.setBackground(bentuk(utama ? aksen : panel, 26));
+    jarak(t, 16, 8);
+    klik(t, aksi);
+    return t;
+  }
+
+  void aksi(LinearLayout grup, String nama, Runnable aksi) {
+    spasi(grup, 8);
+    grup.addView(tombol(nama, false, aksi), MATCH_PARENT, WRAP_CONTENT);
+  }
+
+  ImageButton ikon(LinearLayout induk, int gambar, int nama, int ukuran, int warna, Runnable aksi) {
+    var v = new ImageButton(this);
+    v.setImageResource(gambar);
+    v.setContentDescription(s(nama));
+    v.setScaleType(ImageView.ScaleType.FIT_CENTER);
+    v.setColorFilter(warna);
+    v.setBackground(bentuk(Color.TRANSPARENT, ukuran));
+    jarak(v, ukuran / 4, ukuran / 4);
+    klik(v, aksi);
+    induk.addView(v, dp(ukuran), dp(ukuran));
+    return v;
+  }
+
+  ImageView sampul(Lagu lagu, int ukuran) {
+    var gambar = new ImageView(this);
+    gambar.setBackground(bentuk(panel, ukuran > 100 ? 28 : 12));
+    gambar.setClipToOutline(true);
+    gambar.setScaleType(ImageView.ScaleType.CENTER_CROP);
+    var ilustrasi = new Sampul(lagu.album().isEmpty() ? lagu.judul() : lagu.album());
+    if (lagu.gambar().isEmpty()) gambar.setImageDrawable(ilustrasi);
+    else
+      Glide.with(this)
+          .load(lagu.gambar())
+          .placeholder(ilustrasi)
+          .error(ilustrasi)
+          .centerCrop()
+          .into(gambar);
+    return gambar;
+  }
+
+  void pesan(String isi) {
+    Toast.makeText(this, isi, Toast.LENGTH_SHORT).show();
+  }
+
+  void pilih(String nama, String[] opsi, java.util.function.IntConsumer hasil) {
+    new AlertDialog.Builder(this).setTitle(nama).setItems(opsi, (d, i) -> hasil.accept(i)).show();
+  }
+
+  void masukan(String nama, java.util.function.Consumer<String> hasil) {
+    var input = new EditText(this);
+    input.setSingleLine();
+    new AlertDialog.Builder(this)
+        .setTitle(nama)
+        .setView(input)
+        .setNegativeButton(R.string.batal, null)
+        .setPositiveButton(
+            android.R.string.ok,
+            (d, i) -> {
+              String nilai = input.getText().toString().trim();
+              if (!nilai.isEmpty()) hasil.accept(nilai);
+            })
+        .show();
+  }
+
+  static String waktu(long ms) {
+    long detik = Math.max(0, ms) / 1000;
+    return String.format(Locale.ROOT, "%d:%02d", detik / 60, detik % 60);
+  }
 }

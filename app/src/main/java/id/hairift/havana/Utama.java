@@ -1,13 +1,15 @@
 package id.hairift.havana;
 
+import static android.view.ViewGroup.LayoutParams.*;
+
 import android.app.*;
-import android.os.*;
 import android.content.*;
 import android.graphics.*;
 import android.net.Uri;
+import android.os.*;
+import android.text.*;
 import android.view.*;
 import android.widget.*;
-import android.text.*;
 import androidx.core.view.*;
 import androidx.media3.common.*;
 import androidx.media3.session.MediaController;
@@ -15,1002 +17,1552 @@ import androidx.media3.session.SessionToken;
 import com.google.common.util.concurrent.ListenableFuture;
 import java.util.*;
 import java.util.stream.Collectors;
-import static android.view.ViewGroup.LayoutParams.*;
 
 public final class Utama extends Berkas implements Player.Listener {
-    private MediaController mesin;
-    private ListenableFuture<MediaController> koneksi;
-    private final Handler jam=new Handler(Looper.getMainLooper());
-    private final Deque<Integer> jejak=new ArrayDeque<>();
-    private LinearLayout akar, isi;
-    private ScrollView gulir;
-    private ImageButton kontrol;
-    private TextureView video;
-    private boolean tampilVideo;
-    private int gayaLirik;
-    private android.animation.ValueAnimator gerak;
-    private final int KATALOG=901;
-    private List<Katalog.Hasil> temuan=new ArrayList<>();
-    private String judulKatalog="";
-    private String hapusAsli;
-    private int permintaan;
-    private androidx.viewpager2.widget.ViewPager2 jelajah;
-    private List<Lagu> racikan;
-    private boolean menggulir;
-    private SeekBar posisi;
-    private TextView durasi,barisAktif;
-    private final NavigableMap<Long,TextView> teksLirik=new TreeMap<>();
-    private int halaman=R.string.beranda, kategori=R.string.lagu, urutan;
-    private String detail="",kunci="",kueri="";
-    private List<Lagu> pilihan=new ArrayList<>();
-    private final int[] menu={R.string.beranda,R.string.cari,R.string.koleksi,R.string.statistik};
-    private final int[] simbol={R.drawable.beranda,R.drawable.cari,R.drawable.koleksi,R.drawable.statistik};
+  private MediaController mesin;
+  private ListenableFuture<MediaController> koneksi;
+  private final Handler jam = new Handler(Looper.getMainLooper());
+  private final Deque<Integer> jejak = new ArrayDeque<>();
+  private LinearLayout akar, isi;
+  private ScrollView gulir;
+  private ImageButton kontrol;
+  private TextureView video;
+  private boolean tampilVideo;
+  private int gayaLirik;
+  private android.animation.ValueAnimator gerak;
+  private final int KATALOG = 901;
+  private List<Katalog.Hasil> temuan = new ArrayList<>();
+  private String judulKatalog = "";
+  private String hapusAsli;
+  private int permintaan;
+  private androidx.viewpager2.widget.ViewPager2 jelajah;
+  private List<Lagu> racikan;
+  private boolean menggulir;
+  private SeekBar posisi;
+  private TextView durasi, barisAktif;
+  private final NavigableMap<Long, TextView> teksLirik = new TreeMap<>();
+  private int halaman = R.string.beranda, kategori = R.string.lagu, urutan;
+  private String detail = "", kunci = "", kueri = "";
+  private List<Lagu> pilihan = new ArrayList<>();
+  private final int[] menu = {
+    R.string.beranda, R.string.cari, R.string.koleksi, R.string.statistik
+  };
+  private final int[] simbol = {
+    R.drawable.beranda, R.drawable.cari, R.drawable.koleksi, R.drawable.statistik
+  };
 
-    @Override protected void onCreate(Bundle keadaan) {
-        super.onCreate(keadaan);
-        akar=grup(false);
-        setContentView(akar);
-        getOnBackPressedDispatcher().addCallback(this,new androidx.activity.OnBackPressedCallback(true) {
-            @Override public void handleOnBackPressed() {
-                if(jejak.isEmpty()) moveTaskToBack(true);
+  @Override
+  protected void onCreate(Bundle keadaan) {
+    super.onCreate(keadaan);
+    akar = grup(false);
+    setContentView(akar);
+    getOnBackPressedDispatcher()
+        .addCallback(
+            this,
+            new androidx.activity.OnBackPressedCallback(true) {
+              @Override
+              public void handleOnBackPressed() {
+                if (jejak.isEmpty()) moveTaskToBack(true);
                 else kembali();
-            }
-        });
-        ViewCompat.setOnApplyWindowInsetsListener(akar,(v,inset)->{
-            var ruang=inset.getInsets(WindowInsetsCompat.Type.systemBars()|WindowInsetsCompat.Type.ime()|WindowInsetsCompat.Type.displayCutout());
-            v.setPadding(ruang.left,ruang.top,ruang.right,ruang.bottom);
-            return inset;
-        });
-        if(keadaan!=null) tujuanLirik=keadaan.getString("lirik");
-        koneksi=new MediaController.Builder(this,new SessionToken(this,new ComponentName(this,Pemutar.class))).buildAsync();
-        koneksi.addListener(()->{
-            if(isDestroyed()) return;
-            try { mesin=koneksi.get(); }
-            catch(Exception gagal) {
-                judul(akar,s(R.string.gagal));
-                aksi(akar,"↻ Havana",this::recreate);
-                return;
-            }
-            mesin.addListener(this);
-            if(mesin.getMediaItemCount()==0) {
-                Lagu akhir=pustaka.koleksi.get(pref("terakhir",""));
-                if(akhir!=null) {
-                    var daftar=pustaka.ambil(pustaka.daftar("antrean"));
-                    if(!daftar.contains(akhir)) daftar.add(akhir);
-                    long posisi=akhir.alamat().equals(pref("posisiId",""))?pustaka.data.getLong("posisi",0):0;
-                    if(posisi>=akhir.durasi()-1000) posisi=0;
-                    mesin.setMediaItems(daftar.stream().map(Lagu::media).collect(Collectors.toList()),daftar.indexOf(akhir),posisi);
-                }
-            }
-            segarkan();
-            if(keadaan==null) onNewIntent(getIntent());
-            perbarui();
-        },androidx.core.content.ContextCompat.getMainExecutor(this));
-    }
-
-    @Override protected void onSaveInstanceState(Bundle data) {
-        super.onSaveInstanceState(data);
-        data.putString("lirik",tujuanLirik);
-    }
-
-    @Override protected void onNewIntent(Intent intent) {
-        super.onNewIntent(intent);
-        if(Intent.ACTION_VIEW.equals(intent.getAction()) && mesin!=null) audio(intent,true);
-    }
-
-    @Override protected void onDestroy() {
-        if(gerak!=null) gerak.cancel();
-        jam.removeCallbacksAndMessages(null);
-        pekerja.shutdownNow();
-        if(mesin!=null) mesin.removeListener(this);
-        MediaController.releaseFuture(koneksi);
-        super.onDestroy();
-    }
-
-    private Lagu aktif() {
-        MediaItem item=mesin.getCurrentMediaItem();
-        return item==null?null:pustaka.koleksi.get(item.mediaId);
-    }
-
-    @Override public void onPlayerError(PlaybackException galat) { pesan(s(R.string.gagal)); }
-    @Override public void onMediaItemTransition(MediaItem item,int alasan) {
-        jam.post(()->{if(isDestroyed()) return;
-            if(halaman==R.string.jelajah && jelajah!=null) {
-                if(aktif()!=null && racikan.contains(aktif())) {
-                    menggulir=true;
-                    jelajah.setCurrentItem(racikan.indexOf(aktif()),false);
-                    menggulir=false;
-                }
-                return;
-            }
-            if(halaman!=R.string.cari) segarkan();});
-    }
-    @Override public void onIsPlayingChanged(boolean jalan) { perbaruiKontrol(); }
-
-    @Override public void onVideoSizeChanged(VideoSize ukuran) {
-        if(halaman==R.string.putar && ukuran.width>0 && video==null) jam.post(this::segarkan);
-    }
-
-    private void perbaruiKontrol() {
-        if(kontrol==null) return;
-        kontrol.setImageResource(mesin.isPlaying()?R.drawable.jeda:R.drawable.putar);
-        kontrol.setContentDescription(s(mesin.isPlaying()?R.string.jeda:R.string.putar));
-    }
-
-    private void perbarui() {
-        long kini=mesin.getCurrentPosition();
-        if(posisi!=null && !posisi.isPressed()) {
-            posisi.setMax((int)Math.max(1,mesin.getDuration()));
-            posisi.setProgress((int)kini);
-            durasi.setText(waktu(kini)+"   /   "+waktu(mesin.getDuration()));
-        }
-        var entri=teksLirik.floorEntry(kini);
-        if(entri!=null && entri.getValue()!=barisAktif) {
-            if(barisAktif!=null) barisAktif.setTextColor(redup);
-            barisAktif=entri.getValue();
-            barisAktif.setTextColor(aksen);
-            gulir.smoothScrollTo(0,Math.max(0,barisAktif.getTop()-gulir.getHeight()/3));
-        }
-        jam.postDelayed(this::perbarui,350);
-    }
-
-    @Override void putar(List<Lagu> daftar,int indeks) {
-        if(daftar.isEmpty() || indeks<0 || indeks>=daftar.size()) return;
-        mesin.setMediaItems(daftar.stream().map(Lagu::media).collect(Collectors.toList()),indeks,0);
-        mesin.prepare();
-        mesin.play();
-    }
-
-    private void jeda() {
-        if(mesin.isPlaying()) mesin.pause();
-        else {
-            if(mesin.getPlaybackState()==Player.STATE_ENDED) mesin.seekTo(0,0);
-            mesin.prepare();
-            mesin.play();
-        }
-    }
-
-    private void bukaHalaman(int tujuan) {
-        if(halaman!=tujuan) jejak.push(halaman);
-        halaman=tujuan;
-        segarkan();
-    }
-
-    private void kembali() {
-        if(jejak.isEmpty()) moveTaskToBack(true);
-        else { halaman=jejak.pop();segarkan(); }
-    }
-
-    @Override void segarkan() {
-        if(mesin==null) return;
-        if(video!=null) { mesin.clearVideoTextureView(video); video=null; }
-        if(gerak!=null) { gerak.cancel();gerak=null; }
-        akar.removeAllViews();
-        posisi=null;
-        kontrol=null;
-        teksLirik.clear();
-        barisAktif=null;
-        boolean awal=!pustaka.data.getBoolean("mulai",false) && halaman==R.string.beranda;
-        boolean penuh=halaman==R.string.putar || halaman==R.string.mobil || halaman==R.string.lirik;
-        if(penuh && aktif()==null) { halaman=R.string.beranda; penuh=false; }
-        if(halaman==R.string.mobil) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-        else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-        if(!awal) kepala();
-        if(halaman==R.string.jelajah && !pustaka.koleksi.isEmpty()) { jelajah();return; }
-        jelajah=null;
-        gulir=new ScrollView(this);
-        gulir.setVerticalScrollBarEnabled(false);
-        isi=grup(false);
-        isi.setGravity(Gravity.TOP);
-        jarak(isi,20,8);
-        gulir.addView(isi,MATCH_PARENT,WRAP_CONTENT);
-        isi(akar,gulir);
-        if(awal) { sambutan();return; }
-        if(halaman==R.string.beranda) beranda();
-        else if(halaman==R.string.koleksi) koleksi();
-        else if(halaman==R.string.cari) cari();
-        else if(halaman==KATALOG) katalog();
-        else if(halaman==R.string.statistik) statistik();
-        else if(halaman==R.string.setelan) setelan();
-        else if(halaman==R.string.antre) antrean();
-        else if(halaman==R.string.lirik) lirik();
-        else if(penuh) penuh();
-        else if(halaman==R.string.opsi) detail();
-        spasi(isi,12);
-        if(!penuh && aktif()!=null && halaman!=R.string.antre) mini();
-        if(Arrays.stream(menu).anyMatch(x->x==halaman)) navigasi();
-    }
-
-    private void kepala() {
-        var atas=baris(akar);
-        jarak(atas,12,6);
-        if(halaman==R.string.beranda) {
-            var logo=new ImageView(this);
-            logo.setImageResource(R.drawable.logo);
-            atas.addView(logo,dp(42),dp(42));
-            spasi(atas,8);
-        } else if(!jejak.isEmpty()) ikon(atas,R.drawable.kembali,R.string.kembali,48,teks,this::kembali);
-        String nama=halaman==R.string.beranda?"Havana":halaman==KATALOG?judulKatalog:halaman==R.string.opsi?detail:halaman==R.string.putar?"Havana":s(halaman);
-        isi(atas,label(nama,25,teks,true));
-        if(halaman==R.string.beranda || halaman==R.string.koleksi) {
-            ikon(atas,R.drawable.tambah,R.string.tambah,48,teks,this::tambah);
-            ikon(atas,R.drawable.setelan,R.string.setelan,48,teks,()->bukaHalaman(R.string.setelan)).setBackground(bentuk(panel,24));
-        } else if(halaman==R.string.putar) ikon(atas,R.drawable.opsi,R.string.opsi,48,teks,this::alat);
-        else if(halaman==R.string.lirik) ikon(atas,R.drawable.tambah,R.string.berkas,48,teks,this::pilihLirik);
-    }
-
-    private void navigasi() {
-        var bawah=baris(akar);
-        jarak(bawah,4,7);
-        for(int i=0;i<menu.length;i++) {
-            int tujuan=menu[i];
-            boolean aktif=tujuan==halaman;
-            var tab=grup(false);
-            tab.setGravity(Gravity.CENTER);
-            var gambar=new ImageView(this);
-            gambar.setImageResource(simbol[i]);
-            gambar.setColorFilter(aktif?kontras:redup);
-            jarak(gambar,12,5);
-            if(aktif) gambar.setBackground(bentuk(aksen,24));
-            tab.addView(gambar,dp(58),dp(34));
-            var nama=label(s(tujuan),12,aktif?teks:redup,true);
-            nama.setGravity(Gravity.CENTER);
-            tab.addView(nama);
-            klik(tab,()->{jejak.clear();halaman=tujuan;segarkan();});
-            isi(bawah,tab);
-        }
-    }
-
-    private void sambutan() {
-        spasi(isi,45);
-        ImageView logo=new ImageView(this);
-        logo.setImageResource(R.drawable.logo);
-        isi.addView(logo,dp(92),dp(92));
-        spasi(isi,28);
-        isi.addView(label("Havana",50,aksen,true));
-        judul(isi,s(R.string.awal));
-        var catatan=label(s(R.string.izin),17,redup,false);
-        catatan.setMaxLines(5);
-        isi.addView(catatan);
-        spasi(isi,38);
-        isi.addView(tombol(s(R.string.pindai),true,this::pindai),MATCH_PARENT,WRAP_CONTENT);
-        aksi(isi,s(R.string.berkas),()->buka(AUDIO));
-        aksi(isi,s(R.string.pulih),()->buka(PULIHKAN));
-        aksi(isi,s(R.string.bahasa),this::bahasa);
-        var lewati=tombol(s(R.string.beranda)+"  →",false,()->{
-            pustaka.data.edit().putBoolean("mulai",true).apply();segarkan();
-        });
-        lewati.setBackground(null);
-        isi.addView(lewati);
-    }
-
-    private void jelajah() {
-        racikan=new ArrayList<>(pustaka.koleksi.values());
-        var ringkasan=new Ringkasan(pustaka,0);
-        Collections.shuffle(racikan);
-        racikan.sort(Comparator.comparingLong((Lagu lagu)->ringkasan.artis.getOrDefault(lagu.artis(),0L)).reversed());
-        jelajah=new androidx.viewpager2.widget.ViewPager2(this);
-        jelajah.setOrientation(androidx.viewpager2.widget.ViewPager2.ORIENTATION_VERTICAL);
-        jelajah.setOffscreenPageLimit(1);
-        class Halaman extends androidx.recyclerview.widget.RecyclerView.ViewHolder {
-            Halaman(LinearLayout induk) {super(induk);}
-        }
-        jelajah.setAdapter(new androidx.recyclerview.widget.RecyclerView.Adapter<Halaman>(){
-            @Override public int getItemCount() {return racikan.size();}
-            @Override public Halaman onCreateViewHolder(ViewGroup induk,int jenis) {
-                var kartu=grup(false);
-                kartu.setGravity(Gravity.CENTER);
-                kartu.setLayoutParams(new ViewGroup.LayoutParams(MATCH_PARENT,MATCH_PARENT));
-                jarak(kartu,20,8);
-                return new Halaman(kartu);
-            }
-            @Override public void onBindViewHolder(Halaman halaman,int nomor) {
-                var lagu=racikan.get(nomor);
-                var kartu=(LinearLayout)halaman.itemView;
-                kartu.removeAllViews();
-                int sisi=Math.max(80,Math.min(400,Math.min(getResources().getConfiguration().screenWidthDp-48,
-                    getResources().getConfiguration().screenHeightDp-315)));
-                kartu.addView(sampul(lagu,sisi),dp(sisi),dp(sisi));
-                spasi(kartu,24);
-                kartu.addView(label(lagu.judul(),28,teks,true),WRAP_CONTENT,WRAP_CONTENT);
-                kartu.addView(label(lagu.artis(),17,redup,false),WRAP_CONTENT,WRAP_CONTENT);
-                spasi(kartu,14);
-                kartu.addView(label((nomor+1)+"  /  "+racikan.size()+"   ↓",14,aksen,true),WRAP_CONTENT,WRAP_CONTENT);
-                klik(kartu,Utama.this::jeda);
-            }
-        });
-        isi(akar,jelajah);
-        var bawah=baris(akar);
-        bawah.setGravity(Gravity.CENTER);
-        jarak(bawah,0,12);
-        ikon(bawah,R.drawable.suka,R.string.suka,56,aksen,()->{
-            if(aktif()!=null) {
-                pustaka.balik("suka",aktif().alamat());
-                pesan(s(R.string.suka)+(pustaka.daftar("suka").contains(aktif().alamat())?" ✓":" −"));
-            }
-        });
-        kontrol=ikon(bawah,R.drawable.putar,R.string.putar,68,kontras,this::jeda);
-        kontrol.setBackground(bentuk(aksen,28));
-        ikon(bawah,R.drawable.antre,R.string.putar,56,teks,()->bukaHalaman(R.string.putar));
-        int awal=aktif()==null?0:Math.max(0,racikan.indexOf(aktif()));
-        jelajah.setCurrentItem(awal,false);
-        putar(racikan,awal);
-        jelajah.registerOnPageChangeCallback(new androidx.viewpager2.widget.ViewPager2.OnPageChangeCallback(){
-            @Override public void onPageSelected(int indeks) {
-                if(!menggulir && halaman==R.string.jelajah && indeks!=mesin.getCurrentMediaItemIndex()) {
-                    mesin.seekToDefaultPosition(indeks);
-                    mesin.play();
-                }
-            }
-        });
-        perbaruiKontrol();
-    }
-
-    private void beranda() {
-        var semua=new ArrayList<>(pustaka.koleksi.values());
-        if(semua.isEmpty()) { kosong(isi);return; }
-        var harian=new ArrayList<>(semua);
-        Collections.shuffle(harian,new Random(java.time.LocalDate.now().toEpochDay()));
-        Lagu unggulan=harian.get(0);
-        var hero=grup(true);
-        hero.setBackground(bentuk(aksen,28));
-        jarak(hero,16,18);
-        var info=grup(false);
-        info.addView(label(s(R.string.pilihan).toUpperCase(),11,kontras,true));
-        spasi(info,15);
-        var judul=label(unggulan.judul(),26,kontras,true);
-        judul.setMaxLines(2);
-        info.addView(judul);
-        info.addView(label(unggulan.artis(),15,kontras,false));
-        spasi(info,18);
-        var main=tombol("▶   "+s(R.string.putar),false,()->putar(harian,0));
-        main.setBackground(bentuk(kontras,28));
-        main.setTextColor(aksen);
-        info.addView(main,WRAP_CONTENT,WRAP_CONTENT);
-        info.setPadding(0,0,dp(10),0);
-        isi(hero,info);
-        int lebar=Math.min(172,getResources().getConfiguration().screenWidthDp/3);
-        var gambar=sampul(unggulan,lebar);
-        gambar.setRotation(5);
-        hero.addView(gambar,dp(lebar),dp(lebar));
-        klik(hero,()->{putar(harian,0);bukaHalaman(R.string.putar);});
-        isi.addView(hero,MATCH_PARENT,WRAP_CONTENT);
-        var ringkas=new Ringkasan(pustaka,0);
-        boolean ada=!ringkas.terbaru.isEmpty();
-        var bagian=baris(isi);
-        jarak(bagian,0,10);
-        isi(bagian,label(s(ada?R.string.riwayat:R.string.album),21,teks,true));
-        var jelajahi=tombol(s(R.string.jelajah)+" ↓",false,()->bukaHalaman(R.string.jelajah));
-        jelajahi.setBackground(null);
-        jelajahi.setTextColor(aksen);
-        bagian.addView(jelajahi);
-        var geser=new HorizontalScrollView(this);
-        geser.setHorizontalScrollBarEnabled(false);
-        var kartu=grup(true);
-        geser.addView(kartu);
-        isi.addView(geser);
-        Set<String> album=new HashSet<>();
-        var sumber=ada?pustaka.ambil(ringkas.terbaru):semua;
-        for(Lagu lagu:sumber) {
-            if(!ada && !album.add(lagu.album())) continue;
-            var kotak=grup(false);
-            kotak.addView(sampul(lagu,112),dp(112),dp(112));
-            spasi(kotak,6);
-            kotak.addView(label(ada || lagu.album().isEmpty()?lagu.judul():lagu.album(),14,teks,true));
-            kotak.addView(label(lagu.artis(),12,redup,false));
-            klik(kotak,()->{
-                if(ada) putar(sumber,sumber.indexOf(lagu));
-                else kelompok(lagu.album(),true);
+              }
             });
-            kartu.addView(kotak,dp(112),WRAP_CONTENT);
-            spasi(kartu,12);
-            if(kartu.getChildCount()>=24) break;
-        }
-        judul(isi,s(R.string.baru));
-        deret(isi,semua,8);
-        if(ada) {
-            judul(isi,s(R.string.sering));
-            deret(isi,pustaka.ambil(Ringkasan.peringkat(ringkas.lagu)),5);
-        }
-    }
-
-    private void kosong(LinearLayout induk) {
-        judul(induk,s(R.string.kosong));
-        aksi(induk,s(R.string.tambah),this::tambah);
-    }
-
-    private void deret(LinearLayout induk,List<Lagu> daftar,int maks) {
-        if(daftar.isEmpty()) { kosong(induk);return; }
-        for(int i=0;i<Math.min(maks,daftar.size());i++) {
-            int indeks=i;
-            Lagu lagu=daftar.get(i);
-            var baris=baris(induk);
-            jarak(baris,0,6);
-            baris.addView(sampul(lagu,50),dp(50),dp(50));
-            spasi(baris,12);
-            var nama=grup(false);
-            nama.addView(label(lagu.judul(),16,lagu.equals(aktif())?aksen:teks,true));
-            nama.addView(label(lagu.artis(),14,redup,false));
-            isi(baris,nama);
-            baris.addView(label(waktu(lagu.durasi()),12,redup,false));
-            ikon(baris,R.drawable.opsi,R.string.opsi,44,redup,()->opsi(lagu));
-            klik(baris,()->{putar(daftar,indeks);if(halaman==R.string.cari) bukaHalaman(R.string.putar);});
-        }
-        if(daftar.size()>maks && maks>=50) aksi(induk,s(R.string.lanjut),()->{
-            induk.removeAllViews();deret(induk,daftar,maks+50);
+    ViewCompat.setOnApplyWindowInsetsListener(
+        akar,
+        (v, inset) -> {
+          var ruang =
+              inset.getInsets(
+                  WindowInsetsCompat.Type.systemBars()
+                      | WindowInsetsCompat.Type.ime()
+                      | WindowInsetsCompat.Type.displayCutout());
+          v.setPadding(ruang.left, ruang.top, ruang.right, ruang.bottom);
+          return inset;
         });
-    }
-
-    private void opsi(Lagu lagu) {
-        var opsi=new ArrayList<>(Arrays.asList(s(R.string.suka),s(R.string.lanjut),s(R.string.antre),s(R.string.daftar),s(R.string.artis),s(R.string.album),s(R.string.bagikan),s(R.string.hapus)));
-        boolean daring=lagu.alamat().startsWith("https://");
-        if(daring) opsi.add(s(R.string.unduh));
-        if(Build.VERSION.SDK_INT>=30 && lagu.alamat().startsWith("content://media/external/audio/media/")) opsi.add(s(R.string.asli));
-        pilih(lagu.judul(),opsi.toArray(new String[0]),i->{
-            if(i==0) pustaka.balik("suka",lagu.alamat());
-            if(i==1) mesin.addMediaItem(Math.min(mesin.getMediaItemCount(),mesin.getCurrentMediaItemIndex()+1),lagu.media());
-            if(i==2) mesin.addMediaItem(lagu.media());
-            if(i==3) pilihDaftar(lagu);
-            if(i==4 || i==5) { kelompok(i==4?lagu.artis():lagu.album(),i==5);return; }
-            if(i==6) Kartu.bagikan(this,lagu.judul(),lagu.artis(),new Sampul(lagu.album()));
-            if(i==7) {
-                if(halaman==R.string.opsi && !kunci.isEmpty()) pustaka.balik(kunci,lagu.alamat());
-                else if(halaman==R.string.koleksi && kategori==R.string.suka) pustaka.balik("suka",lagu.alamat());
-                else {
-                    new AlertDialog.Builder(this).setMessage(s(R.string.hapus)+" · "+lagu.judul()+"?").setNegativeButton(R.string.batal,null)
-                        .setPositiveButton(R.string.hapus,(d,x)->{
-                            pustaka.koleksi.remove(lagu.alamat());
-                            pustaka.simpan();
-                            for(int j=mesin.getMediaItemCount()-1;j>=0;j--)
-                                if(mesin.getMediaItemAt(j).mediaId.equals(lagu.alamat())) mesin.removeMediaItem(j);
-                            pilihan.remove(lagu);
-                            segarkan();
-                        }).show();
-                    return;
-                }
+    if (keadaan != null) tujuanLirik = keadaan.getString("lirik");
+    koneksi =
+        new MediaController.Builder(
+                this, new SessionToken(this, new ComponentName(this, Pemutar.class)))
+            .buildAsync();
+    koneksi.addListener(
+        () -> {
+          if (isDestroyed()) return;
+          try {
+            mesin = koneksi.get();
+          } catch (Exception gagal) {
+            judul(akar, s(R.string.gagal));
+            aksi(akar, "↻ Havana", this::recreate);
+            return;
+          }
+          mesin.addListener(this);
+          if (mesin.getMediaItemCount() == 0) {
+            Lagu akhir = pustaka.koleksi.get(pref("terakhir", ""));
+            if (akhir != null) {
+              var daftar = pustaka.ambil(pustaka.daftar("antrean"));
+              if (!daftar.contains(akhir)) daftar.add(akhir);
+              long posisi =
+                  akhir.alamat().equals(pref("posisiId", ""))
+                      ? pustaka.data.getLong("posisi", 0)
+                      : 0;
+              if (posisi >= akhir.durasi() - 1000) posisi = 0;
+              mesin.setMediaItems(
+                  daftar.stream().map(Lagu::media).collect(Collectors.toList()),
+                  daftar.indexOf(akhir),
+                  posisi);
             }
-            if(i==8 && daring) unduh(lagu);
-            else if(i==8 && Build.VERSION.SDK_INT>=30) {
-                try {
-                    hapusAsli=lagu.alamat();
-                    var konfirmasi=android.provider.MediaStore.createDeleteRequest(getContentResolver(),Collections.singletonList(Uri.parse(hapusAsli)));
-                    startIntentSenderForResult(konfirmasi.getIntentSender(),56,null,0,0,0);
-                } catch(Exception gagal) { pesan(s(R.string.gagal)); }
-            }
-            segarkan();
-        });
-    }
+          }
+          segarkan();
+          if (keadaan == null) onNewIntent(getIntent());
+          perbarui();
+        },
+        androidx.core.content.ContextCompat.getMainExecutor(this));
+  }
 
-    @Override protected void onActivityResult(int kode,int status,Intent hasil) {
-        if(kode==56) {
-            if(status==RESULT_OK && hapusAsli!=null) {
-                pustaka.koleksi.remove(hapusAsli);
-                pustaka.simpan();
-                if(mesin!=null) {
-                    for(int i=mesin.getMediaItemCount()-1;i>=0;i--)
-                        if(mesin.getMediaItemAt(i).mediaId.equals(hapusAsli)) mesin.removeMediaItem(i);
-                    pilihan.removeIf(l->l.alamat().equals(hapusAsli));
-                    segarkan();
-                }
+  @Override
+  protected void onSaveInstanceState(Bundle data) {
+    super.onSaveInstanceState(data);
+    data.putString("lirik", tujuanLirik);
+  }
+
+  @Override
+  protected void onNewIntent(Intent intent) {
+    super.onNewIntent(intent);
+    if (Intent.ACTION_VIEW.equals(intent.getAction()) && mesin != null) audio(intent, true);
+  }
+
+  @Override
+  protected void onDestroy() {
+    if (gerak != null) gerak.cancel();
+    jam.removeCallbacksAndMessages(null);
+    pekerja.shutdownNow();
+    if (mesin != null) mesin.removeListener(this);
+    MediaController.releaseFuture(koneksi);
+    super.onDestroy();
+  }
+
+  private Lagu aktif() {
+    MediaItem item = mesin.getCurrentMediaItem();
+    return item == null ? null : pustaka.koleksi.get(item.mediaId);
+  }
+
+  @Override
+  public void onPlayerError(PlaybackException galat) {
+    pesan(s(R.string.gagal));
+  }
+
+  @Override
+  public void onMediaItemTransition(MediaItem item, int alasan) {
+    jam.post(
+        () -> {
+          if (isDestroyed()) return;
+          if (halaman == R.string.jelajah && jelajah != null) {
+            if (aktif() != null && racikan.contains(aktif())) {
+              menggulir = true;
+              jelajah.setCurrentItem(racikan.indexOf(aktif()), false);
+              menggulir = false;
             }
             return;
-        }
-        super.onActivityResult(kode,status,hasil);
-    }
-
-    private void pilihDaftar(Lagu lagu) {
-        var daftar=pustaka.daftar("daftar");
-        daftar.add(0,"＋ "+s(R.string.daftar));
-        pilih(s(R.string.daftar),daftar.toArray(new String[0]),i->{
-            if(i==0) buatDaftar(lagu);
-            else { String id="p:"+daftar.get(i);
-                if(!pustaka.daftar(id).contains(lagu.alamat())) pustaka.balik(id,lagu.alamat());
-                segarkan();
-            }
+          }
+          if (halaman != R.string.cari) segarkan();
         });
+  }
+
+  @Override
+  public void onIsPlayingChanged(boolean jalan) {
+    perbaruiKontrol();
+  }
+
+  @Override
+  public void onVideoSizeChanged(VideoSize ukuran) {
+    if (halaman == R.string.putar && ukuran.width > 0 && video == null) jam.post(this::segarkan);
+  }
+
+  private void perbaruiKontrol() {
+    if (kontrol == null) return;
+    kontrol.setImageResource(mesin.isPlaying() ? R.drawable.jeda : R.drawable.putar);
+    kontrol.setContentDescription(s(mesin.isPlaying() ? R.string.jeda : R.string.putar));
+  }
+
+  private void perbarui() {
+    long kini = mesin.getCurrentPosition();
+    if (posisi != null && !posisi.isPressed()) {
+      posisi.setMax((int) Math.max(1, mesin.getDuration()));
+      posisi.setProgress((int) kini);
+      durasi.setText(waktu(kini) + "   /   " + waktu(mesin.getDuration()));
     }
-    private void buatDaftar(Lagu lagu) {
-        masukan(s(R.string.daftar),nama->{
-            if(!pustaka.daftar("daftar").contains(nama)) pustaka.balik("daftar",nama);
-            if(lagu!=null && !pustaka.daftar("p:"+nama).contains(lagu.alamat())) pustaka.balik("p:"+nama,lagu.alamat());
+    var entri = teksLirik.floorEntry(kini);
+    if (entri != null && entri.getValue() != barisAktif) {
+      if (barisAktif != null) barisAktif.setTextColor(redup);
+      barisAktif = entri.getValue();
+      barisAktif.setTextColor(aksen);
+      gulir.smoothScrollTo(0, Math.max(0, barisAktif.getTop() - gulir.getHeight() / 3));
+    }
+    jam.postDelayed(this::perbarui, 350);
+  }
+
+  @Override
+  void putar(List<Lagu> daftar, int indeks) {
+    if (daftar.isEmpty() || indeks < 0 || indeks >= daftar.size()) return;
+    mesin.setMediaItems(daftar.stream().map(Lagu::media).collect(Collectors.toList()), indeks, 0);
+    mesin.prepare();
+    mesin.play();
+  }
+
+  private void jeda() {
+    if (mesin.isPlaying()) mesin.pause();
+    else {
+      if (mesin.getPlaybackState() == Player.STATE_ENDED) mesin.seekTo(0, 0);
+      mesin.prepare();
+      mesin.play();
+    }
+  }
+
+  private void bukaHalaman(int tujuan) {
+    if (halaman != tujuan) jejak.push(halaman);
+    halaman = tujuan;
+    segarkan();
+  }
+
+  private void kembali() {
+    if (jejak.isEmpty()) moveTaskToBack(true);
+    else {
+      halaman = jejak.pop();
+      segarkan();
+    }
+  }
+
+  @Override
+  void segarkan() {
+    if (mesin == null) return;
+    if (video != null) {
+      mesin.clearVideoTextureView(video);
+      video = null;
+    }
+    if (gerak != null) {
+      gerak.cancel();
+      gerak = null;
+    }
+    akar.removeAllViews();
+    posisi = null;
+    kontrol = null;
+    teksLirik.clear();
+    barisAktif = null;
+    boolean awal = !pustaka.data.getBoolean("mulai", false) && halaman == R.string.beranda;
+    boolean penuh =
+        halaman == R.string.putar || halaman == R.string.mobil || halaman == R.string.lirik;
+    if (penuh && aktif() == null) {
+      halaman = R.string.beranda;
+      penuh = false;
+    }
+    if (halaman == R.string.mobil)
+      getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+    else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+    if (!awal) kepala();
+    if (halaman == R.string.jelajah && !pustaka.koleksi.isEmpty()) {
+      jelajah();
+      return;
+    }
+    jelajah = null;
+    gulir = new ScrollView(this);
+    gulir.setVerticalScrollBarEnabled(false);
+    isi = grup(false);
+    isi.setGravity(Gravity.TOP);
+    jarak(isi, 20, 8);
+    gulir.addView(isi, MATCH_PARENT, WRAP_CONTENT);
+    isi(akar, gulir);
+    if (awal) {
+      sambutan();
+      return;
+    }
+    if (halaman == R.string.beranda) beranda();
+    else if (halaman == R.string.koleksi) koleksi();
+    else if (halaman == R.string.cari) cari();
+    else if (halaman == KATALOG) katalog();
+    else if (halaman == R.string.statistik) statistik();
+    else if (halaman == R.string.setelan) setelan();
+    else if (halaman == R.string.antre) antrean();
+    else if (halaman == R.string.lirik) lirik();
+    else if (penuh) penuh();
+    else if (halaman == R.string.opsi) detail();
+    spasi(isi, 12);
+    if (!penuh && aktif() != null && halaman != R.string.antre) mini();
+    if (Arrays.stream(menu).anyMatch(x -> x == halaman)) navigasi();
+  }
+
+  private void kepala() {
+    var atas = baris(akar);
+    jarak(atas, 12, 6);
+    if (halaman == R.string.beranda) {
+      var logo = new ImageView(this);
+      logo.setImageResource(R.drawable.logo);
+      atas.addView(logo, dp(42), dp(42));
+      spasi(atas, 8);
+    } else if (!jejak.isEmpty())
+      ikon(atas, R.drawable.kembali, R.string.kembali, 48, teks, this::kembali);
+    String nama =
+        halaman == R.string.beranda
+            ? "Havana"
+            : halaman == KATALOG
+                ? judulKatalog
+                : halaman == R.string.opsi
+                    ? detail
+                    : halaman == R.string.putar ? "Havana" : s(halaman);
+    isi(atas, label(nama, 25, teks, true));
+    if (halaman == R.string.beranda || halaman == R.string.koleksi) {
+      ikon(atas, R.drawable.tambah, R.string.tambah, 48, teks, this::tambah);
+      ikon(
+              atas,
+              R.drawable.setelan,
+              R.string.setelan,
+              48,
+              teks,
+              () -> bukaHalaman(R.string.setelan))
+          .setBackground(bentuk(panel, 24));
+    } else if (halaman == R.string.putar)
+      ikon(atas, R.drawable.opsi, R.string.opsi, 48, teks, this::alat);
+    else if (halaman == R.string.lirik)
+      ikon(atas, R.drawable.tambah, R.string.berkas, 48, teks, this::pilihLirik);
+  }
+
+  private void navigasi() {
+    var bawah = baris(akar);
+    jarak(bawah, 4, 7);
+    for (int i = 0; i < menu.length; i++) {
+      int tujuan = menu[i];
+      boolean aktif = tujuan == halaman;
+      var tab = grup(false);
+      tab.setGravity(Gravity.CENTER);
+      var gambar = new ImageView(this);
+      gambar.setImageResource(simbol[i]);
+      gambar.setColorFilter(aktif ? kontras : redup);
+      jarak(gambar, 12, 5);
+      if (aktif) gambar.setBackground(bentuk(aksen, 24));
+      tab.addView(gambar, dp(58), dp(34));
+      var nama = label(s(tujuan), 12, aktif ? teks : redup, true);
+      nama.setGravity(Gravity.CENTER);
+      tab.addView(nama);
+      klik(
+          tab,
+          () -> {
+            jejak.clear();
+            halaman = tujuan;
             segarkan();
-        });
+          });
+      isi(bawah, tab);
     }
+  }
 
-    private void kelompok(String nama,boolean album) {
-        kunci="";
-        detail=nama;
-        pilihan=pustaka.koleksi.values().stream().filter(l->nama.equals(album?l.album():l.artis())).collect(Collectors.toList());
-        bukaHalaman(R.string.opsi);
-    }
-    private void detail() {
-        if(kunci.isEmpty() && !pilihan.isEmpty() && detail.equals(pilihan.get(0).artis()))
-            aksi(isi,s(R.string.rilis)+" · Apple Music",()->daring(detail,"album","id",true));
-        if(!kunci.isEmpty()) {
-            pilihan=pustaka.ambil(pustaka.daftar(kunci));
-            aksi(isi,s(R.string.hapus)+" · "+detail,()->new AlertDialog.Builder(this).setMessage(detail+"?")
-                .setNegativeButton(R.string.batal,null).setPositiveButton(R.string.hapus,(d,i)->{
-                    pustaka.balik("daftar",detail);pustaka.data.edit().remove(kunci).apply();kembali();
-                }).show());
-        }
-        daftarLagu(pilihan);
-    }
-
-    private void koleksi() {
-        var geser=new HorizontalScrollView(this);
-        var tab=grup(true);
-        geser.addView(tab);
-        geser.setHorizontalScrollBarEnabled(false);
-        isi.addView(geser);
-        for(int jenis:new int[]{R.string.lagu,R.string.suka,R.string.daftar,R.string.artis,R.string.album,R.string.riwayat}) {
-            var t=tombol(s(jenis),jenis==kategori,()->{kategori=jenis;segarkan();});
-            tab.addView(t);
-            if(jenis==kategori) geser.post(()->geser.scrollTo(t.getLeft()-dp(60),0));
-            spasi(tab,6);
-        }
-        spasi(isi,12);
-        if(kategori==R.string.daftar) {
-            aksi(isi,"＋ "+s(R.string.daftar),()->buatDaftar(null));
-            for(String nama:pustaka.daftar("daftar")) aksi(isi,nama+"   ·   "+pustaka.daftar("p:"+nama).size(),()->{
-                detail=nama;kunci="p:"+nama;bukaHalaman(R.string.opsi);
+  private void sambutan() {
+    spasi(isi, 45);
+    ImageView logo = new ImageView(this);
+    logo.setImageResource(R.drawable.logo);
+    isi.addView(logo, dp(92), dp(92));
+    spasi(isi, 28);
+    isi.addView(label("Havana", 50, aksen, true));
+    judul(isi, s(R.string.awal));
+    var catatan = label(s(R.string.izin), 17, redup, false);
+    catatan.setMaxLines(5);
+    isi.addView(catatan);
+    spasi(isi, 38);
+    isi.addView(tombol(s(R.string.pindai), true, this::pindai), MATCH_PARENT, WRAP_CONTENT);
+    aksi(isi, s(R.string.berkas), () -> buka(AUDIO));
+    aksi(isi, s(R.string.pulih), () -> buka(PULIHKAN));
+    aksi(isi, s(R.string.bahasa), this::bahasa);
+    var lewati =
+        tombol(
+            s(R.string.beranda) + "  →",
+            false,
+            () -> {
+              pustaka.data.edit().putBoolean("mulai", true).apply();
+              segarkan();
             });
-        } else if(kategori==R.string.artis || kategori==R.string.album) {
-            boolean album=kategori==R.string.album;
-            var nama=new TreeSet<String>();
-            for(Lagu lagu:pustaka.koleksi.values()) nama.add(album?lagu.album():lagu.artis());
-            for(String item:nama) aksi(isi,item.isEmpty()?"—":item,()->kelompok(item,album));
-        } else daftarLagu(kategori==R.string.suka?pustaka.ambil(pustaka.daftar("suka")):
-            kategori==R.string.riwayat?pustaka.ambil(new Ringkasan(pustaka,0).terbaru):new ArrayList<>(pustaka.koleksi.values()));
-    }
+    lewati.setBackground(null);
+    isi.addView(lewati);
+  }
 
-    private void daftarLagu(List<Lagu> daftar) {
-        if(daftar.isEmpty()) { kosong(isi);return; }
-        if(daftar.stream().anyMatch(l->l.alamat().startsWith("https://"))) {
-            aksi(isi,s(R.string.unduh)+" · "+daftar.stream().filter(l->l.alamat().startsWith("https://")).count(),()->
-                new AlertDialog.Builder(this).setMessage(s(R.string.unduh)+"?").setNegativeButton(R.string.batal,null)
-                    .setPositiveButton(R.string.unduh,(d,i)->daftar.stream().filter(l->l.alamat().startsWith("https://")).forEach(this::unduh)).show());
-            spasi(isi,8);
+  private void jelajah() {
+    racikan = new ArrayList<>(pustaka.koleksi.values());
+    var ringkasan = new Ringkasan(pustaka, 0);
+    Collections.shuffle(racikan);
+    racikan.sort(
+        Comparator.comparingLong((Lagu lagu) -> ringkasan.artis.getOrDefault(lagu.artis(), 0L))
+            .reversed());
+    jelajah = new androidx.viewpager2.widget.ViewPager2(this);
+    jelajah.setOrientation(androidx.viewpager2.widget.ViewPager2.ORIENTATION_VERTICAL);
+    jelajah.setOffscreenPageLimit(1);
+    class Halaman extends androidx.recyclerview.widget.RecyclerView.ViewHolder {
+      Halaman(LinearLayout induk) {
+        super(induk);
+      }
+    }
+    jelajah.setAdapter(
+        new androidx.recyclerview.widget.RecyclerView.Adapter<Halaman>() {
+          @Override
+          public int getItemCount() {
+            return racikan.size();
+          }
+
+          @Override
+          public Halaman onCreateViewHolder(ViewGroup induk, int jenis) {
+            var kartu = grup(false);
+            kartu.setGravity(Gravity.CENTER);
+            kartu.setLayoutParams(new ViewGroup.LayoutParams(MATCH_PARENT, MATCH_PARENT));
+            jarak(kartu, 20, 8);
+            return new Halaman(kartu);
+          }
+
+          @Override
+          public void onBindViewHolder(Halaman halaman, int nomor) {
+            var lagu = racikan.get(nomor);
+            var kartu = (LinearLayout) halaman.itemView;
+            kartu.removeAllViews();
+            int sisi =
+                Math.max(
+                    80,
+                    Math.min(
+                        400,
+                        Math.min(
+                            getResources().getConfiguration().screenWidthDp - 48,
+                            getResources().getConfiguration().screenHeightDp - 315)));
+            kartu.addView(sampul(lagu, sisi), dp(sisi), dp(sisi));
+            spasi(kartu, 24);
+            kartu.addView(label(lagu.judul(), 28, teks, true), WRAP_CONTENT, WRAP_CONTENT);
+            kartu.addView(label(lagu.artis(), 17, redup, false), WRAP_CONTENT, WRAP_CONTENT);
+            spasi(kartu, 14);
+            kartu.addView(
+                label((nomor + 1) + "  /  " + racikan.size() + "   ↓", 14, aksen, true),
+                WRAP_CONTENT,
+                WRAP_CONTENT);
+            klik(kartu, Utama.this::jeda);
+          }
+        });
+    isi(akar, jelajah);
+    var bawah = baris(akar);
+    bawah.setGravity(Gravity.CENTER);
+    jarak(bawah, 0, 12);
+    ikon(
+        bawah,
+        R.drawable.suka,
+        R.string.suka,
+        56,
+        aksen,
+        () -> {
+          if (aktif() != null) {
+            pustaka.balik("suka", aktif().alamat());
+            pesan(
+                s(R.string.suka)
+                    + (pustaka.daftar("suka").contains(aktif().alamat()) ? " ✓" : " −"));
+          }
+        });
+    kontrol = ikon(bawah, R.drawable.putar, R.string.putar, 68, kontras, this::jeda);
+    kontrol.setBackground(bentuk(aksen, 28));
+    ikon(bawah, R.drawable.antre, R.string.putar, 56, teks, () -> bukaHalaman(R.string.putar));
+    int awal = aktif() == null ? 0 : Math.max(0, racikan.indexOf(aktif()));
+    jelajah.setCurrentItem(awal, false);
+    putar(racikan, awal);
+    jelajah.registerOnPageChangeCallback(
+        new androidx.viewpager2.widget.ViewPager2.OnPageChangeCallback() {
+          @Override
+          public void onPageSelected(int indeks) {
+            if (!menggulir
+                && halaman == R.string.jelajah
+                && indeks != mesin.getCurrentMediaItemIndex()) {
+              mesin.seekToDefaultPosition(indeks);
+              mesin.play();
+            }
+          }
+        });
+    perbaruiKontrol();
+  }
+
+  private void beranda() {
+    var semua = new ArrayList<>(pustaka.koleksi.values());
+    if (semua.isEmpty()) {
+      kosong(isi);
+      return;
+    }
+    var harian = new ArrayList<>(semua);
+    Collections.shuffle(harian, new Random(java.time.LocalDate.now().toEpochDay()));
+    Lagu unggulan = harian.get(0);
+    var hero = grup(true);
+    hero.setBackground(bentuk(aksen, 28));
+    jarak(hero, 16, 18);
+    var info = grup(false);
+    info.addView(label(s(R.string.pilihan).toUpperCase(), 11, kontras, true));
+    spasi(info, 15);
+    var judul = label(unggulan.judul(), 26, kontras, true);
+    judul.setMaxLines(2);
+    info.addView(judul);
+    info.addView(label(unggulan.artis(), 15, kontras, false));
+    spasi(info, 18);
+    var main = tombol("▶   " + s(R.string.putar), false, () -> putar(harian, 0));
+    main.setBackground(bentuk(kontras, 28));
+    main.setTextColor(aksen);
+    info.addView(main, WRAP_CONTENT, WRAP_CONTENT);
+    info.setPadding(0, 0, dp(10), 0);
+    isi(hero, info);
+    int lebar = Math.min(172, getResources().getConfiguration().screenWidthDp / 3);
+    var gambar = sampul(unggulan, lebar);
+    gambar.setRotation(5);
+    hero.addView(gambar, dp(lebar), dp(lebar));
+    klik(
+        hero,
+        () -> {
+          putar(harian, 0);
+          bukaHalaman(R.string.putar);
+        });
+    isi.addView(hero, MATCH_PARENT, WRAP_CONTENT);
+    var ringkas = new Ringkasan(pustaka, 0);
+    boolean ada = !ringkas.terbaru.isEmpty();
+    var bagian = baris(isi);
+    jarak(bagian, 0, 10);
+    isi(bagian, label(s(ada ? R.string.riwayat : R.string.album), 21, teks, true));
+    var jelajahi = tombol(s(R.string.jelajah) + " ↓", false, () -> bukaHalaman(R.string.jelajah));
+    jelajahi.setBackground(null);
+    jelajahi.setTextColor(aksen);
+    bagian.addView(jelajahi);
+    var geser = new HorizontalScrollView(this);
+    geser.setHorizontalScrollBarEnabled(false);
+    var kartu = grup(true);
+    geser.addView(kartu);
+    isi.addView(geser);
+    Set<String> album = new HashSet<>();
+    var sumber = ada ? pustaka.ambil(ringkas.terbaru) : semua;
+    for (Lagu lagu : sumber) {
+      if (!ada && !album.add(lagu.album())) continue;
+      var kotak = grup(false);
+      kotak.addView(sampul(lagu, 112), dp(112), dp(112));
+      spasi(kotak, 6);
+      kotak.addView(
+          label(ada || lagu.album().isEmpty() ? lagu.judul() : lagu.album(), 14, teks, true));
+      kotak.addView(label(lagu.artis(), 12, redup, false));
+      klik(
+          kotak,
+          () -> {
+            if (ada) putar(sumber, sumber.indexOf(lagu));
+            else kelompok(lagu.album(), true);
+          });
+      kartu.addView(kotak, dp(112), WRAP_CONTENT);
+      spasi(kartu, 12);
+      if (kartu.getChildCount() >= 24) break;
+    }
+    judul(isi, s(R.string.baru));
+    deret(isi, semua, 8);
+    if (ada) {
+      judul(isi, s(R.string.sering));
+      deret(isi, pustaka.ambil(Ringkasan.peringkat(ringkas.lagu)), 5);
+    }
+  }
+
+  private void kosong(LinearLayout induk) {
+    judul(induk, s(R.string.kosong));
+    aksi(induk, s(R.string.tambah), this::tambah);
+  }
+
+  private void deret(LinearLayout induk, List<Lagu> daftar, int maks) {
+    if (daftar.isEmpty()) {
+      kosong(induk);
+      return;
+    }
+    for (int i = 0; i < Math.min(maks, daftar.size()); i++) {
+      int indeks = i;
+      Lagu lagu = daftar.get(i);
+      var baris = baris(induk);
+      jarak(baris, 0, 6);
+      baris.addView(sampul(lagu, 50), dp(50), dp(50));
+      spasi(baris, 12);
+      var nama = grup(false);
+      nama.addView(label(lagu.judul(), 16, lagu.equals(aktif()) ? aksen : teks, true));
+      nama.addView(label(lagu.artis(), 14, redup, false));
+      isi(baris, nama);
+      baris.addView(label(waktu(lagu.durasi()), 12, redup, false));
+      ikon(baris, R.drawable.opsi, R.string.opsi, 44, redup, () -> opsi(lagu));
+      klik(
+          baris,
+          () -> {
+            putar(daftar, indeks);
+            if (halaman == R.string.cari) bukaHalaman(R.string.putar);
+          });
+    }
+    if (daftar.size() > maks && maks >= 50)
+      aksi(
+          induk,
+          s(R.string.lanjut),
+          () -> {
+            induk.removeAllViews();
+            deret(induk, daftar, maks + 50);
+          });
+  }
+
+  private void opsi(Lagu lagu) {
+    var opsi =
+        new ArrayList<>(
+            Arrays.asList(
+                s(R.string.suka),
+                s(R.string.lanjut),
+                s(R.string.antre),
+                s(R.string.daftar),
+                s(R.string.artis),
+                s(R.string.album),
+                s(R.string.bagikan),
+                s(R.string.hapus)));
+    boolean daring = lagu.alamat().startsWith("https://");
+    if (daring) opsi.add(s(R.string.unduh));
+    if (Build.VERSION.SDK_INT >= 30
+        && lagu.alamat().startsWith("content://media/external/audio/media/"))
+      opsi.add(s(R.string.asli));
+    pilih(
+        lagu.judul(),
+        opsi.toArray(new String[0]),
+        i -> {
+          if (i == 0) pustaka.balik("suka", lagu.alamat());
+          if (i == 1)
+            mesin.addMediaItem(
+                Math.min(mesin.getMediaItemCount(), mesin.getCurrentMediaItemIndex() + 1),
+                lagu.media());
+          if (i == 2) mesin.addMediaItem(lagu.media());
+          if (i == 3) pilihDaftar(lagu);
+          if (i == 4 || i == 5) {
+            kelompok(i == 4 ? lagu.artis() : lagu.album(), i == 5);
+            return;
+          }
+          if (i == 6) Kartu.bagikan(this, lagu.judul(), lagu.artis(), new Sampul(lagu.album()));
+          if (i == 7) {
+            if (halaman == R.string.opsi && !kunci.isEmpty()) pustaka.balik(kunci, lagu.alamat());
+            else if (halaman == R.string.koleksi && kategori == R.string.suka)
+              pustaka.balik("suka", lagu.alamat());
+            else {
+              new AlertDialog.Builder(this)
+                  .setMessage(s(R.string.hapus) + " · " + lagu.judul() + "?")
+                  .setNegativeButton(R.string.batal, null)
+                  .setPositiveButton(
+                      R.string.hapus,
+                      (d, x) -> {
+                        pustaka.koleksi.remove(lagu.alamat());
+                        pustaka.simpan();
+                        for (int j = mesin.getMediaItemCount() - 1; j >= 0; j--)
+                          if (mesin.getMediaItemAt(j).mediaId.equals(lagu.alamat()))
+                            mesin.removeMediaItem(j);
+                        pilihan.remove(lagu);
+                        segarkan();
+                      })
+                  .show();
+              return;
+            }
+          }
+          if (i == 8 && daring) unduh(lagu);
+          else if (i == 8 && Build.VERSION.SDK_INT >= 30) {
+            try {
+              hapusAsli = lagu.alamat();
+              var konfirmasi =
+                  android.provider.MediaStore.createDeleteRequest(
+                      getContentResolver(), Collections.singletonList(Uri.parse(hapusAsli)));
+              startIntentSenderForResult(konfirmasi.getIntentSender(), 56, null, 0, 0, 0);
+            } catch (Exception gagal) {
+              pesan(s(R.string.gagal));
+            }
+          }
+          segarkan();
+        });
+  }
+
+  @Override
+  protected void onActivityResult(int kode, int status, Intent hasil) {
+    if (kode == 56) {
+      if (status == RESULT_OK && hapusAsli != null) {
+        pustaka.koleksi.remove(hapusAsli);
+        pustaka.simpan();
+        if (mesin != null) {
+          for (int i = mesin.getMediaItemCount() - 1; i >= 0; i--)
+            if (mesin.getMediaItemAt(i).mediaId.equals(hapusAsli)) mesin.removeMediaItem(i);
+          pilihan.removeIf(l -> l.alamat().equals(hapusAsli));
+          segarkan();
         }
-        if(urutan==1) daftar.sort(Comparator.comparing(Lagu::judul,String.CASE_INSENSITIVE_ORDER));
-        if(urutan==2) daftar.sort(Comparator.comparing(Lagu::artis,String.CASE_INSENSITIVE_ORDER));
-        var kontrol=baris(isi);
-        isi(kontrol,tombol(s(R.string.acak),true,()->{
-            var campur=new ArrayList<>(daftar);Collections.shuffle(campur);putar(campur,0);
-        }));
-        spasi(kontrol,8);
-        isi(kontrol,tombol(s(R.string.urut),false,()->pilih(s(R.string.urut),new String[]{s(R.string.baru),"A–Z",s(R.string.artis)},i->{urutan=i;segarkan();})));
-        spasi(isi,10);
-        var wadah=grup(false);
-        isi.addView(wadah);
-        deret(wadah,daftar,50);
+      }
+      return;
     }
+    super.onActivityResult(kode, status, hasil);
+  }
 
-    private void cari() {
-        var input=new EditText(this);
-        input.setHint(s(R.string.lagu)+", "+s(R.string.artis)+", "+s(R.string.album));
-        input.setHintTextColor(redup);
-        input.setTextColor(teks);
-        input.setSingleLine();
-        input.setBackground(bentuk(panel,24));
-        jarak(input,20,16);
-        isi.addView(input,MATCH_PARENT,WRAP_CONTENT);
-        var jaringan=baris(isi);
-        jarak(jaringan,0,10);
-        isi(jaringan,tombol("Apple Music ↗",false,()->{
-            if(kueri.isEmpty()) {input.requestFocus();pesan(input.getHint().toString());return;}
-            pilih("Apple Music",new String[]{s(R.string.lagu),s(R.string.album),s(R.string.artis)},i->
-                daring(kueri,new String[]{"song","album","musicArtist"}[i],"id",false));
-        }));
-        spasi(jaringan,6);
-        isi(jaringan,tombol(s(R.string.tangga),false,()->pilih(s(R.string.tangga),
-            new String[]{"Indonesia","日本","USA","France","España","中国","Brasil","India","한국","UK"},
-            i->daring("","chart",new String[]{"id","jp","us","fr","es","cn","br","in","kr","gb"}[i],false))));
-        var riwayat=grup(false);
-        isi.addView(riwayat);
-        var hasil=grup(false);
-        isi.addView(hasil);
-        input.setOnEditorActionListener((v,aksi,acara)->{
-            if(!kueri.isEmpty()) {
-                var lalu=pustaka.daftar("cari");
-                lalu.remove(kueri);
-                lalu.add(0,kueri);
-                pustaka.ubah("cari",lalu.subList(0,Math.min(lalu.size(),8)));
-            }
-            return false;
+  private void pilihDaftar(Lagu lagu) {
+    var daftar = pustaka.daftar("daftar");
+    daftar.add(0, "＋ " + s(R.string.daftar));
+    pilih(
+        s(R.string.daftar),
+        daftar.toArray(new String[0]),
+        i -> {
+          if (i == 0) buatDaftar(lagu);
+          else {
+            String id = "p:" + daftar.get(i);
+            if (!pustaka.daftar(id).contains(lagu.alamat())) pustaka.balik(id, lagu.alamat());
+            segarkan();
+          }
         });
-        input.addTextChangedListener(new TextWatcher(){
-            public void beforeTextChanged(CharSequence t,int a,int b,int c) {}
-            public void onTextChanged(CharSequence t,int a,int b,int c) {}
-            public void afterTextChanged(Editable t) {
-                kueri=t.toString().toLowerCase(Locale.ROOT).trim();
-                hasil.removeAllViews();
-                riwayat.removeAllViews();
-                if(kueri.isEmpty() && !pustaka.daftar("cari").isEmpty()) {
-                    for(String kata:pustaka.daftar("cari")) {
-                        var baris=baris(riwayat);
-                        isi(baris,tombol(kata,false,()->input.setText(kata)));
-                        var hapus=tombol("×",false,()->{pustaka.balik("cari",kata);input.setText("");});
-                        hapus.setContentDescription(s(R.string.hapus));
-                        baris.addView(hapus);
-                    }
-                }
-                var cocok=pustaka.koleksi.values().stream().filter(l->(l.judul()+" "+l.artis()+" "+l.album()).toLowerCase(Locale.ROOT).contains(kueri)).collect(Collectors.toList());
-                deret(hasil,cocok,50);
-            }
+  }
+
+  private void buatDaftar(Lagu lagu) {
+    masukan(
+        s(R.string.daftar),
+        nama -> {
+          if (!pustaka.daftar("daftar").contains(nama)) pustaka.balik("daftar", nama);
+          if (lagu != null && !pustaka.daftar("p:" + nama).contains(lagu.alamat()))
+            pustaka.balik("p:" + nama, lagu.alamat());
+          segarkan();
         });
-        input.setText(kueri);
-        input.setSelection(input.length());
+  }
+
+  private void kelompok(String nama, boolean album) {
+    kunci = "";
+    detail = nama;
+    pilihan =
+        pustaka.koleksi.values().stream()
+            .filter(l -> nama.equals(album ? l.album() : l.artis()))
+            .collect(Collectors.toList());
+    bukaHalaman(R.string.opsi);
+  }
+
+  private void detail() {
+    if (kunci.isEmpty() && !pilihan.isEmpty() && detail.equals(pilihan.get(0).artis()))
+      aksi(isi, s(R.string.rilis) + " · Apple Music", () -> daring(detail, "album", "id", true));
+    if (!kunci.isEmpty()) {
+      pilihan = pustaka.ambil(pustaka.daftar(kunci));
+      aksi(
+          isi,
+          s(R.string.hapus) + " · " + detail,
+          () ->
+              new AlertDialog.Builder(this)
+                  .setMessage(detail + "?")
+                  .setNegativeButton(R.string.batal, null)
+                  .setPositiveButton(
+                      R.string.hapus,
+                      (d, i) -> {
+                        pustaka.balik("daftar", detail);
+                        pustaka.data.edit().remove(kunci).apply();
+                        kembali();
+                      })
+                  .show());
     }
+    daftarLagu(pilihan);
+  }
 
-    private void daring(String kata,String jenis,String negara,boolean rilis) {
-        Runnable mulai=()->{
-            int tugas=++permintaan;
-            int sumber=halaman;
-            pesan("Apple Music …");
-            jalankan(()->{
-                var hasil=Katalog.temukan(kata,jenis,negara);
-                if(rilis) hasil.sort(Comparator.comparing(Katalog.Hasil::tanggal).reversed());
-                return ()->{
-                    if(tugas!=permintaan || halaman!=sumber) return;
-                    if(hasil.isEmpty()) { pesan(s(R.string.hasil));return; }
-                    temuan=hasil;
-                    judulKatalog=jenis.equals("chart")?s(R.string.tangga)+" · "+negara.toUpperCase(Locale.ROOT):kata;
-                    bukaHalaman(KATALOG);
+  private void koleksi() {
+    var geser = new HorizontalScrollView(this);
+    var tab = grup(true);
+    geser.addView(tab);
+    geser.setHorizontalScrollBarEnabled(false);
+    isi.addView(geser);
+    for (int jenis :
+        new int[] {
+          R.string.lagu,
+          R.string.suka,
+          R.string.daftar,
+          R.string.artis,
+          R.string.album,
+          R.string.riwayat
+        }) {
+      var t =
+          tombol(
+              s(jenis),
+              jenis == kategori,
+              () -> {
+                kategori = jenis;
+                segarkan();
+              });
+      tab.addView(t);
+      if (jenis == kategori) geser.post(() -> geser.scrollTo(t.getLeft() - dp(60), 0));
+      spasi(tab, 6);
+    }
+    spasi(isi, 12);
+    if (kategori == R.string.daftar) {
+      aksi(isi, "＋ " + s(R.string.daftar), () -> buatDaftar(null));
+      for (String nama : pustaka.daftar("daftar"))
+        aksi(
+            isi,
+            nama + "   ·   " + pustaka.daftar("p:" + nama).size(),
+            () -> {
+              detail = nama;
+              kunci = "p:" + nama;
+              bukaHalaman(R.string.opsi);
+            });
+    } else if (kategori == R.string.artis || kategori == R.string.album) {
+      boolean album = kategori == R.string.album;
+      var nama = new TreeSet<String>();
+      for (Lagu lagu : pustaka.koleksi.values()) nama.add(album ? lagu.album() : lagu.artis());
+      for (String item : nama) aksi(isi, item.isEmpty() ? "—" : item, () -> kelompok(item, album));
+    } else
+      daftarLagu(
+          kategori == R.string.suka
+              ? pustaka.ambil(pustaka.daftar("suka"))
+              : kategori == R.string.riwayat
+                  ? pustaka.ambil(new Ringkasan(pustaka, 0).terbaru)
+                  : new ArrayList<>(pustaka.koleksi.values()));
+  }
+
+  private void daftarLagu(List<Lagu> daftar) {
+    if (daftar.isEmpty()) {
+      kosong(isi);
+      return;
+    }
+    if (daftar.stream().anyMatch(l -> l.alamat().startsWith("https://"))) {
+      aksi(
+          isi,
+          s(R.string.unduh)
+              + " · "
+              + daftar.stream().filter(l -> l.alamat().startsWith("https://")).count(),
+          () ->
+              new AlertDialog.Builder(this)
+                  .setMessage(s(R.string.unduh) + "?")
+                  .setNegativeButton(R.string.batal, null)
+                  .setPositiveButton(
+                      R.string.unduh,
+                      (d, i) ->
+                          daftar.stream()
+                              .filter(l -> l.alamat().startsWith("https://"))
+                              .forEach(this::unduh))
+                  .show());
+      spasi(isi, 8);
+    }
+    if (urutan == 1) daftar.sort(Comparator.comparing(Lagu::judul, String.CASE_INSENSITIVE_ORDER));
+    if (urutan == 2) daftar.sort(Comparator.comparing(Lagu::artis, String.CASE_INSENSITIVE_ORDER));
+    var kontrol = baris(isi);
+    isi(
+        kontrol,
+        tombol(
+            s(R.string.acak),
+            true,
+            () -> {
+              var campur = new ArrayList<>(daftar);
+              Collections.shuffle(campur);
+              putar(campur, 0);
+            }));
+    spasi(kontrol, 8);
+    isi(
+        kontrol,
+        tombol(
+            s(R.string.urut),
+            false,
+            () ->
+                pilih(
+                    s(R.string.urut),
+                    new String[] {s(R.string.baru), "A–Z", s(R.string.artis)},
+                    i -> {
+                      urutan = i;
+                      segarkan();
+                    })));
+    spasi(isi, 10);
+    var wadah = grup(false);
+    isi.addView(wadah);
+    deret(wadah, daftar, 50);
+  }
+
+  private void cari() {
+    var input = new EditText(this);
+    input.setHint(s(R.string.lagu) + ", " + s(R.string.artis) + ", " + s(R.string.album));
+    input.setHintTextColor(redup);
+    input.setTextColor(teks);
+    input.setSingleLine();
+    input.setBackground(bentuk(panel, 24));
+    jarak(input, 20, 16);
+    isi.addView(input, MATCH_PARENT, WRAP_CONTENT);
+    var jaringan = baris(isi);
+    jarak(jaringan, 0, 10);
+    isi(
+        jaringan,
+        tombol(
+            "Apple Music ↗",
+            false,
+            () -> {
+              if (kueri.isEmpty()) {
+                input.requestFocus();
+                pesan(input.getHint().toString());
+                return;
+              }
+              pilih(
+                  "Apple Music",
+                  new String[] {s(R.string.lagu), s(R.string.album), s(R.string.artis)},
+                  i ->
+                      daring(kueri, new String[] {"song", "album", "musicArtist"}[i], "id", false));
+            }));
+    spasi(jaringan, 6);
+    isi(
+        jaringan,
+        tombol(
+            s(R.string.tangga),
+            false,
+            () ->
+                pilih(
+                    s(R.string.tangga),
+                    new String[] {
+                      "Indonesia",
+                      "日本",
+                      "USA",
+                      "France",
+                      "España",
+                      "中国",
+                      "Brasil",
+                      "India",
+                      "한국",
+                      "UK"
+                    },
+                    i ->
+                        daring(
+                            "",
+                            "chart",
+                            new String[] {
+                                  "id", "jp", "us", "fr", "es", "cn", "br", "in", "kr", "gb"
+                                }
+                                [i],
+                            false))));
+    var riwayat = grup(false);
+    isi.addView(riwayat);
+    var hasil = grup(false);
+    isi.addView(hasil);
+    input.setOnEditorActionListener(
+        (v, aksi, acara) -> {
+          if (!kueri.isEmpty()) {
+            var lalu = pustaka.daftar("cari");
+            lalu.remove(kueri);
+            lalu.add(0, kueri);
+            pustaka.ubah("cari", lalu.subList(0, Math.min(lalu.size(), 8)));
+          }
+          return false;
+        });
+    input.addTextChangedListener(
+        new TextWatcher() {
+          public void beforeTextChanged(CharSequence t, int a, int b, int c) {}
+
+          public void onTextChanged(CharSequence t, int a, int b, int c) {}
+
+          public void afterTextChanged(Editable t) {
+            kueri = t.toString().toLowerCase(Locale.ROOT).trim();
+            hasil.removeAllViews();
+            riwayat.removeAllViews();
+            if (kueri.isEmpty() && !pustaka.daftar("cari").isEmpty()) {
+              for (String kata : pustaka.daftar("cari")) {
+                var baris = baris(riwayat);
+                isi(baris, tombol(kata, false, () -> input.setText(kata)));
+                var hapus =
+                    tombol(
+                        "×",
+                        false,
+                        () -> {
+                          pustaka.balik("cari", kata);
+                          input.setText("");
+                        });
+                hapus.setContentDescription(s(R.string.hapus));
+                baris.addView(hapus);
+              }
+            }
+            var cocok =
+                pustaka.koleksi.values().stream()
+                    .filter(
+                        l ->
+                            (l.judul() + " " + l.artis() + " " + l.album())
+                                .toLowerCase(Locale.ROOT)
+                                .contains(kueri))
+                    .collect(Collectors.toList());
+            deret(hasil, cocok, 50);
+          }
+        });
+    input.setText(kueri);
+    input.setSelection(input.length());
+  }
+
+  private void daring(String kata, String jenis, String negara, boolean rilis) {
+    Runnable mulai =
+        () -> {
+          int tugas = ++permintaan;
+          int sumber = halaman;
+          pesan("Apple Music …");
+          jalankan(
+              () -> {
+                var hasil = Katalog.temukan(kata, jenis, negara);
+                if (rilis) hasil.sort(Comparator.comparing(Katalog.Hasil::tanggal).reversed());
+                return () -> {
+                  if (tugas != permintaan || halaman != sumber) return;
+                  if (hasil.isEmpty()) {
+                    pesan(s(R.string.hasil));
+                    return;
+                  }
+                  temuan = hasil;
+                  judulKatalog =
+                      jenis.equals("chart")
+                          ? s(R.string.tangga) + " · " + negara.toUpperCase(Locale.ROOT)
+                          : kata;
+                  bukaHalaman(KATALOG);
                 };
-            });
+              });
         };
-        if(kata.isEmpty()) mulai.run();
-        else new AlertDialog.Builder(this).setMessage(R.string.jaringan).setNegativeButton(R.string.batal,null)
-            .setPositiveButton(android.R.string.ok,(d,i)->mulai.run()).show();
-    }
+    if (kata.isEmpty()) mulai.run();
+    else
+      new AlertDialog.Builder(this)
+          .setMessage(R.string.jaringan)
+          .setNegativeButton(R.string.batal, null)
+          .setPositiveButton(android.R.string.ok, (d, i) -> mulai.run())
+          .show();
+  }
 
-    private void katalog() {
-        judul(isi,"Apple Music ↗");
-        int i=0;
-        for(var hasil:temuan) {
-            var baris=baris(isi);
-            jarak(baris,0,7);
-            baris.addView(label(""+(++i),14,aksen,true),dp(28),WRAP_CONTENT);
-            var gambar=new ImageView(this);
-            gambar.setBackground(bentuk(panel,10));
-            gambar.setClipToOutline(true);
-            if(!hasil.gambar().isEmpty()) com.bumptech.glide.Glide.with(this).load(hasil.gambar()).into(gambar);
-            baris.addView(gambar,dp(50),dp(50));
-            spasi(baris,10);
-            var kolom=grup(false);
-            kolom.addView(label(hasil.nama(),16,teks,true));
-            kolom.addView(label(hasil.artis()+"  "+hasil.tanggal(),13,redup,false));
-            isi(baris,kolom);
-            klik(baris,()->tautan(hasil.tautan()));
+  private void katalog() {
+    judul(isi, "Apple Music ↗");
+    int i = 0;
+    for (var hasil : temuan) {
+      var baris = baris(isi);
+      jarak(baris, 0, 7);
+      baris.addView(label("" + (++i), 14, aksen, true), dp(28), WRAP_CONTENT);
+      var gambar = new ImageView(this);
+      gambar.setBackground(bentuk(panel, 10));
+      gambar.setClipToOutline(true);
+      if (!hasil.gambar().isEmpty())
+        com.bumptech.glide.Glide.with(this).load(hasil.gambar()).into(gambar);
+      baris.addView(gambar, dp(50), dp(50));
+      spasi(baris, 10);
+      var kolom = grup(false);
+      kolom.addView(label(hasil.nama(), 16, teks, true));
+      kolom.addView(label(hasil.artis() + "  " + hasil.tanggal(), 13, redup, false));
+      isi(baris, kolom);
+      klik(baris, () -> tautan(hasil.tautan()));
+    }
+  }
+
+  private void tautan(String alamat) {
+    try {
+      startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(alamat)));
+    } catch (ActivityNotFoundException gagal) {
+      pesan(s(R.string.gagal));
+    }
+  }
+
+  private void mini() {
+    var lagu = aktif();
+    var kotak = grup(true);
+    var batas = new LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT);
+    batas.setMargins(dp(12), dp(4), dp(12), dp(2));
+    akar.addView(kotak, batas);
+    kotak.setBackground(bentuk(panelAksen(), 22));
+    jarak(kotak, 10, 9);
+    kotak.addView(sampul(lagu, 44), dp(44), dp(44));
+    spasi(kotak, 10);
+    var nama = grup(false);
+    nama.addView(label(lagu.judul(), 15, teks, true));
+    nama.addView(label(lagu.artis(), 13, redup, false));
+    isi(kotak, nama);
+    klik(kotak, () -> bukaHalaman(R.string.putar));
+    kontrol = ikon(kotak, R.drawable.putar, R.string.putar, 46, kontras, this::jeda);
+    kontrol.setBackground(bentuk(aksen, 24));
+    perbaruiKontrol();
+    ikon(kotak, R.drawable.lanjut, R.string.lanjut, 46, teks, mesin::seekToNext);
+  }
+
+  private int panelAksen() {
+    return androidx.core.graphics.ColorUtils.blendARGB(panel, aksen, .10f);
+  }
+
+  private void penuh() {
+    var lagu = aktif();
+    boolean mobil = halaman == R.string.mobil;
+    if (mobil)
+      spasi(isi, Math.max(0, (getResources().getConfiguration().screenHeightDp - 485) / 2));
+    boolean lebar = getResources().getConfiguration().screenWidthDp > 600;
+    var wadah = lebar ? baris(isi) : isi;
+    if (!mobil) {
+      int ukuran =
+          Math.min(
+              350,
+              Math.min(
+                  getResources().getConfiguration().screenWidthDp - 62,
+                  getResources().getConfiguration().screenHeightDp - 380));
+      ukuran = lebar ? 260 : Math.max(155, ukuran);
+      var kotak = grup(false);
+      kotak.setGravity(Gravity.CENTER);
+      var gambar = sampul(lagu, ukuran);
+      if (tampilVideo && mesin.getVideoSize().width > 0) {
+        video = new TextureView(this);
+        int tinggi =
+            Math.max(
+                1,
+                Math.min(
+                    ukuran, ukuran * mesin.getVideoSize().height / mesin.getVideoSize().width));
+        kotak.addView(video, dp(ukuran), dp(tinggi));
+        mesin.setVideoTextureView(video);
+      } else {
+        kotak.addView(gambar, dp(ukuran), dp(ukuran));
+        if (pustaka.data.getBoolean("gerak", false)
+            && android.animation.ValueAnimator.areAnimatorsEnabled()) {
+          gerak = android.animation.ValueAnimator.ofFloat(1f, 1.045f);
+          gerak.setDuration(10000);
+          gerak.setRepeatMode(android.animation.ValueAnimator.REVERSE);
+          gerak.setRepeatCount(android.animation.ValueAnimator.INFINITE);
+          gerak.addUpdateListener(
+              a -> {
+                float faktor = (float) a.getAnimatedValue();
+                gambar.setScaleX(faktor);
+                gambar.setScaleY(faktor);
+              });
+          gerak.start();
         }
+      }
+      wadah.addView(kotak, lebar ? dp(ukuran) : MATCH_PARENT, WRAP_CONTENT);
+      spasi(wadah, 18);
+      klik(gambar, () -> bukaHalaman(R.string.lirik));
     }
-
-    private void tautan(String alamat) {
-        try {startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse(alamat)));}
-        catch(ActivityNotFoundException gagal) { pesan(s(R.string.gagal)); }
-    }
-
-    private void mini() {
-        var lagu=aktif();
-        var kotak=grup(true);
-        var batas=new LinearLayout.LayoutParams(MATCH_PARENT,WRAP_CONTENT);
-        batas.setMargins(dp(12),dp(4),dp(12),dp(2));
-        akar.addView(kotak,batas);
-        kotak.setBackground(bentuk(panelAksen(),22));
-        jarak(kotak,10,9);
-        kotak.addView(sampul(lagu,44),dp(44),dp(44));
-        spasi(kotak,10);
-        var nama=grup(false);
-        nama.addView(label(lagu.judul(),15,teks,true));
-        nama.addView(label(lagu.artis(),13,redup,false));
-        isi(kotak,nama);
-        klik(kotak,()->bukaHalaman(R.string.putar));
-        kontrol=ikon(kotak,R.drawable.putar,R.string.putar,46,kontras,this::jeda);
-        kontrol.setBackground(bentuk(aksen,24));
-        perbaruiKontrol();
-        ikon(kotak,R.drawable.lanjut,R.string.lanjut,46,teks,mesin::seekToNext);
-    }
-
-    private int panelAksen() { return androidx.core.graphics.ColorUtils.blendARGB(panel,aksen,.10f); }
-
-    private void penuh() {
-        var lagu=aktif();
-        boolean mobil=halaman==R.string.mobil;
-        if(mobil) spasi(isi,Math.max(0,(getResources().getConfiguration().screenHeightDp-485)/2));
-        boolean lebar=getResources().getConfiguration().screenWidthDp>600;
-        var wadah=lebar?baris(isi):isi;
-        if(!mobil) {
-            int ukuran=Math.min(350,Math.min(getResources().getConfiguration().screenWidthDp-62,getResources().getConfiguration().screenHeightDp-380));
-            ukuran=lebar?260:Math.max(155,ukuran);
-            var kotak=grup(false);
-            kotak.setGravity(Gravity.CENTER);
-            var gambar=sampul(lagu,ukuran);
-            if(tampilVideo && mesin.getVideoSize().width>0) {
-                video=new TextureView(this);
-                int tinggi=Math.max(1,Math.min(ukuran,ukuran*mesin.getVideoSize().height/mesin.getVideoSize().width));
-                kotak.addView(video,dp(ukuran),dp(tinggi));
-                mesin.setVideoTextureView(video);
-            } else {
-                kotak.addView(gambar,dp(ukuran),dp(ukuran));
-                if(pustaka.data.getBoolean("gerak",false) && android.animation.ValueAnimator.areAnimatorsEnabled()) {
-                    gerak=android.animation.ValueAnimator.ofFloat(1f,1.045f);
-                    gerak.setDuration(10000);
-                    gerak.setRepeatMode(android.animation.ValueAnimator.REVERSE);
-                    gerak.setRepeatCount(android.animation.ValueAnimator.INFINITE);
-                    gerak.addUpdateListener(a->{
-                        float faktor=(float)a.getAnimatedValue();
-                        gambar.setScaleX(faktor);
-                        gambar.setScaleY(faktor);
-                    });
-                    gerak.start();
-                }
-            }
-            wadah.addView(kotak,lebar?dp(ukuran):MATCH_PARENT,WRAP_CONTENT);
-            spasi(wadah,18);
-            klik(gambar,()->bukaHalaman(R.string.lirik));
-        }
-        var bawah=grup(false);
-        if(lebar) isi(wadah,bawah); else wadah.addView(bawah,MATCH_PARENT,WRAP_CONTENT);
-        var info=baris(bawah);
-        var nama=grup(false);
-        var judul=label(lagu.judul(),mobil?36:27,teks,true);
-        judul.setMaxLines(2);
-        nama.addView(judul);
-        nama.addView(label(lagu.artis(),18,redup,false));
-        isi(info,nama);
-        boolean suka=pustaka.daftar("suka").contains(lagu.alamat());
-        var hati=ikon(info,R.drawable.suka,R.string.suka,52,suka?kontras:aksen,()->{pustaka.balik("suka",lagu.alamat());segarkan();});
-        if(suka) hati.setBackground(bentuk(aksen,26));
-        spasi(bawah,16);
-        posisi=new SeekBar(this);
-        posisi.setProgressTintList(android.content.res.ColorStateList.valueOf(aksen));
-        posisi.setThumbTintList(android.content.res.ColorStateList.valueOf(aksen));
-        posisi.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener(){
-            public void onProgressChanged(SeekBar v,int nilai,boolean pengguna) { if(pengguna) mesin.seekTo(nilai); }
-            public void onStartTrackingTouch(SeekBar v) {}
-            public void onStopTrackingTouch(SeekBar v) {}
-        });
-        bawah.addView(posisi,MATCH_PARENT,dp(40));
-        durasi=label("",13,redup,false);
-        durasi.setGravity(Gravity.CENTER);
-        bawah.addView(durasi,MATCH_PARENT,WRAP_CONTENT);
-        spasi(bawah,12);
-        var utama=baris(bawah);
-        utama.setGravity(Gravity.CENTER);
-        int ukuran=mobil?Math.min(100,(getResources().getConfiguration().screenWidthDp-64)/3):Math.min(64,(getResources().getConfiguration().screenWidthDp-140)/3);
-        if(!mobil) ikon(utama,R.drawable.acak,R.string.acak,44,mesin.getShuffleModeEnabled()?aksen:redup,()->{
-            mesin.setShuffleModeEnabled(!mesin.getShuffleModeEnabled());segarkan();
-        });
-        ikon(utama,R.drawable.lalu,R.string.lalu,ukuran,teks,mesin::seekToPrevious);
-        kontrol=ikon(utama,R.drawable.putar,R.string.putar,ukuran+18,kontras,this::jeda);
-        kontrol.setBackground(bentuk(aksen,32));
-        perbaruiKontrol();
-        ikon(utama,R.drawable.lanjut,R.string.lanjut,ukuran,teks,mesin::seekToNext);
-        if(!mobil) {
-            var ulang=ikon(utama,R.drawable.ulang,R.string.ulang,44,mesin.getRepeatMode()==0?redup:aksen,()->{
-                mesin.setRepeatMode((mesin.getRepeatMode()+1)%3);segarkan();
+    var bawah = grup(false);
+    if (lebar) isi(wadah, bawah);
+    else wadah.addView(bawah, MATCH_PARENT, WRAP_CONTENT);
+    var info = baris(bawah);
+    var nama = grup(false);
+    var judul = label(lagu.judul(), mobil ? 36 : 27, teks, true);
+    judul.setMaxLines(2);
+    nama.addView(judul);
+    nama.addView(label(lagu.artis(), 18, redup, false));
+    isi(info, nama);
+    boolean suka = pustaka.daftar("suka").contains(lagu.alamat());
+    var hati =
+        ikon(
+            info,
+            R.drawable.suka,
+            R.string.suka,
+            52,
+            suka ? kontras : aksen,
+            () -> {
+              pustaka.balik("suka", lagu.alamat());
+              segarkan();
             });
-            if(mesin.getRepeatMode()==1) ulang.setBackground(bentuk(panel,22));
-        }
-        spasi(bawah,14);
-        var lompat=baris(bawah);
-        for(int detik:new int[]{-10,-5,5,10}) {
-            isi(lompat,tombol((detik>0?"+":"")+detik+" s",false,()->mesin.seekTo(Math.max(0,mesin.getCurrentPosition()+detik*1000L))));
-            spasi(lompat,4);
-        }
-        if(!mobil) {
-            spasi(bawah,12);
-            if(mesin.getVideoSize().width>0) {
-                aksi(bawah,tampilVideo?s(R.string.sampul):"Video",()->{tampilVideo=!tampilVideo;segarkan();});
-                spasi(bawah,8);
-            }
-            var opsi=baris(bawah);
-            isi(opsi,tombol(s(R.string.lirik),false,()->bukaHalaman(R.string.lirik)));
-            spasi(opsi,8);
-            isi(opsi,tombol(s(R.string.antre),false,()->bukaHalaman(R.string.antre)));
-        }
-    }
+    if (suka) hati.setBackground(bentuk(aksen, 26));
+    spasi(bawah, 16);
+    posisi = new SeekBar(this);
+    posisi.setProgressTintList(android.content.res.ColorStateList.valueOf(aksen));
+    posisi.setThumbTintList(android.content.res.ColorStateList.valueOf(aksen));
+    posisi.setOnSeekBarChangeListener(
+        new SeekBar.OnSeekBarChangeListener() {
+          public void onProgressChanged(SeekBar v, int nilai, boolean pengguna) {
+            if (pengguna) mesin.seekTo(nilai);
+          }
 
-    private void alat() {
-        pilih(aktif().judul(),new String[]{s(R.string.mobil),s(R.string.waktu),s(R.string.kecepatan),"Equalizer",s(R.string.opsi)},i->{
-            if(i==0) bukaHalaman(R.string.mobil);
-            if(i==1) pilih(s(R.string.waktu),new String[]{s(R.string.mati),s(R.string.akhir),"15 min","30 min","60 min","90 min"},j->{
-                int menit=new int[]{0,-1,15,30,60,90}[j];
-                pustaka.data.edit().putLong("tidur",menit<=0?menit:System.currentTimeMillis()+menit*60000L).apply();
-            });
-            if(i==2) pilih(s(R.string.kecepatan),new String[]{"0.5×","0.75×","1×","1.25×","1.5×","2×"},j->mesin.setPlaybackSpeed(new float[]{.5f,.75f,1f,1.25f,1.5f,2f}[j]));
-            if(i==3) equalizer();
-            if(i==4) opsi(aktif());
+          public void onStartTrackingTouch(SeekBar v) {}
+
+          public void onStopTrackingTouch(SeekBar v) {}
         });
+    bawah.addView(posisi, MATCH_PARENT, dp(40));
+    durasi = label("", 13, redup, false);
+    durasi.setGravity(Gravity.CENTER);
+    bawah.addView(durasi, MATCH_PARENT, WRAP_CONTENT);
+    spasi(bawah, 12);
+    var utama = baris(bawah);
+    utama.setGravity(Gravity.CENTER);
+    int ukuran =
+        mobil
+            ? Math.min(100, (getResources().getConfiguration().screenWidthDp - 64) / 3)
+            : Math.min(64, (getResources().getConfiguration().screenWidthDp - 140) / 3);
+    if (!mobil)
+      ikon(
+          utama,
+          R.drawable.acak,
+          R.string.acak,
+          44,
+          mesin.getShuffleModeEnabled() ? aksen : redup,
+          () -> {
+            mesin.setShuffleModeEnabled(!mesin.getShuffleModeEnabled());
+            segarkan();
+          });
+    ikon(utama, R.drawable.lalu, R.string.lalu, ukuran, teks, mesin::seekToPrevious);
+    kontrol = ikon(utama, R.drawable.putar, R.string.putar, ukuran + 18, kontras, this::jeda);
+    kontrol.setBackground(bentuk(aksen, 32));
+    perbaruiKontrol();
+    ikon(utama, R.drawable.lanjut, R.string.lanjut, ukuran, teks, mesin::seekToNext);
+    if (!mobil) {
+      var ulang =
+          ikon(
+              utama,
+              R.drawable.ulang,
+              R.string.ulang,
+              44,
+              mesin.getRepeatMode() == 0 ? redup : aksen,
+              () -> {
+                mesin.setRepeatMode((mesin.getRepeatMode() + 1) % 3);
+                segarkan();
+              });
+      if (mesin.getRepeatMode() == 1) ulang.setBackground(bentuk(panel, 22));
     }
+    spasi(bawah, 14);
+    var lompat = baris(bawah);
+    for (int detik : new int[] {-10, -5, 5, 10}) {
+      isi(
+          lompat,
+          tombol(
+              (detik > 0 ? "+" : "") + detik + " s",
+              false,
+              () -> mesin.seekTo(Math.max(0, mesin.getCurrentPosition() + detik * 1000L))));
+      spasi(lompat, 4);
+    }
+    if (!mobil) {
+      spasi(bawah, 12);
+      if (mesin.getVideoSize().width > 0) {
+        aksi(
+            bawah,
+            tampilVideo ? s(R.string.sampul) : "Video",
+            () -> {
+              tampilVideo = !tampilVideo;
+              segarkan();
+            });
+        spasi(bawah, 8);
+      }
+      var opsi = baris(bawah);
+      isi(opsi, tombol(s(R.string.lirik), false, () -> bukaHalaman(R.string.lirik)));
+      spasi(opsi, 8);
+      isi(opsi, tombol(s(R.string.antre), false, () -> bukaHalaman(R.string.antre)));
+    }
+  }
 
-    private void equalizer() {
-        var efek=Pemutar.efek;
-        if(efek==null) { pesan(s(R.string.gagal));return; }
-        var grup=grup(false);
-        jarak(grup,18,12);
-        try {
-            short[] rentang=efek.getBandLevelRange();
-            for(short i=0;i<efek.getNumberOfBands();i++) {
-                short pita=i;
-                var judul=new TextView(this);
-                judul.setText(efek.getCenterFreq(i)/1000+" Hz");
-                grup.addView(judul);
-                var bilah=new SeekBar(this);
-                bilah.setMax(rentang[1]-rentang[0]);
-                bilah.setProgress(efek.getBandLevel(i)-rentang[0]);
-                bilah.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener(){
-                    public void onProgressChanged(SeekBar v,int p,boolean pengguna) {
-                        if(efek!=Pemutar.efek) return;
-                        try {
-                            efek.setBandLevel(pita,(short)(p+rentang[0]));
-                            pustaka.data.edit().putInt("eq"+pita,p+rentang[0]).apply();
-                        } catch(RuntimeException gagal) { pesan(s(R.string.gagal)); }
-                    }
-                    public void onStartTrackingTouch(SeekBar v) {}
-                    public void onStopTrackingTouch(SeekBar v) {}
+  private void alat() {
+    pilih(
+        aktif().judul(),
+        new String[] {
+          s(R.string.mobil), s(R.string.waktu), s(R.string.kecepatan), "Equalizer", s(R.string.opsi)
+        },
+        i -> {
+          if (i == 0) bukaHalaman(R.string.mobil);
+          if (i == 1)
+            pilih(
+                s(R.string.waktu),
+                new String[] {
+                  s(R.string.mati), s(R.string.akhir), "15 min", "30 min", "60 min", "90 min"
+                },
+                j -> {
+                  int menit = new int[] {0, -1, 15, 30, 60, 90}[j];
+                  pustaka
+                      .data
+                      .edit()
+                      .putLong(
+                          "tidur", menit <= 0 ? menit : System.currentTimeMillis() + menit * 60000L)
+                      .apply();
                 });
-                grup.addView(bilah,MATCH_PARENT,dp(44));
-            }
-            new AlertDialog.Builder(this).setTitle("Equalizer").setView(grup).show();
-        } catch(RuntimeException gagal) { pesan(s(R.string.gagal)); }
-    }
+          if (i == 2)
+            pilih(
+                s(R.string.kecepatan),
+                new String[] {"0.5×", "0.75×", "1×", "1.25×", "1.5×", "2×"},
+                j -> mesin.setPlaybackSpeed(new float[] {.5f, .75f, 1f, 1.25f, 1.5f, 2f}[j]));
+          if (i == 3) equalizer();
+          if (i == 4) opsi(aktif());
+        });
+  }
 
-    private void antrean() {
-        for(int i=0;i<mesin.getMediaItemCount();i++) {
-            int indeks=i;
-            var item=mesin.getMediaItemAt(i);
-            var baris=baris(isi);
-            var nama=label((i+1)+"   "+item.mediaMetadata.title,16,i==mesin.getCurrentMediaItemIndex()?aksen:teks,true);
-            isi(baris,nama);
-            klik(baris,()->{mesin.seekToDefaultPosition(indeks);mesin.prepare();mesin.play();});
-            ikon(baris,R.drawable.opsi,R.string.opsi,48,teks,()->pilih(""+item.mediaMetadata.title,
-                new String[]{s(R.string.naik),s(R.string.turun),s(R.string.hapus)},j->{
-                    if(j==0 && indeks>0) mesin.moveMediaItem(indeks,indeks-1);
-                    if(j==1 && indeks+1<mesin.getMediaItemCount()) mesin.moveMediaItem(indeks,indeks+1);
-                    if(j==2) mesin.removeMediaItem(indeks);
+  private void equalizer() {
+    var efek = Pemutar.efek;
+    if (efek == null) {
+      pesan(s(R.string.gagal));
+      return;
+    }
+    var grup = grup(false);
+    jarak(grup, 18, 12);
+    try {
+      short[] rentang = efek.getBandLevelRange();
+      for (short i = 0; i < efek.getNumberOfBands(); i++) {
+        short pita = i;
+        var judul = new TextView(this);
+        judul.setText(efek.getCenterFreq(i) / 1000 + " Hz");
+        grup.addView(judul);
+        var bilah = new SeekBar(this);
+        bilah.setMax(rentang[1] - rentang[0]);
+        bilah.setProgress(efek.getBandLevel(i) - rentang[0]);
+        bilah.setOnSeekBarChangeListener(
+            new SeekBar.OnSeekBarChangeListener() {
+              public void onProgressChanged(SeekBar v, int p, boolean pengguna) {
+                if (efek != Pemutar.efek) return;
+                try {
+                  efek.setBandLevel(pita, (short) (p + rentang[0]));
+                  pustaka.data.edit().putInt("eq" + pita, p + rentang[0]).apply();
+                } catch (RuntimeException gagal) {
+                  pesan(s(R.string.gagal));
+                }
+              }
+
+              public void onStartTrackingTouch(SeekBar v) {}
+
+              public void onStopTrackingTouch(SeekBar v) {}
+            });
+        grup.addView(bilah, MATCH_PARENT, dp(44));
+      }
+      new AlertDialog.Builder(this).setTitle("Equalizer").setView(grup).show();
+    } catch (RuntimeException gagal) {
+      pesan(s(R.string.gagal));
+    }
+  }
+
+  private void antrean() {
+    for (int i = 0; i < mesin.getMediaItemCount(); i++) {
+      int indeks = i;
+      var item = mesin.getMediaItemAt(i);
+      var baris = baris(isi);
+      var nama =
+          label(
+              (i + 1) + "   " + item.mediaMetadata.title,
+              16,
+              i == mesin.getCurrentMediaItemIndex() ? aksen : teks,
+              true);
+      isi(baris, nama);
+      klik(
+          baris,
+          () -> {
+            mesin.seekToDefaultPosition(indeks);
+            mesin.prepare();
+            mesin.play();
+          });
+      ikon(
+          baris,
+          R.drawable.opsi,
+          R.string.opsi,
+          48,
+          teks,
+          () ->
+              pilih(
+                  "" + item.mediaMetadata.title,
+                  new String[] {s(R.string.naik), s(R.string.turun), s(R.string.hapus)},
+                  j -> {
+                    if (j == 0 && indeks > 0) mesin.moveMediaItem(indeks, indeks - 1);
+                    if (j == 1 && indeks + 1 < mesin.getMediaItemCount())
+                      mesin.moveMediaItem(indeks, indeks + 1);
+                    if (j == 2) mesin.removeMediaItem(indeks);
                     segarkan();
-                }));
-        }
+                  }));
     }
+  }
 
-    private void pilihLirik() { tujuanLirik=aktif().alamat();buka(LIRIK); }
-    private void lirik() {
-        judul(isi,aktif().judul());
-        String isiBerkas=pref("lrc:"+aktif().alamat(),"");
-        mini();
-        if(isiBerkas.isEmpty()) { aksi(isi,s(R.string.berkas)+" · LRC / TXT",this::pilihLirik);return; }
-        aksi(isi,gayaLirik==0?"Aa  −":"Aa  +",()->{gayaLirik=1-gayaLirik;segarkan();});
-        var baris=Lirik.baca(isiBerkas);
-        if(baris.isEmpty()) {
-            var teksBiasa=label(isiBerkas,20,teks,false);
-            teksBiasa.setMaxLines(Integer.MAX_VALUE);
-            teksBiasa.setTextIsSelectable(true);
-            isi.addView(teksBiasa);
-        }
-        for(var entri:baris.entrySet()) {
-            var t=label(entri.getValue(),gayaLirik==0?23:17,redup,gayaLirik==0);
-            t.setMaxLines(6);
-            jarak(t,0,10);
-            klik(t,()->mesin.seekTo(entri.getKey()));
-            t.setOnLongClickListener(v->{Kartu.bagikan(this,t.getText().toString(),aktif().judul()+" · "+aktif().artis(),null);return true;});
-            teksLirik.put(entri.getKey(),t);
-            isi.addView(t);
-        }
-        spasi(isi,180);
+  private void pilihLirik() {
+    tujuanLirik = aktif().alamat();
+    buka(LIRIK);
+  }
+
+  private void lirik() {
+    judul(isi, aktif().judul());
+    String isiBerkas = pref("lrc:" + aktif().alamat(), "");
+    mini();
+    if (isiBerkas.isEmpty()) {
+      aksi(isi, s(R.string.berkas) + " · LRC / TXT", this::pilihLirik);
+      return;
     }
-
-    
-
-    private void statistik() {
-        var data=new Ringkasan(pustaka,0);
-        var angka=label(data.total/60000+" "+s(R.string.menit),40,aksen,true);
-        isi.addView(angka);
-        isi.addView(label(data.lagu.size()+" "+s(R.string.lagu)+"   ·   "+data.artis.size()+" "+s(R.string.artis),16,redup,false));
-        var grafik=baris(isi);
-        grafik.setGravity(Gravity.BOTTOM);
-        jarak(grafik,0,18);
-        long maks=Math.max(1,Arrays.stream(data.hari).max().orElse(1));
-        for(int i=0;i<7;i++) {
-            var kolom=grup(false);
-            kolom.setGravity(Gravity.CENTER);
-            var batang=new View(this);
-            batang.setBackground(bentuk(i==6?aksen:panelAksen(),10));
-            kolom.addView(batang,dp(24),dp(6+(int)(110*data.hari[i]/maks)));
-            spasi(kolom,6);
-            kolom.addView(label(""+java.time.LocalDate.now().minusDays(6-i).getDayOfMonth(),13,redup,false));
-            isi(grafik,kolom);
-        }
-        if(data.sesi==0) return;
-        aksi(isi,s(R.string.rekap),()->{
-            var tahun=new ArrayList<>(data.tahun);
-            pilih(s(R.string.rekap),tahun.stream().map(String::valueOf).toArray(String[]::new),i->rekap(tahun.get(i),0));
+    aksi(
+        isi,
+        gayaLirik == 0 ? "Aa  −" : "Aa  +",
+        () -> {
+          gayaLirik = 1 - gayaLirik;
+          segarkan();
         });
-        judul(isi,s(R.string.artis));
-        for(String nama:Ringkasan.peringkat(data.artis).stream().limit(5).collect(Collectors.toList())) {
-            var baris=baris(isi);
-            jarak(baris,0,6);
-            isi(baris,label(nama,16,teks,true));
-            baris.addView(label(waktu(data.artis.get(nama)),14,redup,false));
-            klik(baris,()->kelompok(nama,false));
-        }
-        judul(isi,s(R.string.sering));
-        deret(isi,pustaka.ambil(Ringkasan.peringkat(data.lagu)),10);
+    var baris = Lirik.baca(isiBerkas);
+    if (baris.isEmpty()) {
+      var teksBiasa = label(isiBerkas, 20, teks, false);
+      teksBiasa.setMaxLines(Integer.MAX_VALUE);
+      teksBiasa.setTextIsSelectable(true);
+      isi.addView(teksBiasa);
     }
-
-    private void rekap(int tahun,int nomor) {
-        var data=new Ringkasan(pustaka,tahun);
-        if(data.sesi==0) return;
-        var teratas=pustaka.ambil(Ringkasan.peringkat(data.lagu));
-        String[] cerita={data.total/60000+" "+s(R.string.menit),data.sesi+" ×",data.lagu.size()+" "+s(R.string.lagu),
-            data.artis.size()+" "+s(R.string.artis),data.puncak()+":00",s(R.string.artis)+" #1\n"+Ringkasan.peringkat(data.artis).get(0),
-            s(R.string.lagu)+" #1\n"+teratas.get(0).judul(),teratas.stream().limit(5).map(Lagu::judul).collect(Collectors.joining("\n"))};
-        String nama="Havana · "+tahun+"   "+(nomor+1)+"/8";
-        var kartu=label(cerita[nomor],28,kontras,true);
-        kartu.setMaxLines(8);
-        kartu.setBackgroundColor(aksen);
-        jarak(kartu,22,60);
-        new AlertDialog.Builder(this).setTitle(nama).setView(kartu)
-            .setNeutralButton(R.string.bagikan,(d,i)->Kartu.bagikan(this,cerita[nomor],nama,null))
-            .setPositiveButton(nomor==7?R.string.putar:R.string.lanjut,(d,i)->{
-                if(nomor<7) rekap(tahun,nomor+1);else putar(teratas,0);
-            }).show();
+    for (var entri : baris.entrySet()) {
+      var t = label(entri.getValue(), gayaLirik == 0 ? 23 : 17, redup, gayaLirik == 0);
+      t.setMaxLines(6);
+      jarak(t, 0, 10);
+      klik(t, () -> mesin.seekTo(entri.getKey()));
+      t.setOnLongClickListener(
+          v -> {
+            Kartu.bagikan(
+                this, t.getText().toString(), aktif().judul() + " · " + aktif().artis(), null);
+            return true;
+          });
+      teksLirik.put(entri.getKey(), t);
+      isi.addView(t);
     }
+    spasi(isi, 180);
+  }
 
-    @Override void hentikan() { if(mesin!=null) { mesin.stop();mesin.clearMediaItems(); } }
-
-    private void atur(String nama,String nilai) {
-        pustaka.data.edit().putString(nama,nilai).apply();
-        getIntent().setAction(Intent.ACTION_MAIN);
-        recreate();
+  private void statistik() {
+    var data = new Ringkasan(pustaka, 0);
+    var angka = label(data.total / 60000 + " " + s(R.string.menit), 40, aksen, true);
+    isi.addView(angka);
+    isi.addView(
+        label(
+            data.lagu.size()
+                + " "
+                + s(R.string.lagu)
+                + "   ·   "
+                + data.artis.size()
+                + " "
+                + s(R.string.artis),
+            16,
+            redup,
+            false));
+    var grafik = baris(isi);
+    grafik.setGravity(Gravity.BOTTOM);
+    jarak(grafik, 0, 18);
+    long maks = Math.max(1, Arrays.stream(data.hari).max().orElse(1));
+    for (int i = 0; i < 7; i++) {
+      var kolom = grup(false);
+      kolom.setGravity(Gravity.CENTER);
+      var batang = new View(this);
+      batang.setBackground(bentuk(i == 6 ? aksen : panelAksen(), 10));
+      kolom.addView(batang, dp(24), dp(6 + (int) (110 * data.hari[i] / maks)));
+      spasi(kolom, 6);
+      kolom.addView(
+          label("" + java.time.LocalDate.now().minusDays(6 - i).getDayOfMonth(), 13, redup, false));
+      isi(grafik, kolom);
     }
-    private void bahasa() { pilih(s(R.string.bahasa),BAHASA,i->atur("bahasa",KODE[i])); }
-    private void setelan() {
-        judul(isi,s(R.string.tema));
-        for(int i=0;i<TEMA.length;i+=3) {
-            var baris=baris(isi);
-            for(int j=i;j<i+3;j++) {
-                String nama=TEMA[j];
-                var t=tombol(nama,false,()->atur("tema",nama));
-                t.setTextSize(13);
-                jarak(t,2,8);
-                t.setTextColor(WARNA[j]);
-                var latarTema=bentuk(DASAR[j],14);
-                latarTema.setStroke(dp(1),pref("tema","Havana").equals(nama)?WARNA[j]:panel);
-                t.setBackground(latarTema);
-                isi(baris,t);
-                spasi(baris,4);
-            }
-            spasi(isi,4);
-        }
-        if(Build.VERSION.SDK_INT>=31) aksi(isi,s(R.string.tema)+" · "+s(R.string.sistem),()->atur("tema","system"));
-        aksi(isi,s(R.string.tema)+" · "+s(R.string.sampul),()->{
-            if(aktif()==null) {pesan(s(R.string.kosong));return;}
-            var gambar=sampul(aktif(),120);
-            var bitmap=Bitmap.createBitmap(20,20,Bitmap.Config.ARGB_8888);
-            var seni=gambar.getDrawable();
-            if(seni==null) seni=new Sampul(aktif().album());
-            seni.setBounds(0,0,20,20);
-            seni.draw(new Canvas(bitmap));
-            pustaka.data.edit().putInt("warna",bitmap.getPixel(9,7)).apply();
-            atur("tema","cover");
+    if (data.sesi == 0) return;
+    aksi(
+        isi,
+        s(R.string.rekap),
+        () -> {
+          var tahun = new ArrayList<>(data.tahun);
+          pilih(
+              s(R.string.rekap),
+              tahun.stream().map(String::valueOf).toArray(String[]::new),
+              i -> rekap(tahun.get(i), 0));
         });
-        aksi(isi,s(R.string.mode),()->pilih(s(R.string.mode),new String[]{s(R.string.gelap),s(R.string.terang),"AMOLED",s(R.string.sistem)},i->atur("mode",new String[]{"gelap","terang","oled","sistem"}[i])));
-        aksi(isi,s(R.string.bahasa),this::bahasa);
-        for(int kode:new int[]{R.string.radio,R.string.gerak}) {
-            String kunci=kode==R.string.radio?"radio":"gerak";
-            boolean nilai=pustaka.data.getBoolean(kunci,false);
-            aksi(isi,s(kode)+(nilai?"  ✓":"  ○"),()->{pustaka.data.edit().putBoolean(kunci,!nilai).apply();segarkan();});
-        }
-        boolean hening=pustaka.data.getBoolean("hening",false);
-        aksi(isi,s(R.string.hening)+(hening?"  ✓":"  ○"),()->{pustaka.data.edit().putBoolean("hening",!hening).apply();segarkan();});
-        judul(isi,s(R.string.koleksi));
-        aksi(isi,s(R.string.cadang),()->new AlertDialog.Builder(this).setMessage(R.string.privasi)
-            .setNegativeButton(R.string.batal,null).setPositiveButton(R.string.simpan,(d,i)->buka(CADANGAN)).show());
-        aksi(isi,s(R.string.pulih),()->buka(PULIHKAN));
-        aksi(isi,s(R.string.bersih),()->new AlertDialog.Builder(this).setMessage(s(R.string.bersih)+"?")
-            .setNegativeButton(R.string.batal,null).setPositiveButton(R.string.hapus,(d,i)->pustaka.data.edit().remove("riwayat").remove("cari").apply()).show());
-        judul(isi,"Havana 0.1.0 · GPLv3");
-        aksi(isi,s(R.string.pembaruan),()->tautan("https://github.com/hairift/Havana/releases"));
+    judul(isi, s(R.string.artis));
+    for (String nama :
+        Ringkasan.peringkat(data.artis).stream().limit(5).collect(Collectors.toList())) {
+      var baris = baris(isi);
+      jarak(baris, 0, 6);
+      isi(baris, label(nama, 16, teks, true));
+      baris.addView(label(waktu(data.artis.get(nama)), 14, redup, false));
+      klik(baris, () -> kelompok(nama, false));
     }
+    judul(isi, s(R.string.sering));
+    deret(isi, pustaka.ambil(Ringkasan.peringkat(data.lagu)), 10);
+  }
+
+  private void rekap(int tahun, int nomor) {
+    var data = new Ringkasan(pustaka, tahun);
+    if (data.sesi == 0) return;
+    var teratas = pustaka.ambil(Ringkasan.peringkat(data.lagu));
+    String[] cerita = {
+      data.total / 60000 + " " + s(R.string.menit),
+      data.sesi + " ×",
+      data.lagu.size() + " " + s(R.string.lagu),
+      data.artis.size() + " " + s(R.string.artis),
+      data.puncak() + ":00",
+      s(R.string.artis) + " #1\n" + Ringkasan.peringkat(data.artis).get(0),
+      s(R.string.lagu) + " #1\n" + teratas.get(0).judul(),
+      teratas.stream().limit(5).map(Lagu::judul).collect(Collectors.joining("\n"))
+    };
+    String nama = "Havana · " + tahun + "   " + (nomor + 1) + "/8";
+    var kartu = label(cerita[nomor], 28, kontras, true);
+    kartu.setMaxLines(8);
+    kartu.setBackgroundColor(aksen);
+    jarak(kartu, 22, 60);
+    new AlertDialog.Builder(this)
+        .setTitle(nama)
+        .setView(kartu)
+        .setNeutralButton(
+            R.string.bagikan, (d, i) -> Kartu.bagikan(this, cerita[nomor], nama, null))
+        .setPositiveButton(
+            nomor == 7 ? R.string.putar : R.string.lanjut,
+            (d, i) -> {
+              if (nomor < 7) rekap(tahun, nomor + 1);
+              else putar(teratas, 0);
+            })
+        .show();
+  }
+
+  @Override
+  void hentikan() {
+    if (mesin != null) {
+      mesin.stop();
+      mesin.clearMediaItems();
+    }
+  }
+
+  private void atur(String nama, String nilai) {
+    pustaka.data.edit().putString(nama, nilai).apply();
+    getIntent().setAction(Intent.ACTION_MAIN);
+    recreate();
+  }
+
+  private void bahasa() {
+    pilih(s(R.string.bahasa), BAHASA, i -> atur("bahasa", KODE[i]));
+  }
+
+  private void setelan() {
+    judul(isi, s(R.string.tema));
+    for (int i = 0; i < TEMA.length; i += 3) {
+      var baris = baris(isi);
+      for (int j = i; j < i + 3; j++) {
+        String nama = TEMA[j];
+        var t = tombol(nama, false, () -> atur("tema", nama));
+        t.setTextSize(13);
+        jarak(t, 2, 8);
+        t.setTextColor(WARNA[j]);
+        var latarTema = bentuk(DASAR[j], 14);
+        latarTema.setStroke(dp(1), pref("tema", "Havana").equals(nama) ? WARNA[j] : panel);
+        t.setBackground(latarTema);
+        isi(baris, t);
+        spasi(baris, 4);
+      }
+      spasi(isi, 4);
+    }
+    if (Build.VERSION.SDK_INT >= 31)
+      aksi(isi, s(R.string.tema) + " · " + s(R.string.sistem), () -> atur("tema", "system"));
+    aksi(
+        isi,
+        s(R.string.tema) + " · " + s(R.string.sampul),
+        () -> {
+          if (aktif() == null) {
+            pesan(s(R.string.kosong));
+            return;
+          }
+          var gambar = sampul(aktif(), 120);
+          var bitmap = Bitmap.createBitmap(20, 20, Bitmap.Config.ARGB_8888);
+          var seni = gambar.getDrawable();
+          if (seni == null) seni = new Sampul(aktif().album());
+          seni.setBounds(0, 0, 20, 20);
+          seni.draw(new Canvas(bitmap));
+          pustaka.data.edit().putInt("warna", bitmap.getPixel(9, 7)).apply();
+          atur("tema", "cover");
+        });
+    aksi(
+        isi,
+        s(R.string.mode),
+        () ->
+            pilih(
+                s(R.string.mode),
+                new String[] {s(R.string.gelap), s(R.string.terang), "AMOLED", s(R.string.sistem)},
+                i -> atur("mode", new String[] {"gelap", "terang", "oled", "sistem"}[i])));
+    aksi(isi, s(R.string.bahasa), this::bahasa);
+    for (int kode : new int[] {R.string.radio, R.string.gerak}) {
+      String kunci = kode == R.string.radio ? "radio" : "gerak";
+      boolean nilai = pustaka.data.getBoolean(kunci, false);
+      aksi(
+          isi,
+          s(kode) + (nilai ? "  ✓" : "  ○"),
+          () -> {
+            pustaka.data.edit().putBoolean(kunci, !nilai).apply();
+            segarkan();
+          });
+    }
+    boolean hening = pustaka.data.getBoolean("hening", false);
+    aksi(
+        isi,
+        s(R.string.hening) + (hening ? "  ✓" : "  ○"),
+        () -> {
+          pustaka.data.edit().putBoolean("hening", !hening).apply();
+          segarkan();
+        });
+    judul(isi, s(R.string.koleksi));
+    aksi(
+        isi,
+        s(R.string.cadang),
+        () ->
+            new AlertDialog.Builder(this)
+                .setMessage(R.string.privasi)
+                .setNegativeButton(R.string.batal, null)
+                .setPositiveButton(R.string.simpan, (d, i) -> buka(CADANGAN))
+                .show());
+    aksi(isi, s(R.string.pulih), () -> buka(PULIHKAN));
+    aksi(
+        isi,
+        s(R.string.bersih),
+        () ->
+            new AlertDialog.Builder(this)
+                .setMessage(s(R.string.bersih) + "?")
+                .setNegativeButton(R.string.batal, null)
+                .setPositiveButton(
+                    R.string.hapus,
+                    (d, i) -> pustaka.data.edit().remove("riwayat").remove("cari").apply())
+                .show());
+    judul(isi, "Havana 0.1.0 · GPLv3");
+    aksi(isi, s(R.string.pembaruan), () -> tautan("https://github.com/hairift/Havana/releases"));
+  }
 }
