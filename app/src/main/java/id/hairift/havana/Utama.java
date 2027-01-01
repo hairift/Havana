@@ -56,6 +56,10 @@ public final class Utama extends Berkas implements Player.Listener {
     super.onCreate(keadaan);
     akar = grup(false);
     setContentView(akar);
+    var pembuka = new ImageView(this);
+    pembuka.setImageResource(R.drawable.logo);
+    akar.setGravity(Gravity.CENTER);
+    akar.addView(pembuka, dp(84), dp(84));
     getOnBackPressedDispatcher()
         .addCallback(
             this,
@@ -184,11 +188,17 @@ public final class Utama extends Berkas implements Player.Listener {
   private void perbarui() {
     long kini = mesin.getCurrentPosition();
     if (posisi != null && !posisi.isPressed()) {
-      posisi.setMax((int) Math.max(1, mesin.getDuration()));
+      long panjang = mesin.getDuration();
+      if (panjang <= 0 && aktif() != null) panjang = aktif().durasi();
+      posisi.setMax((int) Math.min(Integer.MAX_VALUE, Math.max(1, panjang)));
       posisi.setProgress((int) kini);
-      durasi.setText(waktu(kini) + "   /   " + waktu(mesin.getDuration()));
+      durasi.setText(waktu(kini) + "   /   " + waktu(panjang));
     }
     var entri = teksLirik.floorEntry(kini);
+    if (entri == null && barisAktif != null) {
+      barisAktif.setTextColor(redup);
+      barisAktif = null;
+    }
     if (entri != null && entri.getValue() != barisAktif) {
       if (barisAktif != null) barisAktif.setTextColor(redup);
       barisAktif = entri.getValue();
@@ -240,6 +250,7 @@ public final class Utama extends Berkas implements Player.Listener {
       gerak.cancel();
       gerak = null;
     }
+    akar.setGravity(Gravity.TOP);
     akar.removeAllViews();
     posisi = null;
     kontrol = null;
@@ -1475,6 +1486,42 @@ public final class Utama extends Berkas implements Player.Listener {
     pilih(s(R.string.bahasa), BAHASA, i -> atur("bahasa", KODE[i]));
   }
 
+  private int warnaSampul(Lagu lagu) {
+    if (!lagu.gambar().isEmpty()) {
+      var sumber =
+          com.bumptech.glide.Glide.with(getApplicationContext())
+              .asBitmap()
+              .load(lagu.gambar())
+              .disallowHardwareConfig()
+              .submit(24, 24);
+      try {
+        Bitmap piksel = sumber.get(5, java.util.concurrent.TimeUnit.SECONDS);
+        float[] hsv = new float[3];
+        int terbaik = piksel.getPixel(0, 0);
+        float nilai = -1;
+        for (int x = 0; x < piksel.getWidth(); x++)
+          for (int y = 0; y < piksel.getHeight(); y++) {
+            int rgb = piksel.getPixel(x, y);
+            Color.colorToHSV(rgb, hsv);
+            if (hsv[1] * hsv[2] > nilai) {
+              terbaik = rgb;
+              nilai = hsv[1] * hsv[2];
+            }
+          }
+        return terbaik;
+      } catch (Exception gagal) {
+        // Bila sampul tidak tersedia, ambil warna dari ilustrasi yang dipakai pemutar.
+      } finally {
+        com.bumptech.glide.Glide.with(getApplicationContext()).clear(sumber);
+      }
+    }
+    Bitmap bitmap = Bitmap.createBitmap(20, 20, Bitmap.Config.ARGB_8888);
+    var seni = new Sampul(lagu.album().isEmpty() ? lagu.judul() : lagu.album());
+    seni.setBounds(0, 0, 20, 20);
+    seni.draw(new Canvas(bitmap));
+    return bitmap.getPixel(9, 7);
+  }
+
   private void setelan() {
     judul(isi, s(R.string.tema));
     for (int i = 0; i < TEMA.length; i += 3) {
@@ -1503,14 +1550,15 @@ public final class Utama extends Berkas implements Player.Listener {
             pesan(s(R.string.kosong));
             return;
           }
-          var gambar = sampul(aktif(), 120);
-          var bitmap = Bitmap.createBitmap(20, 20, Bitmap.Config.ARGB_8888);
-          var seni = gambar.getDrawable();
-          if (seni == null) seni = new Sampul(aktif().album());
-          seni.setBounds(0, 0, 20, 20);
-          seni.draw(new Canvas(bitmap));
-          pustaka.data.edit().putInt("warna", bitmap.getPixel(9, 7)).apply();
-          atur("tema", "cover");
+          Lagu lagu = aktif();
+          jalankan(
+              () -> {
+                int warna = warnaSampul(lagu);
+                return () -> {
+                  pustaka.data.edit().putInt("warna", warna).apply();
+                  atur("tema", "cover");
+                };
+              });
         });
     aksi(
         isi,

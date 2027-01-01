@@ -35,7 +35,7 @@ public final class Pemutar extends MediaSessionService implements Player.Listene
 
   @Override
   public MediaSession onGetSession(MediaSession.ControllerInfo info) {
-    return sesi;
+    return info.getUid() == android.os.Process.myUid() || info.isTrusted() ? sesi : null;
   }
 
   private void hitung() {
