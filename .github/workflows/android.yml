@@ -14,5 +14,19 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+          cache: gradle
       - run: $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platforms;android-36" "build-tools;35.0.0"
-      - run: ./gradlew testDebugUnitTest assembleDebug
+      - name: Uji dan rakit APK debug
+        shell: bash
+        run: |
+          set -o pipefail
+          for tunggu in 20 60 0; do
+            if ./gradlew testDebugUnitTest assembleDebug 2>&1 | tee "$RUNNER_TEMP/gradle.log"; then
+              exit 0
+            fi
+            if [[ "$tunggu" == 0 ]] || ! grep -Eq 'Received status code (429|502|503|504)' "$RUNNER_TEMP/gradle.log"; then
+              exit 1
+            fi
+            echo "Repositori sementara tidak tersedia. Coba lagi dalam $tunggu detik."
+            sleep "$tunggu"
+          done
