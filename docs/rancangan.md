@@ -8,7 +8,7 @@ flowchart TD
     B -->|Belum| C[Pilih berkas, pindai perangkat, atau pulihkan]
     C --> D[Beranda]
     B -->|Sudah| D
-    D --> E[Jelajah]
+    D --> E[Vibes]
     D --> F[Cari]
     D --> G[Koleksi]
     F --> H[Katalog eksternal]
@@ -21,7 +21,9 @@ flowchart TD
     I --> M[Riwayat, statistik, rekap tahunan]
 ```
 
-Beranda menampilkan pilihan harian dengan prioritas favorit dan artis yang sering didengar. Lagu baru diputar mendapat prioritas lebih rendah. Urutan acak untuk skor yang sama memakai tanggal sebagai benih. Saat riwayat masih kosong, baris di bawahnya menampilkan album. Setelah ada sesi dengar, baris ini beralih ke riwayat. Jelajah menyusun lagu berdasarkan waktu dengar artis, lalu mengacak lagu yang punya peringkat sama.
+Beranda meminta katalog publik dan tangga lagu secara terpisah. Etalase menyimpan hingga 60 entri per bagian dan menggabungkan hasil berdasarkan URL. Vibes mengutamakan artis yang sering didengar dan memakai koleksi perangkat ketika katalog kosong. Antrean memakai ID rekaman sehingga pemutar dapat meminta alamat audio saat diperlukan.
+
+Antarmuka Java memakai tema Material 3 dengan BottomNavigationView untuk empat tab, Chip untuk filter, MaterialButton untuk tindakan dan LinearProgressIndicator untuk pemuatan. Kartu sampul dan daftar lagu disusun khusus untuk Havana.
 
 ## Komponen
 
@@ -79,3 +81,11 @@ Posisi pemutaran disimpan kira-kira setiap lima detik, saat jeda dan saat layana
 
 Daftar panjang dirender bertahap. Penyimpanan JSON saat ini ditujukan untuk koleksi pribadi dan belum diukur untuk puluhan ribu berkas. Pemindaian ulang mengganti indeks MediaStore. Lagu yang ditambahkan lewat pemilih dokumen memiliki URI berbeda sehingga satu berkas bisa muncul dua kali jika dimasukkan lewat dua jalur. Ketersediaan efek audio dan dekoder bergantung perangkat. Pemutar tidak menyediakan akun, proksi musik, atau penyimpanan daring sendiri.
 
+
+## Kompatibilitas audio
+
+Pencarian tautan membaca judul dan kanal melalui oEmbed. Setelah pengguna memilih lagu, Media3 meminta aliran audio melalui ID video. Alamat aliran sementara tidak menjadi identitas lagu.
+
+Sebagian versi Android hanya menyediakan metode pengodean URL yang menerima nama charset. Saat membuat APK, Gradle menyesuaikan pemanggilan di pustaka ekstraksi agar menggunakan nama dari charset yang sama. Desugaring menyediakan dukungan tambahan untuk API Java pada Android lama.
+
+Untuk menguji perubahan dependensi, pasang APK di Android 12 dan versi terbaru yang tersedia. Mulai tanpa akun dan tanpa koleksi, lalu periksa Beranda. Di Cari, tempel tautan video publik yang boleh diputar. Pastikan judul dan kanal muncul. Ketuk hasil, pastikan pemutar tetap di Havana dan posisi sesi media bertambah. Jeda, lanjutkan, lalu periksa apakah posisi tetap sesuai.

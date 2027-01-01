@@ -1,25 +1,25 @@
 <div align="center">
   <img src="docs/img/havana.svg" width="108" alt="Logo Havana">
   <h1>Havana</h1>
-  <p>Pemutar musik Android untuk koleksi pribadi.</p>
+  <p>Pemutar musik Android untuk menjelajahi lagu dan merawat koleksi pribadi.</p>
   <img alt="Android 8 atau lebih baru" src="https://img.shields.io/badge/Android-8%2B-93d48a?logo=android">
   <img alt="Java 17" src="https://img.shields.io/badge/Java-17-f59a65">
   <img alt="Media3" src="https://img.shields.io/badge/Media3-1.6.1-8bbcff">
   <img alt="Material 3" src="https://img.shields.io/badge/Material-3-bcafff">
   <img alt="GPLv3" src="https://img.shields.io/badge/Lisensi-GPLv3-ced681">
-  <img alt="Versi pratinjau" src="https://img.shields.io/badge/Pratinjau-0.6.0-cef583">
-  <p><a href="https://github.com/hairift/Havana/releases/download/v0.6.0/Havana-0.6.0.apk"><b>Unduh APK</b></a> · <a href="https://hairift.github.io/Havana/">Situs</a> · <a href="https://github.com/hairift/Havana/releases/tag/v0.6.0">Catatan rilis</a> · <a href="docs/panduan.md">Panduan</a> · <a href="docs/rancangan.md">Rancangan</a></p>
+  <img alt="Versi pratinjau" src="https://img.shields.io/badge/Pratinjau-0.7.0-cef583">
+  <p><a href="https://github.com/hairift/Havana/releases/download/v0.7.0/Havana-0.7.0.apk"><b>Unduh APK</b></a> · <a href="https://hairift.github.io/Havana/">Situs</a> · <a href="https://github.com/hairift/Havana/releases/tag/v0.7.0">Catatan rilis</a> · <a href="docs/panduan.md">Panduan</a> · <a href="docs/rancangan.md">Rancangan</a></p>
 </div>
 
-Pilih berkas di ponsel atau pindai koleksi musik. Havana menyimpan antrean terakhir, menampilkan lirik yang Anda sediakan, dan merangkum waktu dengar di perangkat. Pemutaran lokal bekerja tanpa akun dan tanpa internet.
+Buka Beranda untuk menemukan musik publik tanpa login. Ketuk lagu untuk mendengarkan audio di Havana atau usap ke atas di Vibes untuk berpindah lagu. Havana menyimpan antrean terakhir, menampilkan lirik yang Anda sediakan, dan merangkum waktu dengar di perangkat. Pemutaran lokal bekerja tanpa akun dan tanpa internet.
 
-**Versi 0.6.0 masih berupa pratinjau.** APK universal ditujukan untuk Android 8.0 ke atas. Uji pemasangan dilakukan pada emulator Android 16 x86_64. Perangkat fisik, versi Android lain, dan seluruh kombinasi codec belum diuji.
+**Versi 0.7.0 masih berupa pratinjau.** APK universal ditujukan untuk Android 8.0 ke atas. Pengembangan versi ini memakai emulator Android 12 dan 16 x86_64. Perangkat fisik, versi Android lain, dan seluruh kombinasi codec belum diuji.
 
 ## Galeri
 
-Ketuk gambar untuk melihat ukuran penuh. Galeri lokal menggunakan berkas audio hening, metadata rekaan dan contoh penanda waktu LRC. Layar katalog dan unduhan menggunakan metadata Internet Archive dan YouTube. Media uji tidak disertakan dalam APK.
+Ketuk gambar untuk melihat ukuran penuh. Beranda, Vibes, Cari dan Koleksi diambil dari versi 0.7.0. Vibes memperlihatkan sampul pengganti saat luring. Sebagian layar lain berasal dari versi sebelumnya. Galeri lokal menggunakan berkas audio hening, metadata rekaan dan contoh penanda waktu LRC. Layar katalog dan unduhan menggunakan metadata Internet Archive dan YouTube. Media uji tidak disertakan dalam APK.
 
-| Beranda | Pemutar | Jelajah | Koleksi |
+| Beranda | Pemutar | Vibes | Koleksi |
 |:---:|:---:|:---:|:---:|
 | [<img src="docs/img/beranda.webp" width="180" alt="beranda">](docs/img/beranda.webp) | [<img src="docs/img/pemutar.webp" width="180" alt="pemutar">](docs/img/pemutar.webp) | [<img src="docs/img/jelajah.webp" width="180" alt="jelajah">](docs/img/jelajah.webp) | [<img src="docs/img/koleksi.webp" width="180" alt="koleksi">](docs/img/koleksi.webp) |
 
@@ -57,7 +57,7 @@ Contoh pengujian menggunakan [Big Buck Bunny](https://peach.blender.org/about/) 
 |:---:|:---:|:---:|
 | [<img src="docs/img/pilihan-audio.png" width="200" alt="Pilihan MP3, FLAC dan WAV beserta ukurannya">](docs/img/pilihan-audio.png) | [<img src="docs/img/progres-unduhan.png" width="200" alt="Progres 65 persen dan jumlah byte">](docs/img/progres-unduhan.png) | [<img src="docs/img/siap-luring.png" width="200" alt="Satu berkas selesai diputar tanpa koneksi">](docs/img/siap-luring.png) |
 
-Buka **Cari → YouTube Music**, pilih satu lagu, lalu ketuk **YouTube · Audio**. Dari **Koleksi → Daftar putar → YouTube · Koleksi**, gunakan tombol yang sama untuk beberapa video. [Panduan audio](docs/layanan.md#audio-dari-youtube) menjelaskan pemilihan format, batasan dan izin unduh.
+Pilih **Cari → Lagu**, ketik judul atau tempel tautan video YouTube, lalu ketuk hasil untuk memutar audio. Dari **Koleksi → Daftar putar → YouTube · Koleksi**, gunakan tombol yang sama untuk beberapa video. [Panduan audio](docs/layanan.md#audio-dari-youtube) menjelaskan pemilihan format, batasan dan izin unduh.
 
 | Katalog | Album dan lisensi | Pilihan format |
 |:---:|:---:|:---:|
@@ -73,7 +73,7 @@ Buka **Cari → YouTube Music**, pilih satu lagu, lalu ketuk **YouTube · Audio*
 
 | Bagian | Yang dapat dilakukan |
 | --- | --- |
-| Beranda dan Jelajah | Buka pilihan harian dari koleksi atau cari lagu lain dari artis favorit di Apple Music, album, riwayat, atau usap vertikal untuk berpindah lagu lokal. |
+| Beranda dan Vibes | Temukan musik tanpa login, telusuri daftar putar dan tangga lagu, lalu usap vertikal di Vibes untuk berpindah lagu. |
 | Koleksi | Pindai MediaStore, pilih berkas, cari judul, urutkan, buat daftar putar, dan tandai favorit. |
 | Pemutar | Dengarkan di latar belakang, seret lagu dalam antrean, ulangi, acak, lompat 5 atau 10 detik, ubah kecepatan, dan pilih crossfade atau timer dengan penurunan volume. |
 | Audio dan video | Atur equalizer, penguat bas dan volume sesuai dukungan perangkat, lewati hening, lanjutkan lewat radio lokal, tampilkan video atau pasangkan klip Canvas tanpa suara ke lagu pilihan. |
@@ -93,7 +93,7 @@ Havana menggunakan [NewPipeExtractor v0.27.3](https://github.com/TeamNewPipe/New
 
 ## Pemasangan
 
-1. Buka [rilis v0.6.0](https://github.com/hairift/Havana/releases/tag/v0.6.0) dan unduh **Havana-0.6.0.apk**. Cocokkan SHA-256 dengan berkas checksum.
+1. Buka [rilis v0.7.0](https://github.com/hairift/Havana/releases/tag/v0.7.0) dan unduh **Havana-0.7.0.apk**. Cocokkan SHA-256 dengan berkas checksum.
 2. Buka APK pada perangkat Android. Jika diperlukan, izinkan pemasangan dari aplikasi pembuka berkas untuk sementara.
 3. Buka Havana dan pilih bahasa. Gunakan **Pilih berkas** bila Anda hanya ingin memberikan akses ke lagu tertentu.
 

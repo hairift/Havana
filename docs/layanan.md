@@ -1,6 +1,6 @@
 # Koneksi layanan dan privasi
 
-Havana dapat memutar berkas lokal tanpa masuk akun. Fitur jaringan memakai layanan terpisah. Pilih **Cari** untuk membuka katalog. Pada layar kosong, gunakan **Beranda** dari pengantar untuk masuk ke navigasi utama.
+Havana dapat memutar berkas lokal tanpa masuk akun. Fitur jaringan memakai layanan terpisah. Saat aplikasi dibuka, Havana meminta katalog publik dan tangga lagu dari YouTube Music. Judul, artis, durasi serta tautan lagu dan gambar disimpan di perangkat. Tembolok beranda diperbarui setelah satu jam atau ketika Anda memilih muat ulang. Di **Cari**, mengetik di kategori daring mengirim kata kunci setelah Anda berhenti mengetik sebentar. Pilih filter koleksi untuk mencari di perangkat.
 
 | Tindakan | Tujuan data | Yang dikirim |
 |---|---|---|
@@ -10,6 +10,7 @@ Havana dapat memutar berkas lokal tanpa masuk akun. Fitur jaringan memakai layan
 | Musik terbuka | Internet Archive | Kueri, identitas album dan berkas |
 | Audio YouTube | YouTube dan server media Google melalui NewPipeExtractor | ID video dan permintaan media tanpa token akun |
 | Radio dan video | YouTube Music dan pemutar YouTube | ID video, daftar putar dan alamat aplikasi |
+| Tautan video di Cari | YouTube oEmbed | ID video untuk membaca judul dan kanal |
 | Pencarian YouTube Music | Katalog publik atau YouTube Data API | Kueri, atau judul dan artis saat mencari video |
 | Sinkronisasi satu arah | Google atau Spotify | Izin baca, ID daftar putar dan token sesi |
 | Pencarian lirik | LRCLIB | Judul, artis, album dan durasi |
@@ -18,8 +19,8 @@ Havana dapat memutar berkas lokal tanpa masuk akun. Fitur jaringan memakai layan
 
 ## Katalog dan daftar putar
 
-- Ketik kueri di **Cari**, lalu pilih **Apple Music** atau **YouTube Music**. Pilihan tautan resmi membuka penyedia di luar Havana. Pencarian melalui YouTube Data API memerlukan otorisasi Google.
-- **Beranda → Dunia** dan **Tangga lagu · ID** membuka tangga YouTube Music untuk dunia dan Indonesia. Havana mengambil daftar Top 100 atau daftar harian bila tersedia. **Cari → Tangga lagu** tetap menyediakan pilihan wilayah Apple Music dan peringkat gabungan Havana.
+- Ketik kueri di **Cari** untuk mencari di YouTube Music. Buka menu **⋯** untuk layanan lain seperti Apple Music. Pilihan tautan resmi membuka penyedia di luar Havana. Pencarian melalui YouTube Data API memerlukan otorisasi Google.
+- **Beranda → Tangga lagu → Dunia** dan **Indonesia** membuka tangga YouTube Music untuk dunia dan Indonesia. Havana mengambil daftar Top 100 atau daftar harian bila tersedia. **Cari → ⋯ → Tangga lagu** tetap menyediakan pilihan wilayah Apple Music dan peringkat gabungan Havana.
 - **Rilis artis** mengambil hingga tiga album per artis dari tiga artis teratas berdasarkan riwayat dan favorit. Havana mengurutkan hingga sembilan rilis dari yang terbaru dan menyimpan hasil selama 30 menit di memori. Pencarian dikirim setelah persetujuan.
 - **Pilihan hari ini · Apple Music** menampilkan nama hingga lima artis sebelum meminta izin pencarian. Havana menyaring judul yang sudah ada di pustaka, menghapus duplikat, lalu memilih hingga lima lagu per artis dengan urutan harian. Ketuk judul untuk membuka layanan resmi. Pencarian ini memakai katalog Indonesia.
 - Gunakan **Koleksi → Daftar putar → Impor daftar putar**, tempel tautan dari penyedia, atau bagikan tautan ke Havana melalui Android. Sinkronisasi membaca daftar yang dapat diakses akun. Havana tidak menulis perubahan ke penyedia.
@@ -34,7 +35,7 @@ Dari dalam daftar yang terhubung, pilih **Sinkronkan pustaka** untuk memuat ulan
 
 ## Audio dari YouTube
 
-1. Buka **Cari → YouTube Music**, pilih lagu dan ketuk **YouTube · Audio**. Untuk URL, gunakan **Impor daftar putar → YouTube · Video**. Di halaman daftar, tombol audio memproses ID video yang tersedia secara berurutan. Ketuk **Batal** untuk menghentikan antrean pencarian berikutnya.
+1. Pilih **Cari → Lagu**, ketik judul atau tempel tautan video YouTube, lalu ketuk hasil untuk memutar audio. Untuk URL, gunakan **Impor daftar putar → YouTube · Video**. Di halaman daftar, tombol audio memproses ID video yang tersedia secara berurutan. Ketuk **Batal** untuk menghentikan antrean pencarian berikutnya.
 2. [NewPipeExtractor](https://github.com/TeamNewPipe/NewPipeExtractor/releases/tag/v0.27.3) memeriksa format audio publik menurut ID. Havana mempertahankan urutan dan menampilkan jumlah video yang dapat diproses. Video yang tak tersedia dilewati. Tidak ada pencarian pengganti berdasarkan judul di Internet Archive.
 3. Pilih **Putar** untuk mendengarkan melalui Media3, termasuk di latar belakang. Untuk satu video, **Pilih format** menampilkan wadah audio, bitrate dan ukuran jika tersedia. Mode hemat memakai bitrate terendah, mode biasa memilih bitrate tertinggi yang tersedia.
 4. Gunakan **Unduh** hanya untuk materi yang Anda berhak simpan dan sesuai ketentuan layanan. Konfirmasikan izin lalu pilih format. Pada daftar campuran, Havana menawarkan format bersama atau ukuran per lagu. Android dapat melanjutkan unduhan yang terputus selama tautan masih berlaku.
@@ -48,8 +49,8 @@ Pada **Koleksi → Unduh**, baris **Siap luring** menghitung berkas yang sudah s
 
 ## Mendengarkan dari katalog publik
 
-1. Di **Cari**, isi judul atau artis lalu ketuk **YouTube Music**. Pilih lagu, video, album, artis atau daftar putar. Pilihan **Hubungkan akun** memakai otorisasi Google terpisah.
-2. Pada hasil lagu, pilih **Putar** untuk membuka antrean melalui pemutar YouTube atau **Jelajah** untuk berpindah video dengan usapan vertikal dan tombol panah. Ketuk satu lagu untuk memulai radio dari lagu itu.
+1. Di **Cari**, isi judul atau artis. Hasil muncul otomatis. Pilih lagu, video, album, artis atau daftar putar. Pilihan **Hubungkan akun** memakai otorisasi Google terpisah.
+2. Ketuk hasil lagu untuk memulai antrean audio di Havana. Gunakan menu **⋯** untuk pilihan video atau radio.
 3. Gunakan **Impor daftar putar → URL** untuk menempelkan tautan biasa atau ID. Pilih **Impor daftar publik**. Spotify dapat membatasi jumlah lagu yang ditampilkan dalam sematan publik. Buka daftar yang sudah diimpor lalu ketuk **Sinkronkan pustaka** untuk meminta ulang metadata publik.
 4. Dari daftar, gunakan **YouTube Music · Putar** untuk membuka lagu YouTube atau mencari padanan lagu Spotify secara berurutan. Judul dan artis dikirim setelah persetujuan. Pasangan disimpan di perangkat. Hasil menunjukkan jumlah yang cocok dibandingkan dengan jumlah entri. Pindah halaman untuk menghentikan pencarian berikutnya.
 
@@ -82,7 +83,7 @@ Saat sinkronisasi berhasil, menu impor menampilkan nama profil bila tersedia. Si
 ### Google
 
 1. Pada proyek Google Cloud milik penerbit, aktifkan YouTube Data API v3 dan atur layar persetujuan OAuth. Tambahkan pengguna uji bila proyek masih dalam pengujian.
-2. Daftarkan klien Android dengan paket `id.hairift.havana` serta SHA-1 sertifikat APK yang digunakan. Untuk APK resmi v0.6.0, SHA-1 sertifikat adalah `4D:BB:3F:C3:E8:E5:F7:F3:EC:08:3D:F1:F7:EA:F1:76:D2:5B:FC:3D`. Build debug dan fork memerlukan pendaftaran sertifikat sendiri.
+2. Daftarkan klien Android dengan paket `id.hairift.havana` serta SHA-1 sertifikat APK yang digunakan. Untuk APK resmi v0.7.0, SHA-1 sertifikat adalah `4D:BB:3F:C3:E8:E5:F7:F3:EC:08:3D:F1:F7:EA:F1:76:D2:5B:FC:3D`. Build debug dan fork memerlukan pendaftaran sertifikat sendiri.
 3. Gunakan perangkat dengan Google Play Services dan berikan cakupan `youtube.readonly` saat diminta. Coba impor satu daftar milik akun uji. Pastikan tautan dapat dibuka dan lagu yang cocok muncul di daftar lokal.
 
 Rujukan teknis tersedia di [otorisasi Android](https://developer.android.com/identity/authorization) dan [YouTube Data API](https://developers.google.com/youtube/v3/docs/playlistItems/list).

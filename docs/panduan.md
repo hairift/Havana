@@ -1,10 +1,16 @@
 # Panduan Havana
 
+## Mendengarkan tanpa akun
+
+Buka **Beranda** dengan koneksi internet. Ketuk sampul utama atau baris lagu untuk memulai audio. Menu di samping lagu menyediakan tindakan lain, termasuk video. Jika koneksi putus, daftar yang tersimpan masih bisa dibaca. Audio daring memerlukan koneksi kecuali sudah tersedia di perangkat.
+
+Di **Cari**, pilih jenis hasil lalu ketik judul atau nama artis. Untuk menjelajah tanpa mengetik, pilih suasana. Di **Koleksi**, gunakan pintasan untuk menemukan favorit, unduhan, daftar putar dan musik lokal.
+
 ## Menambahkan musik
 
 1. Buka **Pindai perangkat** untuk membaca audio yang terdaftar di MediaStore. Android 13 ke atas memakai izin musik dan audio. Android 8 sampai 12 memakai izin baca penyimpanan.
 2. Gunakan **Pilih berkas** untuk memilih audio atau video tertentu melalui pemilih dokumen Android. Cara ini juga bisa dipakai bila izin pindai ditolak.
-3. Di Beranda atau Koleksi, tekan **＋** untuk menambahkan sumber baru. Setelah menyalin lagu ke ponsel, jalankan pemindaian lagi.
+3. Di Koleksi, tekan **＋** untuk menambahkan sumber baru. Setelah menyalin lagu ke ponsel, jalankan pemindaian lagi.
 
 **Impor pustaka HTTPS** menerima URL berkas JSON UTF-8 dengan ukuran maksimum 8 MiB. Setiap entri berisi alamat media HTTPS, judul, artis, album, alamat sampul atau string kosong, lalu durasi dalam milidetik. Contoh ini memakai domain dokumentasi. Ganti dengan server media yang Anda kelola atau diizinkan untuk diakses.
 
@@ -23,7 +29,7 @@ Gunakan URL langsung yang dapat dibaca pemutar. Hindari menyimpan token atau kat
 - Pilih lagu untuk memutar daftar dari posisi tersebut. Ketuk pemutar mini untuk membuka layar penuh. Ketuk hati untuk menyimpan favorit.
 - Pada menu **⋯** di samping lagu, pilih **Berikutnya**, **Antrean** atau **Daftar putar**. Di layar Antrean, tahan gagang di kiri lalu seret lagu ke posisi baru. Menu lagu juga menyediakan tombol pindah dan hapus.
 - **Hapus** dari dalam daftar putar mengeluarkan lagu dari daftar tersebut. Di koleksi utama, tindakan ini menghapus entri pustaka. Pemindaian dapat menambahkannya kembali. Opsi penghapusan berkas asli tersedia untuk hasil pindai pada Android 11 ke atas dan meminta persetujuan sistem.
-- **Jelajah** memulai pemutaran. Usap ke atas atau bawah untuk berganti lagu. **Radio lokal** di Pengaturan melanjutkan pemutaran dengan pilihan acak lain saat antrean berakhir.
+- **Vibes** memulai pemutaran. Usap ke atas atau bawah untuk berganti lagu. **Radio lokal** di Pengaturan melanjutkan pemutaran dengan pilihan acak lain saat antrean berakhir.
 
 ## Pemutar
 
@@ -33,7 +39,7 @@ Buka **Lirik** dan pilih berkas LRC atau TXT milik Anda. Untuk menggunakan LRCLI
 
 ### Memasang Canvas
 
-Di pemutar penuh, buka **⋯ → Canvas → Pilih berkas**. Pilih video dari perangkat. Havana mengulang klip tanpa suara di atas sampul ketika musik diputar. Klip ikut berhenti ketika musik dijeda atau aplikasi berada di latar belakang. Di Jelajah, video bawaan lagu mendapat prioritas. Pilih **Canvas → Hapus** untuk melepas klip tanpa menghapus berkas aslinya.
+Di pemutar penuh, buka **⋯ → Canvas → Pilih berkas**. Pilih video dari perangkat. Havana mengulang klip tanpa suara di atas sampul ketika musik diputar. Klip ikut berhenti ketika musik dijeda atau aplikasi berada di latar belakang. Di Vibes, video bawaan lagu mendapat prioritas. Pilih **Canvas → Hapus** untuk melepas klip tanpa menghapus berkas aslinya.
 
 Pilihan klip tersimpan di perangkat dan tidak disertakan dalam cadangan. Jika sumber dipindahkan atau izin baca dicabut, pilih ulang berkasnya.
 
