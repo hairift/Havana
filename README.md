@@ -1,0 +1,95 @@
+<div align="center">
+  <img src="docs/img/havana.svg" width="108" alt="Logo Havana">
+  <h1>Havana</h1>
+  <p>Pemutar musik Android untuk koleksi pribadi.</p>
+  <img alt="Android 8 atau lebih baru" src="https://img.shields.io/badge/Android-8%2B-93d48a?logo=android">
+  <img alt="Java 17" src="https://img.shields.io/badge/Java-17-f59a65">
+  <img alt="Media3" src="https://img.shields.io/badge/Media3-1.6.1-8bbcff">
+  <img alt="Material 3" src="https://img.shields.io/badge/Material-3-bcafff">
+  <img alt="GPLv3" src="https://img.shields.io/badge/Lisensi-GPLv3-ced681">
+  <img alt="Versi pratinjau" src="https://img.shields.io/badge/Pratinjau-0.1.0-cef583">
+  <p><a href="https://github.com/hairift/Havana/releases/download/v0.1.0/Havana-0.1.0.apk"><b>Unduh APK</b></a> · <a href="https://hairift.github.io/Havana/">Situs</a> · <a href="https://github.com/hairift/Havana/releases/tag/v0.1.0">Catatan rilis</a> · <a href="docs/panduan.md">Panduan</a> · <a href="docs/rancangan.md">Rancangan</a></p>
+</div>
+
+Pilih berkas di ponsel atau pindai koleksi musik. Havana menyimpan antrean terakhir, menampilkan lirik yang Anda sediakan, dan merangkum waktu dengar di perangkat. Pemutaran lokal bekerja tanpa akun dan tanpa internet.
+
+**Versi 0.1.0 masih berupa pratinjau.** APK universal ditujukan untuk Android 8.0 ke atas. Uji pemasangan dilakukan pada emulator Android 16 x86_64. Perangkat fisik, versi Android lain, dan seluruh kombinasi codec belum diuji.
+
+## Galeri
+
+Ketuk gambar untuk melihat ukuran penuh. Tangkapan layar berasal dari emulator dengan berkas audio hening, metadata rekaan, dan contoh penanda waktu LRC. Media uji tidak disertakan dalam APK.
+
+| Beranda | Pemutar | Jelajah | Koleksi |
+|:---:|:---:|:---:|:---:|
+| [<img src="docs/img/beranda.webp" width="180" alt="beranda">](docs/img/beranda.webp) | [<img src="docs/img/pemutar.webp" width="180" alt="pemutar">](docs/img/pemutar.webp) | [<img src="docs/img/jelajah.webp" width="180" alt="jelajah">](docs/img/jelajah.webp) | [<img src="docs/img/koleksi.webp" width="180" alt="koleksi">](docs/img/koleksi.webp) |
+
+| Cari | Antrean | Lirik | Berkendara |
+|:---:|:---:|:---:|:---:|
+| [<img src="docs/img/cari.webp" width="180" alt="cari">](docs/img/cari.webp) | [<img src="docs/img/antrean.webp" width="180" alt="antrean">](docs/img/antrean.webp) | [<img src="docs/img/lirik.webp" width="180" alt="lirik">](docs/img/lirik.webp) | [<img src="docs/img/berkendara.webp" width="180" alt="berkendara">](docs/img/berkendara.webp) |
+
+| Statistik | Rekap | Equalizer | Tema |
+|:---:|:---:|:---:|:---:|
+| [<img src="docs/img/statistik.webp" width="180" alt="statistik">](docs/img/statistik.webp) | [<img src="docs/img/rekap.webp" width="180" alt="rekap">](docs/img/rekap.webp) | [<img src="docs/img/equalizer.webp" width="180" alt="equalizer">](docs/img/equalizer.webp) | [<img src="docs/img/tema.webp" width="180" alt="tema">](docs/img/tema.webp) |
+
+| Sambutan | Bahasa | Wilayah | Alat |
+|:---:|:---:|:---:|:---:|
+| [<img src="docs/img/sambutan.webp" width="180" alt="sambutan">](docs/img/sambutan.webp) | [<img src="docs/img/bahasa.webp" width="180" alt="bahasa">](docs/img/bahasa.webp) | [<img src="docs/img/wilayah.webp" width="180" alt="wilayah">](docs/img/wilayah.webp) | [<img src="docs/img/alat.webp" width="180" alt="alat">](docs/img/alat.webp) |
+
+## Fitur
+
+| Bagian | Yang dapat dilakukan |
+| --- | --- |
+| Beranda dan Jelajah | Buka pilihan harian, album, riwayat, atau usap vertikal untuk berpindah lagu lokal. |
+| Koleksi | Pindai MediaStore, pilih berkas, cari judul, urutkan, buat daftar putar, dan tandai favorit. |
+| Pemutar | Dengarkan di latar belakang, atur antrean, ulangi, acak, lompat 5 atau 10 detik, ubah kecepatan, dan pasang timer. |
+| Audio dan video | Gunakan equalizer perangkat, lewati hening, lanjutkan lewat radio lokal, atau tampilkan video dari berkas yang dipilih. |
+| Lirik | Impor LRC atau TXT. Ketuk baris sinkron untuk menuju waktu tertentu atau tahan untuk membuat kartu. |
+| Katalog | Telusuri metadata Apple Music, rilis artis dan tangga lagu per negara. Buka hasil di layanan penyedia. |
+| Pustaka pribadi | Impor daftar HTTPS dan unduh sumber yang diizinkan satu per satu atau sekaligus. Lihat [format JSON](docs/panduan.md#menambahkan-musik). |
+| Statistik | Lihat grafik tujuh hari, peringkat berdasarkan waktu dengar, dan rekap tahunan delapan bagian. |
+| Tampilan | Pilih 18 palet termasuk Spider-Man, warna sistem atau sampul, serta mode terang, gelap, AMOLED dan sistem. |
+| Bahasa | Indonesia, Inggris, Mandarin, Jepang, Spanyol dan Prancis. |
+| Widget | Ringkas 4×1, Lebar 4×2, Acak 2×2 dan Favorit 2×2. |
+
+## Pemasangan
+
+1. Buka [rilis v0.1.0](https://github.com/hairift/Havana/releases/tag/v0.1.0) dan unduh **Havana-0.1.0.apk**. Cocokkan SHA-256 dengan berkas checksum.
+2. Buka APK pada perangkat Android. Jika diperlukan, izinkan pemasangan dari aplikasi pembuka berkas untuk sementara.
+3. Buka Havana dan pilih bahasa. Gunakan **Pilih berkas** bila Anda hanya ingin memberikan akses ke lagu tertentu.
+
+APK berisi satu paket tanpa pemisahan arsitektur. Pembaruan memerlukan identitas paket dan kunci penandatanganan yang sama. Lihat [pemecahan masalah](docs/panduan.md#bila-terjadi-masalah) jika pemasangan ditolak.
+
+## Pengembangan
+
+Gunakan JDK 17, SDK Android 36, dan Gradle Wrapper 8.14. Atur `ANDROID_HOME` atau `sdk.dir` di `local.properties`. Pada Windows ganti `./gradlew` dengan `.\gradlew.bat`.
+
+```sh
+git clone https://github.com/hairift/Havana.git
+cd Havana
+./gradlew testDebugUnitTest assembleDebug
+adb install -r app/build/outputs/apk/debug/app-debug.apk
+```
+
+Untuk membangun APK rilis sendiri, sediakan keystore pribadi di `~/.havana/rilis.jks` dengan alias `havana`. Simpan properti `sandi` di `~/.havana/rilis.properties` dengan hak akses terbatas. Skrip memakai kata sandi yang sama untuk keystore dan alias. Jalankan `./gradlew assembleRelease`. Tanpa konfigurasi ini Gradle menghasilkan APK rilis yang belum ditandatangani. Paket debug dan paket rilis resmi memiliki tanda tangan berbeda.
+
+| Lokasi | Isi |
+| --- | --- |
+| [Kode Java](app/src/main/java/id/hairift/havana) | Antarmuka, pustaka, pemutar, katalog dan widget |
+| [Sumber daya](app/src/main/res) | Terjemahan, ikon vektor, gaya dan tata letak widget |
+| [Pengujian](app/src/test/java/id/hairift/havana) | Uji penguraian dan batas waktu lirik |
+| [Rancangan](docs/rancangan.md) | Alur pengguna, diagram interaksi dan tanggung jawab kelas |
+| [Panduan](docs/panduan.md) | Impor, pemutaran, cadangan, izin dan kendala |
+| [Situs](docs/index.html) | Halaman statis GitHub Pages |
+
+## Privasi
+
+Havana menyimpan metadata, riwayat, lirik, dan pengaturan di ruang privat aplikasi. Cadangan JSON dapat memuat tautan pribadi dan tidak menyertakan berkas audio. Akses katalog mengirim kueri atau wilayah ke penyedia. Permintaan gambar dan media daring menghubungi alamat sumber. Gunakan hanya materi yang Anda miliki atau diizinkan untuk diakses.
+
+## Batas versi pratinjau
+
+Belum tersedia sinkronisasi akun layanan musik, impor daftar putar Spotify atau YouTube, pengambilan lirik otomatis, pencocokan video resmi, crossfade, konversi format unduhan, dan pembaruan otomatis. Katalog eksternal hanya menyediakan informasi dan tautan. Laporkan masalah melalui [GitHub Issues](https://github.com/hairift/Havana/issues) dengan versi Android dan langkah untuk mengulanginya. Jangan sertakan tautan pribadi atau cadangan.
+
+## Lisensi
+
+Kode sumber Havana tersedia di bawah [GNU GPL versi 3](LICENSE). Lisensi proyek tidak mencakup musik, sampul album, merek, atau layanan pihak ketiga. Havana adalah proyek independen.
+
