@@ -35,6 +35,10 @@ Ketuk gambar untuk melihat ukuran penuh. Tangkapan layar berasal dari emulator d
 |:---:|:---:|:---:|:---:|
 | [<img src="docs/img/sambutan.webp" width="180" alt="sambutan">](docs/img/sambutan.webp) | [<img src="docs/img/bahasa.webp" width="180" alt="bahasa">](docs/img/bahasa.webp) | [<img src="docs/img/wilayah.webp" width="180" alt="wilayah">](docs/img/wilayah.webp) | [<img src="docs/img/alat.webp" width="180" alt="alat">](docs/img/alat.webp) |
 
+| Album | Spider-Man | 日本語 | 中文 |
+|:---:|:---:|:---:|:---:|
+| [<img src="docs/img/album.webp" width="180" alt="Album">](docs/img/album.webp) | [<img src="docs/img/spiderman.webp" width="180" alt="Spider-Man">](docs/img/spiderman.webp) | [<img src="docs/img/jepang.webp" width="180" alt="Bahasa Jepang">](docs/img/jepang.webp) | [<img src="docs/img/mandarin.webp" width="180" alt="Bahasa Mandarin">](docs/img/mandarin.webp) |
+
 ## Fitur
 
 | Bagian | Yang dapat dilakukan |
@@ -92,4 +96,3 @@ Belum tersedia sinkronisasi akun layanan musik, impor daftar putar Spotify atau 
 ## Lisensi
 
 Kode sumber Havana tersedia di bawah [GNU GPL versi 3](LICENSE). Lisensi proyek tidak mencakup musik, sampul album, merek, atau layanan pihak ketiga. Havana adalah proyek independen.
-

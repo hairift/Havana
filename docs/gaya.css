@@ -44,3 +44,17 @@ footer { border-top: 1px solid var(--garis); font-size: 14px; flex-wrap: wrap; c
   .merek img { width: 34px; height: 34px }
   #layar { padding-block: 40px }
 }
+header a, footer a, .catatan {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  vertical-align: middle;
+}
+@media(max-width: 340px) {
+  header, nav { gap: 6px }
+  header { flex-wrap: wrap }
+  .catatan { margin-left: 0 }
+  .unduh { font-size: 15px; padding-inline: 12px }
+}
