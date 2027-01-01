@@ -1,0 +1,11 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/bingkai"
+    android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center"
+    android:orientation="vertical" android:padding="8dp" android:background="@drawable/latar">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical">
+        <TextView android:id="@+id/nama" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:textColor="#FFFFFF" android:text="Havana" android:maxLines="2" android:ellipsize="end"/>
+        <ImageButton android:id="@+id/lalu" android:layout_width="44dp" android:layout_height="44dp" android:background="@android:color/transparent" android:src="@drawable/lalu" android:contentDescription="@string/lalu"/>
+        <ImageButton android:id="@+id/putar" android:layout_width="44dp" android:layout_height="44dp" android:background="@android:color/transparent" android:src="@drawable/putar" android:contentDescription="@string/putar"/>
+        <ImageButton android:id="@+id/lanjut" android:layout_width="44dp" android:layout_height="44dp" android:background="@android:color/transparent" android:src="@drawable/lanjut" android:contentDescription="@string/lanjut"/>
+    </LinearLayout>
+    <ProgressBar android:id="@+id/progres" android:layout_width="match_parent" android:layout_height="8dp" style="?android:attr/progressBarStyleHorizontal" android:progressTint="#D0F782"/>
+</LinearLayout>
