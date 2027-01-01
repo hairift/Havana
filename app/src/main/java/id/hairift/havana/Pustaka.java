@@ -109,11 +109,23 @@ final class Pustaka {
     ubah("riwayat", riwayat.subList(0, Math.min(riwayat.size(), 10000)));
   }
 
-  private boolean dicadangkan(String nama) {
+  void cocokkan(String kunci){
+     List<String> sumber=daftar("luar:"+kunci);
+     if(sumber.isEmpty())return;
+     var cocok=new ArrayList<String>();
+     for(String teks:sumber)try{
+       var entri=Penyedia.Entri.baca(teks);
+       for(var lagu:koleksi.values()) if(Aturan.cocok(lagu.judul(),lagu.artis(),entri.judul(),entri.artis())){
+         cocok.add(lagu.alamat());break;
+       }
+     }catch(JSONException diabaikan){ /* Lewati metadata yang tidak lengkap. */ }
+     ubah(kunci,cocok);
+   }
+   private boolean dicadangkan(String nama) {
     return nama.equals("lagu")
         || nama.equals("suka")
         || nama.equals("daftar")
-        || nama.startsWith("p:")
+        || nama.startsWith("p:") || nama.startsWith("luar:p:") || nama.equals("cari") || nama.equals("arsip")
         || nama.equals("riwayat")
         || nama.equals("tema")
         || nama.equals("mode")
