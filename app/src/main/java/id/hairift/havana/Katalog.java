@@ -7,24 +7,33 @@ import java.util.*;
 import org.json.*;
 
 final class Katalog {
-  static List<Hasil> dunia()throws Exception{
-    Map<String,Integer> poin=new HashMap<>();
-    Map<String,Hasil> unik=new HashMap<>();
-    int berhasil=0;
-    for(String negara:new String[]{"id","jp","us","fr","es","cn","br","in","kr","gb"}){
-      if(Thread.currentThread().isInterrupted())throw new InterruptedException();
-      try{
-        int nilai=25;
-        for(Hasil h:temukan("","chart",negara)){
-          String k=Aturan.normal(h.artis()+" "+h.nama());
-          poin.merge(k,nilai--,Integer::sum);unik.put(k,h);
+  static List<Hasil> dunia() throws Exception {
+    Map<String, Integer> poin = new HashMap<>();
+    Map<String, Hasil> unik = new HashMap<>();
+    int berhasil = 0;
+    for (String negara :
+        new String[] {"id", "jp", "us", "fr", "es", "cn", "br", "in", "kr", "gb"}) {
+      if (Thread.currentThread().isInterrupted()) throw new InterruptedException();
+      try {
+        int nilai = 25;
+        for (Hasil h : temukan("", "chart", negara)) {
+          String k = Aturan.normal(h.artis() + " " + h.nama());
+          poin.merge(k, nilai--, Integer::sum);
+          unik.put(k, h);
         }
         berhasil++;
-      }catch(IOException diabaikan){ /* Beberapa wilayah tidak menyediakan tangga lagu. */ }
+      } catch (IOException diabaikan) {
+        /* Beberapa wilayah tidak menyediakan tangga lagu. */
+      }
     }
-    if(berhasil<5)throw new IOException();
-    return poin.keySet().stream().sorted(Comparator.comparingInt(poin::get).reversed()).limit(25).map(unik::get).collect(java.util.stream.Collectors.toList());
+    if (berhasil < 5) throw new IOException();
+    return poin.keySet().stream()
+        .sorted(Comparator.comparingInt(poin::get).reversed())
+        .limit(25)
+        .map(unik::get)
+        .collect(java.util.stream.Collectors.toList());
   }
+
   record Hasil(String nama, String artis, String gambar, String tautan, String tanggal) {}
 
   private static JSONObject baca(String alamat) throws Exception {

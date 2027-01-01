@@ -48,6 +48,68 @@ final class Kartu {
         80,
         1240,
         tinta);
+    new android.app.AlertDialog.Builder(layar)
+        .setTitle("Havana")
+        .setItems(
+            new String[] {layar.s(R.string.bagikan), layar.s(R.string.galeri)},
+            (d, i) -> {
+              if (i == 1) {
+                simpan(layar, hasil);
+                return;
+              }
+              kirim(layar, kutipan, sumber, hasil);
+            })
+        .setOnCancelListener(d -> hasil.recycle())
+        .show();
+  }
+
+  static void simpan(Layar layar, Bitmap hasil) {
+    String nama = "Havana-" + System.currentTimeMillis() + ".png";
+    if (android.os.Build.VERSION.SDK_INT < 29) {
+      try {
+        File file = new File(layar.getCacheDir(), "ekspor.png");
+        try (var aliran = new FileOutputStream(file)) {
+          hasil.compress(Bitmap.CompressFormat.PNG, 100, aliran);
+        }
+        layar.startActivityForResult(
+            new Intent(Intent.ACTION_CREATE_DOCUMENT)
+                .setType("image/png")
+                .putExtra(Intent.EXTRA_TITLE, nama),
+            79);
+      } catch (IOException | ActivityNotFoundException gagal) {
+        layar.pesan(layar.s(R.string.gagal));
+      } finally {
+        hasil.recycle();
+      }
+      return;
+    }
+    var isi = new ContentValues();
+    isi.put("_display_name", nama);
+    isi.put("mime_type", "image/png");
+    isi.put("relative_path", "Pictures/Havana");
+    isi.put("is_pending", 1);
+    var pengelola = layar.getContentResolver();
+    android.net.Uri uri = null;
+    try {
+      uri = pengelola.insert(android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI, isi);
+      if (uri == null) throw new IOException();
+      try (var tujuan = pengelola.openOutputStream(uri)) {
+        if (tujuan == null || !hasil.compress(Bitmap.CompressFormat.PNG, 100, tujuan))
+          throw new IOException();
+      }
+      isi.clear();
+      isi.put("is_pending", 0);
+      pengelola.update(uri, isi, null, null);
+      layar.pesan(layar.s(R.string.selesai));
+    } catch (IOException | RuntimeException gagal) {
+      if (uri != null) pengelola.delete(uri, null, null);
+      layar.pesan(layar.s(R.string.gagal));
+    } finally {
+      hasil.recycle();
+    }
+  }
+
+  static void kirim(Layar layar, String kutipan, String sumber, Bitmap hasil) {
     File folder = new File(layar.getCacheDir(), "kartu");
     folder.mkdirs();
     File tujuan = new File(folder, "Havana-" + System.currentTimeMillis() + ".png");

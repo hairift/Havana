@@ -25,14 +25,16 @@ public final class Pemutar extends MediaSessionService implements Player.Listene
   public void onCreate() {
     super.onCreate();
     pustaka = new Pustaka(this);
-    cache=new Tembolok(this,pustaka.data);
+    cache = new Tembolok(this, pustaka.data);
     mesin =
-        new ExoPlayer.Builder(this).setMediaSourceFactory(cache.sumber(this))
+        new ExoPlayer.Builder(this)
+            .setMediaSourceFactory(cache.sumber(this))
             .setAudioAttributes(AudioAttributes.DEFAULT, true)
             .setHandleAudioBecomingNoisy(true)
             .setWakeMode(C.WAKE_MODE_LOCAL)
             .build();
-    transisi=new Transisi(this,mesin,cache);mesin.addListener(this);
+    transisi = new Transisi(this, mesin, cache);
+    mesin.addListener(this);
     sesi = new MediaSession.Builder(this, mesin).build();
     jam.post(this::periksa);
   }
@@ -40,6 +42,12 @@ public final class Pemutar extends MediaSessionService implements Player.Listene
   @Override
   public MediaSession onGetSession(MediaSession.ControllerInfo info) {
     return info.getUid() == android.os.Process.myUid() || info.isTrusted() ? sesi : null;
+  }
+
+  @Override
+  public void onPositionDiscontinuity(
+      Player.PositionInfo sebelum, Player.PositionInfo sesudah, int alasan) {
+    if (alasan == Player.DISCONTINUITY_REASON_SEEK) transisi.bergeser();
   }
 
   private void hitung() {
@@ -74,7 +82,8 @@ public final class Pemutar extends MediaSessionService implements Player.Listene
 
   @Override
   public void onMediaItemTransition(MediaItem lagu, int alasan) {
-    transisi.pindah(alasan);rekam();
+    transisi.pindah(alasan);
+    rekam();
     aktif = lagu == null ? "" : lagu.mediaId;
     pustaka.data.edit().putString("terakhir", aktif).apply();
     Widget.segarkan(this, mesin);
@@ -83,7 +92,8 @@ public final class Pemutar extends MediaSessionService implements Player.Listene
   @Override
   public void onIsPlayingChanged(boolean jalan) {
     hitung();
-    if (!jalan) { if(!mesin.getPlayWhenReady())transisi.batal();
+    if (!jalan) {
+      if (!mesin.getPlayWhenReady()) transisi.batal();
       rekam();
       simpanPosisi();
     }
@@ -106,7 +116,7 @@ public final class Pemutar extends MediaSessionService implements Player.Listene
 
   @Override
   public void onPlayWhenReadyChanged(boolean putar, int alasan) {
-    if(!putar)transisi.batal();
+    if (!putar) transisi.batal();
     if (!putar && alasan == Player.PLAY_WHEN_READY_CHANGE_REASON_END_OF_MEDIA_ITEM) {
       pustaka.data.edit().remove("tidur").apply();
       mesin.setPauseAtEndOfMediaItems(false);
@@ -125,16 +135,21 @@ public final class Pemutar extends MediaSessionService implements Player.Listene
     if (lagu.size() < 2) return;
     lagu.removeIf(l -> l.alamat().equals(aktif));
     java.util.Collections.shuffle(lagu);
-    var data=new Ringkasan(sumber,0);
-    var sebelumnya=sumber.koleksi.get(aktif);
-    lagu.sort(java.util.Comparator.comparingInt(l->{
-      int nilai=data.terbaru.contains(l.alamat())?5:0;
-      if(sebelumnya!=null && sebelumnya.artis().equals(l.artis())) nilai-=3;
-      if(data.artis.containsKey(l.artis())) nilai--;
-      return nilai;
-    }));
+    var data = new Ringkasan(sumber, 0);
+    var sebelumnya = sumber.koleksi.get(aktif);
+    lagu.sort(
+        java.util.Comparator.comparingInt(
+            l -> {
+              int nilai = data.terbaru.contains(l.alamat()) ? 5 : 0;
+              if (sebelumnya != null && sebelumnya.artis().equals(l.artis())) nilai -= 3;
+              if (data.artis.containsKey(l.artis())) nilai--;
+              return nilai;
+            }));
     mesin.setMediaItems(
-        lagu.stream().limit(25).map(Lagu::media).collect(java.util.stream.Collectors.toList()));
+        lagu.stream()
+            .limit(25)
+            .map(laguMedia -> laguMedia.media(this))
+            .collect(java.util.stream.Collectors.toList()));
     mesin.prepare();
     mesin.play();
   }
@@ -147,16 +162,17 @@ public final class Pemutar extends MediaSessionService implements Player.Listene
             ? mesin.getDuration() - mesin.getCurrentPosition()
             : batas - System.currentTimeMillis();
     if (batas != 0 && (batas > 0 || mesin.getDuration() > 0)) {
-      transisi.batal(); if (sisa <= 0 && batas > 0) {
+      transisi.batal();
+      if (sisa <= 0 && batas > 0) {
         mesin.pause();
         pustaka.data.edit().remove("tidur").apply();
         mesin.setVolume(1);
       } else mesin.setVolume(Aturan.pudar(sisa));
-    } else if(!transisi.proses(pustaka.data.getInt("transisi",0))) mesin.setVolume(1);
-    if(SystemClock.elapsedRealtime()>cekAwal){
-      int indeks=mesin.getNextMediaItemIndex();
-      cache.siapkan(mesin.isPlaying()&&indeks>=0?mesin.getMediaItemAt(indeks).mediaId:"");
-      cekAwal=SystemClock.elapsedRealtime()+1500;
+    } else if (!transisi.proses(pustaka.data.getInt("transisi", 0))) mesin.setVolume(1);
+    if (SystemClock.elapsedRealtime() > cekAwal) {
+      int indeks = mesin.getNextMediaItemIndex();
+      cache.siapkan(mesin.isPlaying() && indeks >= 0 ? mesin.getMediaItemAt(indeks).mediaId : "");
+      cekAwal = SystemClock.elapsedRealtime() + 1500;
     }
     mesin.setSkipSilenceEnabled(pustaka.data.getBoolean("hening", false));
     if (mesin.isPlaying() && SystemClock.elapsedRealtime() - simpanTerakhir >= 5000) {
@@ -164,7 +180,7 @@ public final class Pemutar extends MediaSessionService implements Player.Listene
       simpanPosisi();
       Widget.segarkan(this, mesin);
     }
-    jam.postDelayed(this::periksa, transisi.aktif() || batas!=0 && sisa<11000?60:400);
+    jam.postDelayed(this::periksa, transisi.aktif() || batas != 0 && sisa < 11000 ? 60 : 400);
   }
 
   @Override
@@ -172,7 +188,9 @@ public final class Pemutar extends MediaSessionService implements Player.Listene
     simpanPosisi();
     rekam();
     jam.removeCallbacksAndMessages(null);
-    transisi.batal(); cache.tutup();mesin.removeListener(this);
+    transisi.batal();
+    cache.tutup();
+    mesin.removeListener(this);
     sesi.release();
     mesin.release();
     if (efek != null) efek.release();

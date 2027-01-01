@@ -4,115 +4,236 @@ import android.content.*;
 import android.net.Uri;
 import com.google.android.gms.auth.api.identity.*;
 import com.google.android.gms.common.api.Scope;
+import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.SecureRandom;
 import java.util.*;
 import java.util.function.Consumer;
-import java.nio.charset.StandardCharsets;
 import org.json.JSONObject;
 
 final class Akun {
- private static final String BALIK="id.hairift.havana://oauth/spotify";
- private static final int IZIN=187;
- private final Utama layar;
- private Consumer<String> lanjut;
- private String rahasia,status;
- private String daftarSpotify;
- private final Scope baca=new Scope("https://www.googleapis.com/auth/youtube.readonly");
- Akun(Utama layar){this.layar=layar;}
- void gagal(){layar.pesan(layar.s(R.string.akses));}
- void google(Consumer<String> berikut){
-    lanjut=berikut;
-    var permintaan=AuthorizationRequest.builder().setRequestedScopes(Collections.singletonList(baca)).build();
-    Identity.getAuthorizationClient(layar).authorize(permintaan)
-        .addOnSuccessListener(layar,hasil->{
-          try{
-            if(hasil.hasResolution())layar.startIntentSenderForResult(hasil.getPendingIntent().getIntentSender(),IZIN,null,0,0,0);
-            else selesai(hasil.getAccessToken());
-          }catch(Exception masalah){gagal();}
-        }).addOnFailureListener(layar,e->gagal());
- }
- void hasil(int kode, Intent data){
-    if(kode!=IZIN||data==null)return;
-    try{selesai(Identity.getAuthorizationClient(layar).getAuthorizationResultFromIntent(data).getAccessToken());}
-    catch(Exception masalah){gagal();}
- }
- private void selesai(String token){
-    var aksi=lanjut;lanjut=null;
-    if(token==null || aksi==null){gagal();return;}
-    aksi.accept(token);
- }
- private String acak(){
-    byte[] data=new byte[32];new SecureRandom().nextBytes(data);
-    return Base64.getUrlEncoder().withoutPadding().encodeToString(data);
- }
- void spotify(String daftar){
-   String klien=layar.pref("spotifyId","");
-   if(klien.isEmpty()){
-     layar.masukan("Spotify Client ID",id->{
-       if(!id.matches("[a-zA-Z0-9]{32}")){gagal();return;}
-       layar.pustaka.data.edit().putString("spotifyId",id).apply();
-       spotify(daftar);
-     });return;
-   }
-   try{
-     status=acak();rahasia=acak();daftarSpotify=daftar;
-     String tantangan=Base64.getUrlEncoder().withoutPadding().encodeToString(MessageDigest.getInstance("SHA-256").digest(rahasia.getBytes(StandardCharsets.US_ASCII)));
-     Uri url=Uri.parse("https://accounts.spotify.com/authorize").buildUpon()
-       .appendQueryParameter("response_type","code").appendQueryParameter("client_id",klien)
-       .appendQueryParameter("redirect_uri",BALIK).appendQueryParameter("scope","playlist-read-private playlist-read-collaborative")
-       .appendQueryParameter("state",status).appendQueryParameter("code_challenge",tantangan).appendQueryParameter("code_challenge_method","S256").build();
-     layar.startActivity(new Intent(Intent.ACTION_VIEW,url));
-   }catch(Exception gagal){gagal();}
- }
- boolean kembali(Uri uri){
-    if(uri==null||!"id.hairift.havana".equals(uri.getScheme()))return false;
-    if(!BALIK.equals(uri.buildUpon().clearQuery().fragment(null).build().toString()) || status==null || !status.equals(uri.getQueryParameter("state")))return true;
-    String kode=uri.getQueryParameter("code"), bukti=rahasia,id=daftarSpotify;
-    status=rahasia=null;
-    if(kode==null){gagal();return true;}
-    layar.jalankan(()->{
-      String respons=Jejaring.baca("https://accounts.spotify.com/api/token",null,"grant_type=authorization_code&code="+Uri.encode(kode)+"&client_id="+Uri.encode(layar.pref("spotifyId",""))+"&redirect_uri="+Uri.encode(BALIK)+"&code_verifier="+bukti);
-      String token=new JSONObject(respons).getString("access_token");
-      return ()->sinkron(true,id,token);
-    });return true;
- }
- void menu(){
-    layar.pilih(layar.s(R.string.imporakun),new String[]{"YouTube · "+layar.s(R.string.sinkron),"Spotify · "+layar.s(R.string.sinkron),"URL · Spotify / YouTube",layar.s(R.string.putus)},i->{
-       if(i==0)google(token->sinkron(false,"",token));
-       if(i==1)spotify("");
-       if(i==2)layar.masukan("URL",this::tautan);
-       if(i==3){
-          status=rahasia=null;lanjut=null;
-          layar.pustaka.data.edit().remove("spotifyId").apply();
-          layar.pilih(layar.s(R.string.putus),new String[]{"Google","Spotify"},j->layar.tautan(j==0?"https://myaccount.google.com/connections":"https://www.spotify.com/account/apps/"));
-       }
-    });
- }
- void tautan(String alamat){
-    Uri uri=Uri.parse(alamat);if(!uri.isHierarchical()){gagal();return;}
-    String host=uri.getHost();String kode=uri.getQueryParameter("list");
-    if("open.spotify.com".equals(host) && uri.getPathSegments().contains("playlist") && uri.getLastPathSegment()!=null && uri.getLastPathSegment().matches("[A-Za-z0-9]+"))spotify(uri.getLastPathSegment());
-    else if(Arrays.asList("music.youtube.com","www.youtube.com","youtube.com","youtu.be").contains(host)&&kode!=null&&kode.matches("[A-Za-z0-9_-]+"))google(token->sinkron(false,kode,token));
-    else gagal();
- }
- void sinkron(boolean spotify,String kode,String token){
-    layar.pesan(layar.s(R.string.sinkron)+" …");
-    layar.jalankan(()->{
-      List<Penyedia.Daftar> hasil=Penyedia.impor(spotify,kode,token);
-      return ()->{
-        for(var daftar:hasil){
-          String nama=daftar.nama();
-          if(!layar.pustaka.daftar("daftar").contains(nama))layar.pustaka.balik("daftar",nama);
-          var isi=new ArrayList<String>();
-          for(var lagu:daftar.isi())isi.add(lagu.simpan());
-          layar.pustaka.ubah("luar:p:"+nama,isi);
-          layar.pustaka.cocokkan("p:"+nama);
-        }
-        layar.pesan(hasil.size()+" "+layar.s(R.string.daftar));
-        layar.segarkan();
-      };
-    });
- }
-}
+  private static final String BALIK = "id.hairift.havana://oauth/spotify";
+  private static final int IZIN = 187;
+  private final Utama layar;
+  private Consumer<String> lanjut;
+  private String rahasia, status;
+  private String daftarSpotify;
+  private final Scope baca = new Scope("https://www.googleapis.com/auth/youtube.readonly");
 
+  Akun(Utama layar) {
+    this.layar = layar;
+  }
+
+  void gagal() {
+    layar.pesan(layar.s(R.string.akses));
+  }
+
+  void google(Consumer<String> berikut) {
+    lanjut = berikut;
+    var permintaan =
+        AuthorizationRequest.builder().setRequestedScopes(Collections.singletonList(baca)).build();
+    Identity.getAuthorizationClient(layar)
+        .authorize(permintaan)
+        .addOnSuccessListener(
+            layar,
+            hasil -> {
+              try {
+                if (hasil.hasResolution())
+                  layar.startIntentSenderForResult(
+                      hasil.getPendingIntent().getIntentSender(), IZIN, null, 0, 0, 0);
+                else selesai(hasil.getAccessToken());
+              } catch (Exception masalah) {
+                gagal();
+              }
+            })
+        .addOnFailureListener(layar, e -> gagal());
+  }
+
+  void hasil(int kode, Intent data) {
+    if (kode != IZIN || data == null) return;
+    try {
+      selesai(
+          Identity.getAuthorizationClient(layar)
+              .getAuthorizationResultFromIntent(data)
+              .getAccessToken());
+    } catch (Exception masalah) {
+      gagal();
+    }
+  }
+
+  private void selesai(String token) {
+    var aksi = lanjut;
+    lanjut = null;
+    if (token == null || aksi == null) {
+      gagal();
+      return;
+    }
+    aksi.accept(token);
+  }
+
+  private String acak() {
+    byte[] data = new byte[32];
+    new SecureRandom().nextBytes(data);
+    return Base64.getUrlEncoder().withoutPadding().encodeToString(data);
+  }
+
+  void spotify(String daftar) {
+    String klien = layar.pref("spotifyId", "");
+    if (klien.isEmpty()) {
+      layar.masukan(
+          "Spotify Client ID",
+          id -> {
+            if (!id.matches("[a-zA-Z0-9]{32}")) {
+              gagal();
+              return;
+            }
+            layar.pustaka.data.edit().putString("spotifyId", id).apply();
+            spotify(daftar);
+          });
+      return;
+    }
+    try {
+      status = acak();
+      rahasia = acak();
+      daftarSpotify = daftar;
+      String tantangan =
+          Base64.getUrlEncoder()
+              .withoutPadding()
+              .encodeToString(
+                  MessageDigest.getInstance("SHA-256")
+                      .digest(rahasia.getBytes(StandardCharsets.US_ASCII)));
+      Uri url =
+          Uri.parse("https://accounts.spotify.com/authorize")
+              .buildUpon()
+              .appendQueryParameter("response_type", "code")
+              .appendQueryParameter("client_id", klien)
+              .appendQueryParameter("redirect_uri", BALIK)
+              .appendQueryParameter("scope", "playlist-read-private playlist-read-collaborative")
+              .appendQueryParameter("state", status)
+              .appendQueryParameter("code_challenge", tantangan)
+              .appendQueryParameter("code_challenge_method", "S256")
+              .build();
+      layar.startActivity(new Intent(Intent.ACTION_VIEW, url));
+    } catch (Exception gagal) {
+      gagal();
+    }
+  }
+
+  void simpan(android.os.Bundle b) {
+    if (status != null) {
+      b.putString("oauthStatus", status);
+      b.putString("oauthBukti", rahasia);
+      b.putString("oauthDaftar", daftarSpotify);
+    }
+  }
+
+  void pulih(android.os.Bundle b) {
+    status = b.getString("oauthStatus");
+    rahasia = b.getString("oauthBukti");
+    daftarSpotify = b.getString("oauthDaftar");
+  }
+
+  boolean kembali(Uri uri) {
+    if (uri == null || !"id.hairift.havana".equals(uri.getScheme())) return false;
+    if (!uri.isHierarchical() || status == null || rahasia == null) {
+      gagal();
+      return true;
+    }
+    if (!BALIK.equals(uri.buildUpon().clearQuery().fragment(null).build().toString())
+        || status == null
+        || !status.equals(uri.getQueryParameter("state"))) return true;
+    String kode = uri.getQueryParameter("code"), bukti = rahasia, id = daftarSpotify;
+    status = rahasia = null;
+    if (kode == null) {
+      gagal();
+      return true;
+    }
+    layar.jalankan(
+        () -> {
+          String respons =
+              Jejaring.baca(
+                  "https://accounts.spotify.com/api/token",
+                  null,
+                  "grant_type=authorization_code&code="
+                      + Uri.encode(kode)
+                      + "&client_id="
+                      + Uri.encode(layar.pref("spotifyId", ""))
+                      + "&redirect_uri="
+                      + Uri.encode(BALIK)
+                      + "&code_verifier="
+                      + bukti);
+          String token = new JSONObject(respons).getString("access_token");
+          return () -> sinkron(true, id, token);
+        });
+    return true;
+  }
+
+  void menu() {
+    layar.pilih(
+        layar.s(R.string.imporakun),
+        new String[] {
+          "YouTube · " + layar.s(R.string.sinkron),
+          "Spotify · " + layar.s(R.string.sinkron),
+          "URL · Spotify / YouTube",
+          layar.s(R.string.putus)
+        },
+        i -> {
+          if (i == 0) google(token -> sinkron(false, "", token));
+          if (i == 1) spotify("");
+          if (i == 2) layar.masukan("URL", this::tautan);
+          if (i == 3) {
+            status = rahasia = null;
+            lanjut = null;
+            layar.pustaka.data.edit().remove("spotifyId").apply();
+            layar.pilih(
+                layar.s(R.string.putus),
+                new String[] {"Google", "Spotify"},
+                j ->
+                    layar.tautan(
+                        j == 0
+                            ? "https://myaccount.google.com/connections"
+                            : "https://www.spotify.com/account/apps/"));
+          }
+        });
+  }
+
+  void tautan(String alamat) {
+    Uri uri = Uri.parse(alamat);
+    if (!uri.isHierarchical()) {
+      gagal();
+      return;
+    }
+    String host = uri.getHost();
+    String kode = uri.getQueryParameter("list");
+    if ("open.spotify.com".equals(host)
+        && uri.getPathSegments().contains("playlist")
+        && uri.getLastPathSegment() != null
+        && uri.getLastPathSegment().matches("[A-Za-z0-9]+")) spotify(uri.getLastPathSegment());
+    else if (Arrays.asList("music.youtube.com", "www.youtube.com", "youtube.com", "youtu.be")
+            .contains(host)
+        && kode != null
+        && kode.matches("[A-Za-z0-9_-]+")) google(token -> sinkron(false, kode, token));
+    else gagal();
+  }
+
+  void sinkron(boolean spotify, String kode, String token) {
+    layar.pesan(layar.s(R.string.sinkron) + " …");
+    layar.jalankan(
+        () -> {
+          List<Penyedia.Daftar> hasil = Penyedia.impor(spotify, kode, token);
+          return () -> {
+            for (var daftar : hasil) {
+              String nama = daftar.nama();
+              if (!layar.pustaka.daftar("daftar").contains(nama))
+                layar.pustaka.balik("daftar", nama);
+              var isi = new ArrayList<String>();
+              for (var lagu : daftar.isi()) isi.add(lagu.simpan());
+              layar.pustaka.ubah("luar:p:" + nama, isi);
+              layar.pustaka.cocokkan("p:" + nama);
+            }
+            layar.pesan(hasil.size() + " " + layar.s(R.string.daftar));
+            layar.segarkan();
+          };
+        });
+  }
+}

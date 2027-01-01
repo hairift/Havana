@@ -13,11 +13,14 @@ import org.json.*;
 
 abstract class Berkas extends Layar {
   Unduhan unduhan;
-  @Override protected void onCreate(Bundle keadaan){
-     super.onCreate(keadaan);
-     unduhan=new Unduhan(this);
-     unduhan.perbarui();
+
+  @Override
+  protected void onCreate(Bundle keadaan) {
+    super.onCreate(keadaan);
+    unduhan = new Unduhan(this);
+    unduhan.perbarui();
   }
+
   static final int AUDIO = 10, CADANGAN = 11, PULIHKAN = 12, LIRIK = 13;
   final ExecutorService pekerja = Executors.newSingleThreadExecutor();
 
@@ -150,7 +153,17 @@ abstract class Berkas extends Layar {
   @Override
   protected void onActivityResult(int kode, int status, Intent hasil) {
     super.onActivityResult(kode, status, hasil);
-    if(kode!=AUDIO && kode!=CADANGAN && kode!=PULIHKAN && kode!=LIRIK)return;
+    if (kode == 79 && status == RESULT_OK && hasil != null && hasil.getData() != null) {
+      jalankan(
+          () -> {
+            try (var aliran = getContentResolver().openOutputStream(hasil.getData())) {
+              java.nio.file.Files.copy(new File(getCacheDir(), "ekspor.png").toPath(), aliran);
+            }
+            return () -> pesan(s(R.string.selesai));
+          });
+      return;
+    }
+    if (kode != AUDIO && kode != CADANGAN && kode != PULIHKAN && kode != LIRIK) return;
     if (status != RESULT_OK || hasil == null) return;
     if (kode == AUDIO) {
       audio(hasil, false);
@@ -217,5 +230,4 @@ abstract class Berkas extends Layar {
           return () -> masukkan(daftar, false);
         });
   }
-
 }

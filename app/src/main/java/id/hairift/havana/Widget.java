@@ -40,7 +40,16 @@ public class Widget extends AppWidgetProvider {
                   : mesin == null || mesin.getCurrentMediaItem() == null
                       ? "Havana"
                       : mesin.getMediaMetadata().title;
+      if (mesin != null && i == 1 && mesin.getMediaMetadata().artist != null)
+        nama = nama + "\n" + mesin.getMediaMetadata().artist;
       tampilan.setTextViewText(R.id.nama, nama);
+      int aksen = c.getSharedPreferences("pustaka", 0).getInt("aksenWidget", 0xffcef583);
+      if (androidx.core.graphics.ColorUtils.calculateContrast(aksen, 0xff222329) < 3)
+        aksen = androidx.core.graphics.ColorUtils.blendARGB(aksen, 0xffffffff, .65f);
+      for (int tombol : new int[] {R.id.putar, R.id.lalu, R.id.lanjut})
+        tampilan.setInt(tombol, "setColorFilter", aksen);
+      tampilan.setContentDescription(
+          R.id.putar, c.getString(jalan && i < 2 ? R.string.jeda : R.string.putar));
       tampilan.setViewVisibility(R.id.progres, i == 1 ? View.VISIBLE : View.GONE);
       if (mesin != null && mesin.getDuration() > 0)
         tampilan.setProgressBar(
@@ -82,15 +91,30 @@ public class Widget extends AppWidgetProvider {
                       ? pustaka.ambil(pustaka.daftar("suka"))
                       : new java.util.ArrayList<>(pustaka.koleksi.values());
               if (this instanceof Acak) java.util.Collections.shuffle(daftar);
+              boolean kembali = !(this instanceof Acak || this instanceof Favorit);
+              if (kembali && !pustaka.daftar("antrean").isEmpty())
+                daftar = pustaka.ambil(pustaka.daftar("antrean"));
               if (daftar.isEmpty()) return;
               mesin.setMediaItems(
-                  daftar.stream().map(Lagu::media).collect(java.util.stream.Collectors.toList()));
+                  daftar.stream()
+                      .map(laguMedia -> laguMedia.media(c))
+                      .collect(java.util.stream.Collectors.toList()));
+              if (kembali) {
+                var akhir = pustaka.koleksi.get(pustaka.data.getString("posisiId", ""));
+                int indeks = daftar.indexOf(akhir);
+                if (indeks >= 0) mesin.seekTo(indeks, pustaka.data.getLong("posisi", 0));
+                if (aksi == R.id.lalu) mesin.seekToPrevious();
+                if (aksi == R.id.lanjut) mesin.seekToNext();
+              }
               mesin.prepare();
               mesin.play();
             } else if (aksi == R.id.lalu) mesin.seekToPrevious();
             else if (aksi == R.id.lanjut) mesin.seekToNext();
             else if (mesin.isPlaying()) mesin.pause();
-            else mesin.play();
+            else {
+              mesin.prepare();
+              mesin.play();
+            }
           } catch (Exception gagal) {
             android.util.Log.w("Havana", "Widget", gagal);
           } finally {

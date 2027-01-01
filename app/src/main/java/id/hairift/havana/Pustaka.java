@@ -37,9 +37,20 @@ final class Pustaka {
   List<Lagu> pindai() {
     var hasil = new ArrayList<Lagu>();
     Uri sumber = Media.EXTERNAL_CONTENT_URI;
-    String[] kolom = android.os.Build.VERSION.SDK_INT>=30 ? new String[]{Media._ID, Media.TITLE, Media.ARTIST, Media.ALBUM, Media.ALBUM_ID, Media.DURATION,"genre"}:new String[]{
-      Media._ID, Media.TITLE, Media.ARTIST, Media.ALBUM, Media.ALBUM_ID, Media.DURATION
-    };
+    String[] kolom =
+        android.os.Build.VERSION.SDK_INT >= 30
+            ? new String[] {
+              Media._ID,
+              Media.TITLE,
+              Media.ARTIST,
+              Media.ALBUM,
+              Media.ALBUM_ID,
+              Media.DURATION,
+              "genre"
+            }
+            : new String[] {
+              Media._ID, Media.TITLE, Media.ARTIST, Media.ALBUM, Media.ALBUM_ID, Media.DURATION
+            };
     try (var k =
         konteks
             .getContentResolver()
@@ -53,7 +64,9 @@ final class Pustaka {
                 Objects.toString(k.getString(2), ""),
                 Objects.toString(k.getString(3), ""),
                 "content://media/external/audio/albumart/" + k.getLong(4),
-                k.getLong(5),k.getColumnCount()>6?Objects.toString(k.getString(6),""):"","[]"));
+                k.getLong(5),
+                k.getColumnCount() > 6 ? Objects.toString(k.getString(6), "") : "",
+                "[]"));
       }
     }
     return hasil;
@@ -69,7 +82,9 @@ final class Pustaka {
           Objects.toString(pembaca.extractMetadata(2), ""),
           Objects.toString(pembaca.extractMetadata(1), ""),
           "",
-          Long.parseLong(pembaca.extractMetadata(9)),Objects.toString(pembaca.extractMetadata(6),""),"[]");
+          Long.parseLong(pembaca.extractMetadata(9)),
+          Objects.toString(pembaca.extractMetadata(6), ""),
+          "[]");
     } finally {
       pembaca.release();
     }
@@ -109,23 +124,49 @@ final class Pustaka {
     ubah("riwayat", riwayat.subList(0, Math.min(riwayat.size(), 10000)));
   }
 
-  void cocokkan(String kunci){
-     List<String> sumber=daftar("luar:"+kunci);
-     if(sumber.isEmpty())return;
-     var cocok=new ArrayList<String>();
-     for(String teks:sumber)try{
-       var entri=Penyedia.Entri.baca(teks);
-       for(var lagu:koleksi.values()) if(Aturan.cocok(lagu.judul(),lagu.artis(),entri.judul(),entri.artis())){
-         cocok.add(lagu.alamat());break;
-       }
-     }catch(JSONException diabaikan){ /* Lewati metadata yang tidak lengkap. */ }
-     ubah(kunci,cocok);
-   }
-   private boolean dicadangkan(String nama) {
-    return nama.equals("lagu")
+  void cocokkan(String kunci) {
+    List<String> sumber = daftar("luar:" + kunci);
+    if (sumber.isEmpty()) return;
+    var cocok = new ArrayList<String>();
+    for (String teks : sumber)
+      try {
+        var entri = Penyedia.Entri.baca(teks);
+        for (var lagu : koleksi.values())
+          if (Aturan.cocok(lagu.judul(), lagu.artis(), entri.judul(), entri.artis())) {
+            cocok.add(lagu.alamat());
+            break;
+          }
+      } catch (JSONException diabaikan) {
+        /* Lewati metadata yang tidak lengkap. */
+      }
+    var sebelum = daftar("hasil:" + kunci);
+    var lokal = daftar(kunci);
+    // Simpan perubahan lokal ketika daftar dari penyedia diperbarui.
+    var gabungan = new ArrayList<String>();
+    for (String id : lokal) if (!sebelum.contains(id) || cocok.contains(id)) gabungan.add(id);
+    for (String id : cocok) if (!sebelum.contains(id) && !gabungan.contains(id)) gabungan.add(id);
+    ubah("hasil:" + kunci, cocok);
+    ubah(kunci, gabungan);
+  }
+
+  private boolean dicadangkan(String nama) {
+    return nama.equals("bahasa")
+        || nama.equals("jaringan")
+        || nama.equals("warna")
+        || nama.equals("transisi")
+        || nama.equals("hening")
+        || nama.equals("radio")
+        || nama.equals("gerak")
+        || nama.equals("gaya")
+        || nama.matches("eq[0-9]{1,2}")
+        || nama.equals("lagu")
         || nama.equals("suka")
         || nama.equals("daftar")
-        || nama.startsWith("p:") || nama.startsWith("luar:p:") || nama.equals("cari") || nama.equals("arsip")
+        || nama.startsWith("p:")
+        || nama.startsWith("hasil:p:")
+        || nama.startsWith("luar:p:")
+        || nama.equals("cari")
+        || nama.equals("arsip")
         || nama.equals("riwayat")
         || nama.equals("tema")
         || nama.equals("mode")
@@ -148,7 +189,38 @@ final class Pustaka {
     for (var it = json.keys(); it.hasNext(); ) {
       String nama = it.next();
       if (dicadangkan(nama)) {
+        if (nama.equals("hening") || nama.equals("gerak") || nama.equals("radio")) {
+          editor.putBoolean(nama, json.getBoolean(nama));
+          continue;
+        }
+        if (nama.equals("warna")
+            || nama.equals("transisi")
+            || nama.equals("gaya")
+            || nama.startsWith("eq")) {
+          int angka = json.getInt(nama);
+          if (nama.equals("transisi") && (angka < 0 || angka > 12))
+            throw new JSONException("transisi");
+          if (nama.equals("gaya") && (angka < 0 || angka > 1)) throw new JSONException("gaya");
+          editor.putInt(nama, angka);
+          continue;
+        }
         String nilai = json.getString(nama);
+        if (nama.equals("daftar")
+            || nama.equals("suka")
+            || nama.equals("cari")
+            || nama.startsWith("p:")
+            || nama.startsWith("luar:")) {
+          var butir = new JSONArray(nilai);
+          for (int i = 0; i < butir.length(); i++) {
+            if (!(butir.get(i) instanceof String)) throw new JSONException("daftar");
+            if (nama.startsWith("luar:")) {
+              String url = Penyedia.Entri.baca(butir.getString(i)).url();
+              if (!url.startsWith("https://open.spotify.com/track/")
+                  && !url.startsWith("https://music.youtube.com/watch?v="))
+                throw new JSONException("tautan");
+            }
+          }
+        }
         if (nama.startsWith("lrc:") && (nilai.length() > 65536 || Lirik.baca(nilai).size() > 500))
           throw new JSONException("LRC");
         if (nama.equals("riwayat")) {

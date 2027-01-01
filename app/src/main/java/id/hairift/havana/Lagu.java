@@ -4,22 +4,40 @@ import android.net.Uri;
 import androidx.media3.common.*;
 import org.json.*;
 
-record Lagu(String alamat, String judul, String artis, String album, String gambar, long durasi,String genre,String format) {
-  Lagu(String alamat,String judul,String artis,String album,String gambar,long durasi){
-    this(alamat,judul,artis,album,gambar,durasi,"","[]");
+record Lagu(
+    String alamat,
+    String judul,
+    String artis,
+    String album,
+    String gambar,
+    long durasi,
+    String genre,
+    String format) {
+  Lagu(String alamat, String judul, String artis, String album, String gambar, long durasi) {
+    this(alamat, judul, artis, album, gambar, durasi, "", "[]");
   }
-  MediaItem media() {
+
+  MediaItem media(android.content.Context c) {
+    String sumber = c.getSharedPreferences("unduhan", 0).getString("berkas:" + alamat, alamat);
     var info = new MediaMetadata.Builder().setTitle(judul).setArtist(artis).setAlbumTitle(album);
     if (!gambar.isEmpty()) info.setArtworkUri(Uri.parse(gambar));
     return new MediaItem.Builder()
         .setMediaId(alamat)
-        .setUri(alamat)
+        .setUri(sumber)
         .setMediaMetadata(info.build())
         .build();
   }
 
   JSONArray simpan() {
-    return new JSONArray().put(alamat).put(judul).put(artis).put(album).put(gambar).put(durasi).put(genre).put(format);
+    return new JSONArray()
+        .put(alamat)
+        .put(judul)
+        .put(artis)
+        .put(album)
+        .put(gambar)
+        .put(durasi)
+        .put(genre)
+        .put(format);
   }
 
   static Lagu baca(JSONArray data) throws JSONException {
@@ -29,6 +47,13 @@ record Lagu(String alamat, String judul, String artis, String album, String gamb
     String sampul = data.getString(4);
     if (!sampul.startsWith("content://media/") && !sampul.startsWith("https://")) sampul = "";
     return new Lagu(
-        uri, data.getString(1), data.getString(2), data.getString(3), sampul, Math.max(0,data.getLong(5)), data.optString(6,""),data.optString(7,"[]"));
+        uri,
+        data.getString(1),
+        data.getString(2),
+        data.getString(3),
+        sampul,
+        Math.max(0, data.getLong(5)),
+        data.optString(6, ""),
+        data.optString(7, "[]"));
   }
 }
