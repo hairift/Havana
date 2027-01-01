@@ -7,7 +7,7 @@ Havana dapat memutar berkas lokal tanpa masuk akun. Fitur jaringan memakai layan
 | Pencarian Apple Music dan radar | Apple | Kata kunci, wilayah atau nama hingga lima artis teratas |
 | Tangga lagu | YouTube Music atau Apple Music Marketing Tools | Kode wilayah |
 | Daftar publik | Spotify atau YouTube Music | ID daftar putar |
-| Musik terbuka | Internet Archive | Kueri, identitas album dan berkas |
+| Musik terbuka | Internet Archive | Kueri, identitas album dan berkas, serta judul dan artis setelah persetujuan pencarian pasangan |
 | Radio dan video | YouTube Music dan pemutar YouTube | ID video, daftar putar dan alamat aplikasi |
 | Pencarian YouTube Music | Katalog publik atau YouTube Data API | Kueri, atau judul dan artis saat mencari video |
 | Sinkronisasi satu arah | Google atau Spotify | Izin baca, ID daftar putar dan token sesi |
@@ -25,13 +25,19 @@ Havana dapat memutar berkas lokal tanpa masuk akun. Fitur jaringan memakai layan
 - Metadata diimpor ke daftar putar. Judul dan artis dicocokkan dengan pustaka yang tersedia. Buka daftar lalu tekan **Cocok di perangkat** setelah menambahkan rekaman. Jumlah di Koleksi mengikuti entri yang diimpor. Angka pada **Cocok di perangkat** menunjukkan berapa lagu yang tersedia di perangkat. Daftar menampilkan 25 entri sekaligus. Tekan **Berikutnya** untuk menampilkan judul lain. Ketuk judul untuk membuka tautan atau mencari lagu tersebut. Pencocokan dapat melewatkan versi konser, remix, atau judul yang berbeda.
 - Menu **Video · YouTube Music** di pemutar mencari metadata video dengan kecocokan nama artis dan judul. Jika judul dan artis cocok, Havana membuka pemutar resmi YouTube di dalam aplikasi. Pilihan pencarian melalui akun menampilkan daftar hasil. Penyematan membutuhkan izin dari pemilik video. Havana menjeda sesi lokal saat pemutar resmi dibuka dan menutupnya ketika aplikasi masuk latar belakang. Pemutaran video di dalam Havana memakai berkas pilihan pengguna atau pustaka yang telah diizinkan.
 
-## Memperbarui satu daftar dan membuka YouTube Music
+## Koleksi YouTube di Havana
 
-Pilih **Koleksi → Daftar putar**, buka daftar yang terhubung, lalu ketuk **Sinkronkan pustaka**. Untuk daftar akun, Havana meminta otorisasi penyedia dan membaca semua halaman daftar tersebut, termasuk daftar suka YouTube. Daftar kosong tetap terhubung. Jika permintaan gagal, salinan sebelumnya tetap tersedia.
+Buka **Koleksi → Daftar putar → YouTube · Koleksi**. Layar ini memuat daftar publik yang diimpor, arsip CSV YouTube dan daftar dari akun Google. Ketuk judul untuk membuka isi daftar di Havana. **Sinkronkan pustaka** memakai persetujuan Google melalui layanan Android. Penerbit perlu mendaftarkan klien OAuth terlebih dahulu. Havana tidak membaca kuki aplikasi lain.
 
-Di hasil pencarian lagu YouTube, pilih **⋯ → YouTube Music ↗**. Tombol yang sama di daftar terhubung membuka daftar aslinya. Dari menu impor, tombol ini membuka pustaka YouTube Music. Android mencoba aplikasi resmi kemudian penangan tautan yang tersedia. Masuk di aplikasi resmi tidak memberi Havana akses ke akun.
+Dari dalam daftar yang terhubung, pilih **Sinkronkan pustaka** untuk memuat ulang semua halaman daftar tersebut. Daftar kosong tetap terhubung. Jika permintaan gagal, salinan sebelumnya tetap tersedia. Daftar CSV hanya berubah ketika diimpor ulang.
 
-Pemutaran musik di latar belakang, unduhan lagu atau daftar, dan pengaturan kualitas untuk konten YouTube mengikuti ketentuan aplikasi resmi dan keanggotaan pengguna. Lihat [fitur Premium](https://support.google.com/youtubemusic/answer/6313552?hl=id), [unduhan](https://support.google.com/youtubemusic/answer/6313535?hl=id) dan [kualitas audio](https://support.google.com/youtubemusic/answer/9076559?hl=id). Berkas serta progres dari aplikasi resmi tetap berada di sana.
+## Audio dari katalog
+
+1. Pilih **Audio · Havana** dari hasil pencarian YouTube Music, detail daftar YouTube, atau menu satu lagu. Untuk tautan video tanpa metadata, Havana meminta judul dan kanal dari YouTube melalui oEmbed.
+2. Havana memeriksa pasangan yang sudah disimpan dan judul serta artis di Koleksi. Untuk lagu yang belum tersedia, Havana meminta izin sebelum mengirim judul dan nama artis ke Internet Archive. Pilih **Batal** untuk menghentikan pencarian. Untuk satu lagu, gunakan **Pasangkan rekaman** jika berkas sudah ada di Koleksi.
+3. Pencarian memeriksa rekaman dengan penanda lisensi Creative Commons atau domain publik. Judul dan artis harus cocok pada rilis dan berkas. Havana melewati hasil ganda. Konfirmasikan daftar yang ditemukan sebelum menyimpan pasangan. Kesamaan metadata tidak menjamin rekaman identik.
+4. Pilih **Putar** untuk memakai pemutar audio Havana, **Unduh** untuk memilih format satu atau beberapa lagu, atau **Pilih format** untuk memutar satu rekaman daring dalam format tertentu. Angka di judul menunjukkan jumlah lagu tersedia dibanding seluruh entri. Buka **Koleksi → Unduh** untuk melihat progres.
+5. Sumber audio adalah berkas Koleksi atau Internet Archive. Jika tidak tersedia, video YouTube tetap dapat diputar di layar depan menggunakan pemutar tersemat sesuai izin penyedia. Havana tidak mengambil atau menyimpan aliran audio YouTube. Lihat [kebijakan layanan YouTube](https://developers.google.com/youtube/terms/developer-policies).
 
 ## Memeriksa unduhan Havana
 
@@ -76,7 +82,7 @@ Saat sinkronisasi berhasil, menu impor menampilkan nama profil bila tersedia. Si
 ### Google
 
 1. Pada proyek Google Cloud milik penerbit, aktifkan YouTube Data API v3 dan atur layar persetujuan OAuth. Tambahkan pengguna uji bila proyek masih dalam pengujian.
-2. Daftarkan klien Android dengan paket `id.hairift.havana` serta SHA-1 sertifikat APK yang digunakan. Untuk APK resmi v0.4.1, SHA-1 sertifikat adalah `4D:BB:3F:C3:E8:E5:F7:F3:EC:08:3D:F1:F7:EA:F1:76:D2:5B:FC:3D`. Build debug dan fork memerlukan pendaftaran sertifikat sendiri.
+2. Daftarkan klien Android dengan paket `id.hairift.havana` serta SHA-1 sertifikat APK yang digunakan. Untuk APK resmi v0.5.0, SHA-1 sertifikat adalah `4D:BB:3F:C3:E8:E5:F7:F3:EC:08:3D:F1:F7:EA:F1:76:D2:5B:FC:3D`. Build debug dan fork memerlukan pendaftaran sertifikat sendiri.
 3. Gunakan perangkat dengan Google Play Services dan berikan cakupan `youtube.readonly` saat diminta. Coba impor satu daftar milik akun uji. Pastikan tautan dapat dibuka dan lagu yang cocok muncul di daftar lokal.
 
 Rujukan teknis tersedia di [otorisasi Android](https://developer.android.com/identity/authorization) dan [YouTube Data API](https://developers.google.com/youtube/v3/docs/playlistItems/list).
