@@ -23,8 +23,11 @@ final class Katalog {
       hasil.add(h);
     }
     if (lagu) Collections.shuffle(hasil, new Random(hari ^ artis.hashCode()));
-    else hasil.sort(Comparator.comparing(Hasil::tanggal).reversed());
-    return hasil.subList(0, Math.min(lagu ? 5 : 1, hasil.size()));
+    else {
+      hasil.sort(Comparator.comparing(Hasil::tanggal).reversed());
+      hasil.removeIf(h -> !unik.add(identitas(h.artis(), h.nama())));
+    }
+    return hasil.subList(0, Math.min(lagu ? 5 : 3, hasil.size()));
   }
 
   static List<Hasil> dunia() throws Exception {

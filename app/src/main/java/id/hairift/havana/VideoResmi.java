@@ -24,6 +24,14 @@ final class VideoResmi {
   }
 
   static Dialog tampil(Utama layar, String id) {
+    return putar(layar, Collections.singletonList(id), false);
+  }
+
+  static Dialog putar(Utama layar, List<String> daftar, boolean vertikal) {
+    if (daftar.isEmpty() || daftar.stream().anyMatch(i -> !i.matches("[A-Za-z0-9_-]{11}")))
+      throw new IllegalArgumentException();
+    int[] posisi = {0};
+    String id = daftar.get(0);
     Dialog dialog = new Dialog(layar, android.R.style.Theme_Material_NoActionBar);
     var wadah = layar.grup(false);
     wadah.setBackgroundColor(Color.BLACK);
@@ -34,7 +42,9 @@ final class VideoResmi {
     layar.isi(
         atas,
         layar.tombol(
-            "YouTube ↗", false, () -> layar.bukaDiLuar("https://www.youtube.com/watch?v=" + id)));
+            "YouTube ↗",
+            false,
+            () -> layar.bukaDiLuar("https://www.youtube.com/watch?v=" + daftar.get(posisi[0]))));
     var web = new WebView(layar);
     web.setBackgroundColor(Color.BLACK);
     web.getSettings().setJavaScriptEnabled(true);
@@ -52,6 +62,37 @@ final class VideoResmi {
           }
         });
     layar.isi(wadah, web);
+    if (vertikal) {
+      var arah = layar.baris(wadah);
+      var hitung = layar.label("1 / " + daftar.size(), 16, Color.WHITE, true);
+      java.util.function.IntConsumer geser =
+          delta -> {
+            int baru = posisi[0] + delta;
+            if (baru < 0 || baru >= daftar.size()) return;
+            posisi[0] = baru;
+            hitung.setText((baru + 1) + " / " + daftar.size());
+            web.loadUrl(
+                "https://www.youtube.com/embed/" + daftar.get(baru),
+                Collections.singletonMap("Referer", "https://" + layar.getPackageName() + "/"));
+          };
+      layar.isi(arah, layar.tombol("↑", false, () -> geser.accept(-1)));
+      arah.addView(hitung);
+      layar.isi(arah, layar.tombol("↓", false, () -> geser.accept(1)));
+      var sentuh =
+          new GestureDetector(
+              layar,
+              new GestureDetector.SimpleOnGestureListener() {
+                @Override
+                public boolean onFling(MotionEvent awal, MotionEvent akhir, float x, float y) {
+                  if (awal == null
+                      || Math.abs(y) < Math.abs(x)
+                      || Math.abs(akhir.getY() - awal.getY()) < layar.dp(72)) return false;
+                  geser.accept(y < 0 ? 1 : -1);
+                  return true;
+                }
+              });
+      web.setOnTouchListener((v, e) -> sentuh.onTouchEvent(e));
+    }
     dialog.setContentView(wadah);
     dialog.setOnDismissListener(
         d -> {
@@ -71,7 +112,11 @@ final class VideoResmi {
         });
     wadah.requestApplyInsets();
     web.loadUrl(
-        "https://www.youtube.com/embed/" + id,
+        "https://www.youtube.com/embed/"
+            + id
+            + (vertikal || daftar.size() == 1
+                ? ""
+                : "?playlist=" + String.join(",", daftar.subList(1, Math.min(daftar.size(), 100)))),
         Collections.singletonMap("Referer", "https://" + layar.getPackageName() + "/"));
     return dialog;
   }

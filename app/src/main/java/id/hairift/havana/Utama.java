@@ -61,7 +61,7 @@ public final class Utama extends Berkas implements Player.Listener {
   private List<Katalog.Hasil> temuan = new ArrayList<>();
   private String judulKatalog = "";
   private String hapusAsli;
-  private int permintaan;
+  private volatile int permintaan;
   private final Map<TextView, Lagu> indikator = new WeakHashMap<>();
   private long cekUnduhan;
   private androidx.viewpager2.widget.ViewPager2 jelajah;
@@ -70,7 +70,7 @@ public final class Utama extends Berkas implements Player.Listener {
   private SeekBar posisi;
   private TextView durasi, barisAktif;
   private final NavigableMap<Long, TextView> teksLirik = new TreeMap<>();
-  private int halaman = R.string.beranda, kategori = R.string.lagu, urutan;
+  private volatile int halaman = R.string.beranda, kategori = R.string.lagu, urutan;
   private String detail = "", kunci = "", kueri = "";
   private List<Lagu> pilihan = new ArrayList<>();
   private final int[] menu = {
@@ -343,6 +343,13 @@ public final class Utama extends Berkas implements Player.Listener {
   }
 
   private void kembali() {
+    if (halaman == KATALOG && !jejakMusik.isEmpty()) {
+      var lalu = jejakMusik.pop();
+      judulKatalog = lalu.nama();
+      temuan = lalu.lagu();
+      segarkan();
+      return;
+    }
     if (jejak.isEmpty()) moveTaskToBack(true);
     else {
       halaman = jejak.pop();
@@ -467,6 +474,7 @@ public final class Utama extends Berkas implements Player.Listener {
           tab,
           () -> {
             jejak.clear();
+            jejakMusik.clear();
             halaman = tujuan;
             segarkan();
           });
@@ -633,6 +641,8 @@ public final class Utama extends Berkas implements Player.Listener {
   private void beranda() {
     var semua = new ArrayList<>(pustaka.koleksi.values());
     if (semua.isEmpty()) {
+      aksi(isi, s(R.string.tangga) + " · ID", () -> tanggaMusik("ID"));
+      aksi(isi, s(R.string.global) + " · YouTube Music", () -> tanggaMusik("ZZ"));
       kosong(isi);
       return;
     }
@@ -710,11 +720,9 @@ public final class Utama extends Berkas implements Player.Listener {
     }
     var singkat = baris(isi);
     jarak(singkat, 0, 12);
-    isi(
-        singkat,
-        tombol(s(R.string.tangga) + " · ID", false, () -> daring("", "chart", "id", false)));
+    isi(singkat, tombol(s(R.string.tangga) + " · ID", false, () -> tanggaMusik("ID")));
     spasi(singkat, 6);
-    isi(singkat, tombol(s(R.string.global), false, () -> daring("", "chart", "global", false)));
+    isi(singkat, tombol(s(R.string.global), false, () -> tanggaMusik("ZZ")));
     if (ada || !suka.isEmpty()) {
       aksi(isi, s(R.string.rilis) + " · " + s(R.string.artis), () -> radar(false));
       aksi(isi, s(R.string.pilihan) + " · Apple Music", () -> radar(true));
@@ -998,6 +1006,10 @@ public final class Utama extends Berkas implements Player.Listener {
       pilihan = pustaka.ambil(pustaka.daftar(kunci));
       var luar = pustaka.daftar("luar:" + kunci);
       if (!luar.isEmpty()) {
+        String tujuan=kunci;
+        String sumber=pref("asal:"+tujuan,"");
+        if(!sumber.isEmpty())aksi(isi,s(R.string.sinkron),()->akun.segarkanPublik(tujuan,sumber));
+        aksi(isi,"YouTube Music · "+s(R.string.putar),()->bukaDaftarDaring(tujuan,luar));
         aksi(
             isi,
             s(R.string.cocok) + " · " + pilihan.size() + "/" + luar.size(),
@@ -1039,7 +1051,7 @@ public final class Utama extends Berkas implements Player.Listener {
                             .edit()
                             .remove(kunci)
                             .remove("luar:" + kunci)
-                            .remove("hasil:" + kunci)
+                            .remove("hasil:" + kunci).remove("asal:"+kunci)
                             .apply();
                         kembali();
                       })
@@ -1203,6 +1215,132 @@ public final class Utama extends Berkas implements Player.Listener {
     pustaka.ubah("cari", lalu.subList(0, Math.min(lalu.size(), 12)));
   }
 
+  private void bukaDaftarDaring(String tujuan,List<String> luar){
+    var nama=detail;
+    var proses=new Runnable(){
+      @Override public void run(){
+        int giliran=++permintaan;
+        int asal=halaman;
+        pesan("YouTube Music …");
+        jalankan(()->{
+          var hasil=new ArrayList<Katalog.Hasil>();
+          int nomor=0;
+          for(var mentah:luar){
+            if(Thread.currentThread().isInterrupted() || giliran!=permintaan || halaman!=asal || !tujuan.equals(kunci))return ()->{};
+            var item=Penyedia.Entri.baca(mentah);
+            nomor++;
+            if(VideoResmi.id(Uri.parse(item.url()))!=null){
+              hasil.add(new Katalog.Hasil(item.judul(),item.artis(),"",item.url(),""));
+              continue;
+            }
+            String kunciCache="pasangan:"+item.url();
+            String tautan=pref(kunciCache,"");
+            if(tautan.isEmpty()){
+              int urut=nomor;
+              runOnUiThread(()->{if(giliran==permintaan && halaman==asal && urut%5==1)pesan("YouTube Music · "+urut+"/"+luar.size());});
+              try{
+                var calon=MusikPublik.cari(item.judul()+" "+item.artis(),0);
+                var cocok=MusikPublik.pasangan(item,calon);
+                if(cocok!=null){
+                  tautan=cocok.tautan();
+                  pustaka.data.edit().putString(kunciCache,tautan).apply();
+                }
+              }catch(java.io.IOException gagal){
+                if(gagal.getMessage()!=null && gagal.getMessage().contains("429"))break;
+              }
+            }
+            if(!tautan.isEmpty())hasil.add(new Katalog.Hasil(item.judul(),item.artis(),"",tautan,""));
+          }
+          return ()->{
+            if(giliran!=permintaan || halaman!=asal || !tujuan.equals(kunci))return;
+            if(hasil.isEmpty()){pesan(s(R.string.hasil));return;}
+            temuan=hasil;
+            jejakMusik.clear();
+            judulKatalog=nama+" · "+hasil.size()+"/"+luar.size();
+            bukaHalaman(KATALOG);
+          };
+        });
+      }
+    };
+    if(luar.stream().anyMatch(v->v.contains("spotify.com")))
+      new AlertDialog.Builder(this).setTitle("YouTube Music · "+luar.size()).setMessage(R.string.izinkatalog)
+      .setPositiveButton(android.R.string.ok,(d,i)->proses.run()).setNegativeButton(R.string.batal,null).show();
+    else proses.run();
+  }
+
+  private void arsipTerbuka(String kata) {
+    String kueriArsip = kata.isEmpty() ? "ambient" : kata;
+    int giliran = ++permintaan;
+    pesan("Internet Archive …");
+    jalankan(
+        () -> {
+          var album = ArsipTerbuka.cari(kueriArsip);
+          return () -> {
+            if (giliran != permintaan || halaman != R.string.cari) return;
+            if (album.isEmpty()) {
+              pesan(s(R.string.hasil));
+              return;
+            }
+            pilih(
+                "Internet Archive · " + kueriArsip,
+                album.stream().map(a -> a.nama() + " · " + a.artis()).toArray(String[]::new),
+                i -> bukaArsip(album.get(i)));
+          };
+        });
+  }
+
+  private void bukaArsip(ArsipTerbuka.Album album) {
+    pesan(album.nama() + " …");
+    jalankan(
+        () -> {
+          var daftar = ArsipTerbuka.buka(album);
+          return () -> {
+            if (halaman != R.string.cari) return;
+            if (daftar.isEmpty()) {
+              pesan(s(R.string.hasil));
+              return;
+            }
+            pilih(
+                album.nama() + " · " + daftar.size() + " " + s(R.string.lagu),
+                new String[] {
+                  s(R.string.putar),
+                  s(R.string.tambah) + " · " + s(R.string.daftar),
+                  s(R.string.unduh),
+                  s(R.string.tautan),
+                  album.lisensi()
+                },
+                i -> {
+                  if (i == 3) {
+                    bukaDiLuar("https://archive.org/details/" + album.id());
+                    return;
+                  }
+                  if (i == 4) {
+                    bukaDiLuar(album.lisensi());
+                    return;
+                  }
+                  for (var lagu : daftar) pustaka.koleksi.put(lagu.alamat(), lagu);
+                  pustaka.simpan();
+                  if (i == 0) {
+                    putar(daftar, 0);
+                    bukaHalaman(R.string.putar);
+                  } else if (i == 1) {
+                    String nama = "Internet Archive · " + album.nama();
+                    if (!pustaka.daftar("daftar").contains(nama)) pustaka.balik("daftar", nama);
+                    var isi = new LinkedHashSet<>(pustaka.daftar("p:" + nama));
+                    for (var lagu : daftar) isi.add(lagu.alamat());
+                    pustaka.ubah("p:" + nama, new ArrayList<>(isi));
+                    kategori = R.string.daftar;
+                    bukaHalaman(R.string.koleksi);
+                  } else {
+                    kategori = R.string.unduh;
+                    bukaHalaman(R.string.koleksi);
+                    unduhan.pilih(daftar);
+                  }
+                });
+          };
+        });
+  }
+
   private void cari() {
     var input = new EditText(this);
     input.setHint(s(R.string.lagu) + ", " + s(R.string.artis) + ", " + s(R.string.album));
@@ -1279,6 +1417,7 @@ public final class Utama extends Berkas implements Player.Listener {
             }));
     spasi(penyedia, 6);
     isi(penyedia, tombol(s(R.string.imporakun), false, akun::menu));
+    aksi(isi, "Internet Archive · Creative Commons", () -> arsipTerbuka(kueri));
     var riwayat = grup(false);
     isi.addView(riwayat);
     var hasil = grup(false);
@@ -1367,6 +1506,105 @@ public final class Utama extends Berkas implements Player.Listener {
   }
 
   private void youtube(String kata, Lagu videoLagu) {
+    if (videoLagu != null) {
+      new AlertDialog.Builder(this)
+          .setTitle("YouTube Music")
+          .setMessage(R.string.izinkatalog)
+          .setNegativeButton(R.string.batal, null)
+          .setNeutralButton(R.string.hubungkan, (d, i) -> youtubeAkun(kata, videoLagu))
+          .setPositiveButton(
+              android.R.string.ok,
+              (d, i) ->
+                  muatMusik(
+                      kata,
+                      () -> {
+                        var hasil = MusikPublik.cari(kata, 1);
+                        hasil.removeIf(
+                            h ->
+                                !Aturan.cocok(
+                                    videoLagu.judul(),
+                                    videoLagu.artis(),
+                                    h.nama(),
+                                    h.artis().replaceAll("(?i)VEVO$", "")));
+                        return hasil;
+                      },
+                      true))
+          .show();
+      return;
+    }
+    pilih(
+        "YouTube Music · " + kata,
+        new String[] {
+          s(R.string.lagu),
+          "Video",
+          s(R.string.album),
+          s(R.string.artis),
+          s(R.string.daftar),
+          s(R.string.hubungkan),
+          s(R.string.tautan)
+        },
+        i -> {
+          if (i == 5) youtubeAkun(kata, null);
+          else if (i == 6) bukaDiLuar(MusikPublik.ASAL + "search?q=" + Uri.encode(kata));
+          else muatMusik(kata, () -> MusikPublik.cari(kata, i), false);
+        });
+  }
+
+  private record HasilLama(String nama, List<Katalog.Hasil> lagu) {}
+
+  private final Deque<HasilLama> jejakMusik = new ArrayDeque<>();
+
+  private void muatMusik(
+      String nama, java.util.concurrent.Callable<List<Katalog.Hasil>> proses, boolean otomatis) {
+    int asal = halaman, giliran = ++permintaan;
+    pesan("YouTube Music …");
+    jalankan(
+        () -> {
+          var hasil = proses.call();
+          return () -> {
+            if (asal != halaman || giliran != permintaan) return;
+            if (hasil.isEmpty()) {
+              pesan(s(R.string.hasil));
+              return;
+            }
+            if (otomatis) {
+              putarVideo(hasil, false);
+              return;
+            }
+            if (asal == KATALOG) jejakMusik.push(new HasilLama(judulKatalog, temuan));
+            else jejakMusik.clear();
+            temuan = hasil;
+            judulKatalog = nama;
+            bukaHalaman(KATALOG);
+          };
+        });
+  }
+
+  private void putarVideo(List<Katalog.Hasil> lagu, boolean vertikal) {
+    var daftar = new ArrayList<String>();
+    for (var item : lagu) {
+      String id = VideoResmi.id(Uri.parse(item.tautan()));
+      if (id != null) daftar.add(id);
+    }
+    if (daftar.isEmpty()) {
+      pesan(s(R.string.hasil));
+      return;
+    }
+    mesin.pause();
+    try {
+      dialogVideo = VideoResmi.putar(this, daftar, vertikal);
+    } catch (RuntimeException e) {
+      pesan(s(R.string.gagal));
+    }
+  }
+
+  private void tanggaMusik(String wilayah) {
+    String nama =
+        s(R.string.tangga) + " · " + (wilayah.equals("ZZ") ? s(R.string.global) : wilayah);
+    muatMusik(nama, () -> MusikPublik.tangga(wilayah), false);
+  }
+
+  private void youtubeAkun(String kata, Lagu videoLagu) {
     new AlertDialog.Builder(this)
         .setTitle("YouTube Music")
         .setMessage(R.string.izinkatalog)
@@ -1406,6 +1644,10 @@ public final class Utama extends Berkas implements Player.Listener {
         .show();
   }
 
+  private List<String> artisRadar = Collections.emptyList();
+  private List<Katalog.Hasil> cacheRadar = Collections.emptyList();
+  private long batasRadar;
+
   private void radar(boolean rekomendasi) {
     var artis = new LinkedHashSet<>(Ringkasan.peringkat(new Ringkasan(pustaka, 0).artis));
     for (Lagu lagu : pustaka.ambil(pustaka.daftar("suka"))) artis.add(lagu.artis());
@@ -1414,8 +1656,14 @@ public final class Utama extends Berkas implements Player.Listener {
       pesan(s(R.string.hasil));
       return;
     }
-    var pilihan = new ArrayList<>(artis).subList(0, Math.min(5, artis.size()));
+    var pilihan = new ArrayList<>(artis).subList(0, Math.min(rekomendasi ? 5 : 3, artis.size()));
     String judul = s(rekomendasi ? R.string.pilihan : R.string.rilis);
+    if (!rekomendasi && pilihan.equals(artisRadar) && SystemClock.elapsedRealtime() < batasRadar) {
+      temuan = cacheRadar;
+      judulKatalog = judul;
+      bukaHalaman(KATALOG);
+      return;
+    }
     var dikenal = new HashSet<String>();
     for (Lagu lagu : pustaka.koleksi.values())
       dikenal.add(Katalog.identitas(lagu.artis(), lagu.judul()));
@@ -1461,6 +1709,11 @@ public final class Utama extends Berkas implements Player.Listener {
                         return;
                       }
                       temuan = hasil;
+                      if (!rekomendasi) {
+                        artisRadar = new ArrayList<>(pilihan);
+                        cacheRadar = hasil;
+                        batasRadar = SystemClock.elapsedRealtime() + 1800000;
+                      }
                       judulKatalog = judul;
                       bukaHalaman(KATALOG);
                     };
@@ -1508,6 +1761,12 @@ public final class Utama extends Berkas implements Player.Listener {
   }
 
   private void katalog() {
+    if (!temuan.isEmpty() && VideoResmi.id(Uri.parse(temuan.get(0).tautan())) != null) {
+      var kontrol = baris(isi);
+      isi(kontrol, tombol(s(R.string.putar), true, () -> putarVideo(temuan, false)));
+      spasi(kontrol, 8);
+      isi(kontrol, tombol(s(R.string.jelajah) + " ↓", false, () -> putarVideo(temuan, true)));
+    }
     judul(
         isi,
         !temuan.isEmpty() && temuan.get(0).tautan().contains("youtube.com")
@@ -1529,7 +1788,25 @@ public final class Utama extends Berkas implements Player.Listener {
       kolom.addView(label(hasil.nama(), 16, teks, true));
       kolom.addView(label(hasil.artis() + "  " + hasil.tanggal(), 13, redup, false));
       isi(baris, kolom);
-      klik(baris, () -> tautan(hasil.tautan()));
+      klik(
+          baris,
+          () -> {
+            String dasar = MusikPublik.ASAL + "browse/";
+            if (hasil.tautan().startsWith(dasar)) {
+              String kode = hasil.tautan().substring(dasar.length());
+              if (kode.startsWith("VL"))
+                pilih(
+                    hasil.nama(),
+                    new String[] {s(R.string.lagu), s(R.string.imporakun)},
+                    j -> {
+                      if (j == 1)
+                        akun.tautan(MusikPublik.ASAL + "playlist?list=" + kode.substring(2));
+                      else
+                        muatMusik(hasil.nama(), () -> MusikPublik.buka(kode, true).lagu(), false);
+                    });
+              else muatMusik(hasil.nama(), () -> MusikPublik.buka(kode, false).lagu(), false);
+            } else tautan(hasil.tautan());
+          });
     }
   }
 
@@ -1578,8 +1855,18 @@ public final class Utama extends Berkas implements Player.Listener {
     }
     pilih(
         "YouTube",
-        new String[] {s(R.string.putar), s(R.string.tautan)},
+        new String[] {
+          s(R.string.putar), s(R.string.tautan), "Radio · YouTube Music", s(R.string.jelajah) + " ↓"
+        },
         i -> {
+          if (i == 2) {
+            muatMusik("Radio", () -> MusikPublik.radio(id), true);
+            return;
+          }
+          if (i == 3) {
+            muatMusik(s(R.string.jelajah), () -> MusikPublik.radio(id), false);
+            return;
+          }
           if (i == 1) {
             bukaDiLuar(alamat);
             return;

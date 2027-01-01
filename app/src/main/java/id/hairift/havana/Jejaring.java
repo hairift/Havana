@@ -9,6 +9,11 @@ final class Jejaring {
   private Jejaring() {}
 
   static String baca(String alamat, String token, String formulir) throws IOException {
+    return kirim(alamat, token, formulir, false);
+  }
+
+  static String kirim(String alamat, String token, String formulir, boolean json)
+      throws IOException {
     var http = (HttpURLConnection) new URL(alamat).openConnection();
     http.setConnectTimeout(9000);
     http.setReadTimeout(13000);
@@ -21,7 +26,9 @@ final class Jejaring {
       if (formulir != null) {
         http.setRequestMethod("POST");
         http.setDoOutput(true);
-        http.setRequestProperty("Content-Type", "application/x-www-form-urlencoded");
+        http.setRequestProperty(
+            "Content-Type",
+            json ? "application/json; charset=utf-8" : "application/x-www-form-urlencoded");
         try (var keluar = http.getOutputStream()) {
           keluar.write(formulir.getBytes(StandardCharsets.UTF_8));
         }
@@ -32,8 +39,8 @@ final class Jejaring {
         byte[] blok = new byte[8192];
         int n;
         while ((n = aliran.read(blok)) != -1) {
-          if (data.size() + n > 4194304 || Thread.currentThread().isInterrupted())
-            throw new IOException();
+          if (data.size() + n > (json ? 12582912 : 4194304)
+              || Thread.currentThread().isInterrupted()) throw new IOException();
           data.write(blok, 0, n);
         }
         return data.toString("UTF-8");

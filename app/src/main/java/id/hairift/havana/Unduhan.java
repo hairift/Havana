@@ -29,8 +29,9 @@ final class Unduhan {
   static List<Format> format(Lagu lagu, String asal) {
     var hasil = new ArrayList<Format>();
     String uri = lagu.alamat().toLowerCase(Locale.ROOT).split("[?]", 2)[0];
-    if (!uri.endsWith(".mpd") && !uri.endsWith(".m3u8"))
-      hasil.add(new Format(asal, lagu.alamat(), 0));
+    if (!(uri.startsWith("https://archive.org/download/") && !lagu.format().equals("[]"))
+        && !uri.endsWith(".mpd")
+        && !uri.endsWith(".m3u8")) hasil.add(new Format(asal, lagu.alamat(), 0));
     try {
       JSONArray pilihan = new JSONArray(lagu.format());
       for (int i = 0; i < pilihan.length(); i++) {

@@ -222,12 +222,57 @@ final class Akun {
     if ("open.spotify.com".equals(host)
         && uri.getPathSegments().contains("playlist")
         && uri.getLastPathSegment() != null
-        && uri.getLastPathSegment().matches("[A-Za-z0-9]+")) spotify(uri.getLastPathSegment());
+        && uri.getLastPathSegment().matches("[A-Za-z0-9]+"))
+      imporPublik(true, uri.getLastPathSegment());
     else if (Arrays.asList("music.youtube.com", "www.youtube.com", "youtube.com", "youtu.be")
             .contains(host)
         && kode != null
-        && kode.matches("[A-Za-z0-9_-]+")) google(token -> sinkron(false, kode, token));
+        && kode.matches("[A-Za-z0-9_-]+")) imporPublik(false, kode);
     else gagal();
+  }
+
+  private void imporPublik(boolean spotify, String id) {
+    if (spotify && id.length() != 22 || id.length() > 180) {
+      gagal();
+      return;
+    }
+    layar.pilih(
+        spotify ? "Spotify" : "YouTube Music",
+        new String[] {layar.s(R.string.publik), layar.s(R.string.hubungkan)},
+        i -> {
+          if (i == 1) {
+            if (spotify) spotify(id);
+            else google(token -> sinkron(false, id, token));
+            return;
+          }
+          layar.pesan(layar.s(R.string.imporakun) + " …");
+          layar.jalankan(
+              () -> {
+                var hasil =
+                    spotify
+                        ? MusikPublik.spotify(
+                            Jejaring.baca(
+                                "https://open.spotify.com/embed/playlist/" + id, null, null),
+                            id)
+                        : MusikPublik.daftar(id);
+                return () -> {
+                  layar.pustaka.data.edit().putString("asal:p:"+hasil.nama(),(spotify?"s:":"y:")+id).apply();
+                  layar.terimaArsip(Collections.singletonList(hasil));
+                };
+              });
+        });
+  }
+
+  void segarkanPublik(String kunci,String asal){
+    if(!asal.matches("[sy]:[A-Za-z0-9_-]{2,180}"))return;
+    String id=asal.substring(2);
+    layar.pesan(layar.s(R.string.sinkron)+" …");
+    layar.jalankan(()->{
+      var hasil=asal.startsWith("s:") ? MusikPublik.spotify(Jejaring.baca("https://open.spotify.com/embed/playlist/"+id,null,null),id):MusikPublik.daftar(id);
+      return ()->{
+        if(asal.equals(layar.pref("asal:"+kunci,"")))terima(Collections.singletonList(new Penyedia.Daftar(kunci.substring(2),hasil.isi())));
+      };
+    });
   }
 
   void sinkron(boolean spotify, String kode, String token) {

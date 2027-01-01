@@ -32,7 +32,7 @@ public class KatalogTest {
   public void radarMemilihTerbaru() {
     var calon = Arrays.asList(item("Album", "2023"), item("Album", "2025"), item("Laut", "2024"));
     assertEquals(
-        Collections.singletonList(calon.get(1)),
+        Arrays.asList(calon.get(1), calon.get(2)),
         Katalog.pilih(calon, "Simpul", Collections.emptySet(), false, 2));
   }
 
