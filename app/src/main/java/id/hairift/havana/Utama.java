@@ -1019,11 +1019,15 @@ public final class Utama extends Berkas implements Player.Listener {
     if (!kunci.isEmpty()) {
       pilihan = pustaka.ambil(pustaka.daftar(kunci));
       var luar = pustaka.daftar("luar:" + kunci);
+      String tujuan = kunci;
+      String sumber = pref("asal:" + tujuan, "");
+      String privat = pref("akun:" + tujuan, "");
+      if (!privat.isEmpty()) aksi(isi, s(R.string.sinkron), () -> akun.segarkanAkun(privat));
+      else if (!sumber.isEmpty())
+        aksi(isi, s(R.string.sinkron), () -> akun.segarkanPublik(tujuan, sumber));
+      String daftarResmi = Penyedia.daftarMusik(privat.isEmpty() ? sumber : privat);
+      if (!daftarResmi.isEmpty()) aksi(isi, "YouTube Music ↗", () -> musikResmi(daftarResmi));
       if (!luar.isEmpty()) {
-        String tujuan = kunci;
-        String sumber = pref("asal:" + tujuan, "");
-        if (!sumber.isEmpty())
-          aksi(isi, s(R.string.sinkron), () -> akun.segarkanPublik(tujuan, sumber));
         aksi(isi, "YouTube Music · " + s(R.string.putar), () -> bukaDaftarDaring(tujuan, luar));
         aksi(
             isi,
@@ -1892,10 +1896,16 @@ public final class Utama extends Berkas implements Player.Listener {
         opsi.add(s(R.string.format));
       }
     }
+    int resmi = opsi.size();
+    opsi.add("YouTube Music ↗");
     pilih(
         h.nama(),
         opsi.toArray(new String[0]),
         i -> {
+          if (i == resmi) {
+            musikResmi("https://music.youtube.com/watch?v=" + VideoResmi.id(Uri.parse(h.tautan())));
+            return;
+          }
           switch (i) {
             case 0 -> tautan(h.tautan());
             case 1 -> kaitkan(h.tautan(), h.nama());
@@ -2014,6 +2024,26 @@ public final class Utama extends Berkas implements Player.Listener {
     super.onStop();
   }
 
+  void musikResmi(String alamat) {
+    new AlertDialog.Builder(this)
+        .setTitle("YouTube Music")
+        .setMessage(R.string.layananmusik)
+        .setNegativeButton(R.string.batal, null)
+        .setPositiveButton(
+            "YouTube Music ↗",
+            (d, i) -> {
+              try {
+                startActivity(
+                    new Intent(Intent.ACTION_VIEW, Uri.parse(alamat))
+                        .setPackage("com.google.android.apps.youtube.music"));
+              } catch (ActivityNotFoundException tidakAda) {
+                bukaDiLuar(alamat);
+              }
+              if (mesin != null) mesin.pause();
+            })
+        .show();
+  }
+
   void tautan(String alamat) {
     String id = VideoResmi.id(Uri.parse(alamat));
     if (id == null) {
@@ -2023,9 +2053,17 @@ public final class Utama extends Berkas implements Player.Listener {
     pilih(
         "YouTube",
         new String[] {
-          s(R.string.putar), s(R.string.tautan), "Radio · YouTube Music", s(R.string.jelajah) + " ↓"
+          s(R.string.putar),
+          s(R.string.tautan),
+          "Radio · YouTube Music",
+          s(R.string.jelajah) + " ↓",
+          "YouTube Music ↗"
         },
         i -> {
+          if (i == 4) {
+            musikResmi("https://music.youtube.com/watch?v=" + id);
+            return;
+          }
           if (i == 2) {
             int asal = halaman, giliran = ++permintaan;
             pesan("Radio …");

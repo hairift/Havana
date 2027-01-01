@@ -206,9 +206,11 @@ final class Akun {
           "URL · Spotify / YouTube",
           layar.s(R.string.putus),
           "Spotify JSON / YouTube CSV",
-          "YouTube · Video"
+          "YouTube · Video",
+          "YouTube Music ↗"
         },
         i -> {
+          if (i == 6) layar.musikResmi("https://music.youtube.com/library");
           if (i == 0) imporGoogle("");
           if (i == 1) spotify("");
           if (i == 4) layar.buka(Berkas.ARSIP);
@@ -331,7 +333,31 @@ final class Akun {
         });
   }
 
+  void segarkanAkun(String sumber) {
+    String id = Penyedia.idAkun(sumber);
+    if (id.isEmpty()) gagal();
+    else if (sumber.startsWith("sp:")) spotify(id);
+    else imporGoogle(id);
+  }
+
   void sinkron(boolean spotify, String kode, String token) {
+    // Daftar suka juga dapat dibaca langsung tanpa meminta metadata daftar.
+    if (!kode.isEmpty()) {
+      String sumber = (spotify ? "sp:" : "yt:") + kode;
+      for (String nama : layar.pustaka.daftar("daftar")) {
+        String kunci = "akun:p:" + nama;
+        if (!sumber.equals(layar.pref(kunci, ""))) continue;
+        layar.pesan(layar.s(R.string.sinkron) + " …");
+        layar.jalankan(
+            () -> {
+              var daftar = Penyedia.segarkan(nama, sumber, url -> Jejaring.json(url, token));
+              return () -> {
+                if (sumber.equals(layar.pref(kunci, ""))) terima(Collections.singletonList(daftar));
+              };
+            });
+        return;
+      }
+    }
     layar.pesan(layar.s(R.string.sinkron) + " …");
     layar.jalankan(
         () -> {

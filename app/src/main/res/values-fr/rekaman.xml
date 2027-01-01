@@ -5,4 +5,7 @@
     <string name="terkecil">Plus petit fichier par titre</string>
     <string name="terbesar">Plus grand fichier par titre</string>
     <string name="terjadwal">En attente ou déjà téléchargé</string>
+    <string name="layananmusik">YouTube Music gère votre compte, la lecture en arrière-plan, les téléchargements et la qualité audio. La musique en arrière-plan et les téléchargements musicaux nécessitent Premium. Si l’application est indisponible, le navigateur s’ouvre.</string>
+    <string name="siapluring">Disponible hors connexion</string>
+    <string name="ulangunduh">Réessayer</string>
 </resources>

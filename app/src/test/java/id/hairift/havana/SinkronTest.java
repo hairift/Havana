@@ -136,4 +136,48 @@ public class SinkronTest {
             "[{url:'https://contoh.invalid/b.mpd?x=1',format:'MPD'}]");
     assertTrue(Unduhan.format(a, "asal").isEmpty());
   }
+
+  @Test
+  public void daftarSukaLangsungMengambilSemuaHalaman() throws Exception {
+    var hasil =
+        Penyedia.segarkan(
+            "Favorit",
+            "yt:LL",
+            url -> {
+              assertTrue(url.startsWith(Penyedia.YT + "playlistItems?"));
+              assertTrue(url.contains("playlistId=LL&"));
+              if (url.endsWith("dua"))
+                return new JSONObject().put("items", new JSONArray().put(video(2)));
+              return new JSONObject()
+                  .put("items", new JSONArray().put(video(1)))
+                  .put("nextPageToken", "dua");
+            });
+    assertEquals("Favorit", hasil.nama());
+    assertEquals("yt:LL", hasil.sumber());
+    assertEquals(2, hasil.isi().size());
+  }
+
+  @Test
+  public void daftarKosongTetapTerhubung() throws Exception {
+    var hasil =
+        Penyedia.segarkan(
+            "Santai",
+            "sp:abc",
+            url -> {
+              assertTrue(url.startsWith(Penyedia.SP + "playlists/abc/items?"));
+              return new JSONObject("{items:[]}");
+            });
+    assertEquals("sp:abc", hasil.sumber());
+    assertTrue(hasil.isi().isEmpty());
+  }
+
+  @Test
+  public void tautanHanyaUntukDaftarYouTube() {
+    String alamat = "https://music.youtube.com/playlist?list=PL_A-b";
+    assertEquals(alamat, Penyedia.daftarMusik("y:PL_A-b"));
+    assertEquals(alamat, Penyedia.daftarMusik("yt:PL_A-b"));
+    assertEquals("", Penyedia.daftarMusik("sp:PL_A-b"));
+    assertEquals("", Penyedia.daftarMusik("yt:PL&v=video"));
+    assertEquals("", Penyedia.idAkun("y:PL_A-b"));
+  }
 }

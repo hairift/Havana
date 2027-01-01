@@ -5,4 +5,7 @@
     <string name="terkecil">每首最小文件</string>
     <string name="terbesar">每首最大文件</string>
     <string name="terjadwal">已下载或已加入队列</string>
+    <string name="layananmusik">账号、后台播放、下载和音质由 YouTube Music 管理。后台播放和下载音乐需要 Premium 会员资格。如果未安装应用，将在浏览器中打开。</string>
+    <string name="siapluring">可离线播放</string>
+    <string name="ulangunduh">重试</string>
 </resources>

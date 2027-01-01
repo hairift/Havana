@@ -5,4 +5,7 @@
     <string name="terkecil">Ukuran terkecil per lagu</string>
     <string name="terbesar">Ukuran terbesar per lagu</string>
     <string name="terjadwal">Sudah diunduh atau masuk antrean</string>
+    <string name="layananmusik">Akun, pemutaran latar belakang, unduhan dan kualitas audio dikelola di YouTube Music. Musik memerlukan Premium untuk diputar di latar belakang atau diunduh. Jika aplikasi tidak tersedia, tautan dibuka di peramban.</string>
+    <string name="siapluring">Siap luring</string>
+    <string name="ulangunduh">Coba lagi</string>
 </resources>

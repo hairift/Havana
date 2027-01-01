@@ -5,4 +5,7 @@
     <string name="terkecil">Menor tamaño por canción</string>
     <string name="terbesar">Mayor tamaño por canción</string>
     <string name="terjadwal">En cola o descargado</string>
+    <string name="layananmusik">YouTube Music gestiona tu cuenta, la reproducción en segundo plano, las descargas y la calidad del audio. Para escuchar música en segundo plano o descargarla necesitas Premium. Si la aplicación no está disponible, se abrirá el navegador.</string>
+    <string name="siapluring">Sin conexión</string>
+    <string name="ulangunduh">Reintentar</string>
 </resources>

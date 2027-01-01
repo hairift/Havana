@@ -5,4 +5,7 @@
     <string name="terkecil">各曲の最小ファイル</string>
     <string name="terbesar">各曲の最大ファイル</string>
     <string name="terjadwal">ダウンロード済みまたは待機中</string>
+    <string name="layananmusik">アカウント、バックグラウンド再生、ダウンロード、音質は YouTube Music で管理します。音楽のバックグラウンド再生とダウンロードには Premium が必要です。アプリがない場合はブラウザで開きます。</string>
+    <string name="siapluring">オフライン再生可能</string>
+    <string name="ulangunduh">再試行</string>
 </resources>

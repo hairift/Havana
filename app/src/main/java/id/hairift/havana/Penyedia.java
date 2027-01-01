@@ -64,6 +64,21 @@ final class Penyedia {
     return hasil;
   }
 
+  static String idAkun(String sumber) {
+    return sumber.matches("(yt|sp):[A-Za-z0-9_-]{1,180}") ? sumber.substring(3) : "";
+  }
+
+  static String daftarMusik(String sumber) {
+    if (!sumber.matches("(yt|y):[A-Za-z0-9_-]{1,180}")) return "";
+    return "https://music.youtube.com/playlist?list=" + sumber.substring(sumber.indexOf(':') + 1);
+  }
+
+  static Daftar segarkan(String nama, String sumber, Permintaan api) throws Exception {
+    String id = idAkun(sumber);
+    if (id.isEmpty()) throw new IOException("ID daftar tidak valid");
+    return new Daftar(nama, lagu(sumber.startsWith("sp:"), id, api), sumber);
+  }
+
   static Sinkron impor(boolean spotify, String id, Permintaan api) throws Exception {
     var hasil = new ArrayList<Daftar>();
     String profil = "", suka = "";
