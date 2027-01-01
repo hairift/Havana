@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108" role="img" aria-label="Havana">
+  <circle cx="54" cy="54" r="54" fill="#222329"/>
+  <path fill="#d0f782" d="M24 36a7 7 0 0 1 14 0V54Q43 43 54 43Q65 43 70 34V26a7 7 0 0 1 14 0V72a7 7 0 0 1-14 0V54Q65 65 54 65Q43 65 38 74V82a7 7 0 0 1-14 0Z"/>
+  <circle cx="54" cy="54" r="5" fill="#222329"/>
+</svg>
