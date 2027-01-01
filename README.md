@@ -7,13 +7,13 @@
   <img alt="Media3" src="https://img.shields.io/badge/Media3-1.6.1-8bbcff">
   <img alt="Material 3" src="https://img.shields.io/badge/Material-3-bcafff">
   <img alt="GPLv3" src="https://img.shields.io/badge/Lisensi-GPLv3-ced681">
-  <img alt="Versi pratinjau" src="https://img.shields.io/badge/Pratinjau-0.4.0-cef583">
-  <p><a href="https://github.com/hairift/Havana/releases/download/v0.4.0/Havana-0.4.0.apk"><b>Unduh APK</b></a> · <a href="https://hairift.github.io/Havana/">Situs</a> · <a href="https://github.com/hairift/Havana/releases/tag/v0.4.0">Catatan rilis</a> · <a href="docs/panduan.md">Panduan</a> · <a href="docs/rancangan.md">Rancangan</a></p>
+  <img alt="Versi pratinjau" src="https://img.shields.io/badge/Pratinjau-0.4.1-cef583">
+  <p><a href="https://github.com/hairift/Havana/releases/download/v0.4.1/Havana-0.4.1.apk"><b>Unduh APK</b></a> · <a href="https://hairift.github.io/Havana/">Situs</a> · <a href="https://github.com/hairift/Havana/releases/tag/v0.4.1">Catatan rilis</a> · <a href="docs/panduan.md">Panduan</a> · <a href="docs/rancangan.md">Rancangan</a></p>
 </div>
 
 Pilih berkas di ponsel atau pindai koleksi musik. Havana menyimpan antrean terakhir, menampilkan lirik yang Anda sediakan, dan merangkum waktu dengar di perangkat. Pemutaran lokal bekerja tanpa akun dan tanpa internet.
 
-**Versi 0.4.0 masih berupa pratinjau.** APK universal ditujukan untuk Android 8.0 ke atas. Uji pemasangan dilakukan pada emulator Android 16 x86_64. Perangkat fisik, versi Android lain, dan seluruh kombinasi codec belum diuji.
+**Versi 0.4.1 masih berupa pratinjau.** APK universal ditujukan untuk Android 8.0 ke atas. Uji pemasangan dilakukan pada emulator Android 16 x86_64. Perangkat fisik, versi Android lain, dan seluruh kombinasi codec belum diuji.
 
 ## Galeri
 
@@ -46,6 +46,8 @@ Ketuk gambar untuk melihat ukuran penuh. Galeri lokal menggunakan berkas audio h
 [![Pemutar dalam posisi mendatar](docs/img/lanskap.webp)](docs/img/lanskap.webp)
 
 ### Musik daring dan unduhan
+
+Pada versi 0.4.1, perbarui satu daftar akun, buka lagu atau daftar di aplikasi YouTube Music, dan pantau unduhan Havana dari **Koleksi → Unduh**. [Panduan layanan](docs/layanan.md) menjelaskan izin akun, pilihan format dan cara memutar berkas yang sudah lengkap.
 
 | Katalog | Album dan lisensi | Pilihan format |
 |:---:|:---:|:---:|
@@ -81,7 +83,7 @@ Pada hasil YouTube Music, buka **⋯ → Pasangkan rekaman** untuk memilih salin
 
 ## Pemasangan
 
-1. Buka [rilis v0.4.0](https://github.com/hairift/Havana/releases/tag/v0.4.0) dan unduh **Havana-0.4.0.apk**. Cocokkan SHA-256 dengan berkas checksum.
+1. Buka [rilis v0.4.1](https://github.com/hairift/Havana/releases/tag/v0.4.1) dan unduh **Havana-0.4.1.apk**. Cocokkan SHA-256 dengan berkas checksum.
 2. Buka APK pada perangkat Android. Jika diperlukan, izinkan pemasangan dari aplikasi pembuka berkas untuk sementara.
 3. Buka Havana dan pilih bahasa. Gunakan **Pilih berkas** bila Anda hanya ingin memberikan akses ke lagu tertentu.
 

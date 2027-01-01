@@ -25,6 +25,18 @@ Havana dapat memutar berkas lokal tanpa masuk akun. Fitur jaringan memakai layan
 - Metadata diimpor ke daftar putar. Judul dan artis dicocokkan dengan pustaka yang tersedia. Buka daftar lalu tekan **Cocok di perangkat** setelah menambahkan rekaman. Jumlah di Koleksi mengikuti entri yang diimpor. Angka pada **Cocok di perangkat** menunjukkan berapa lagu yang tersedia di perangkat. Daftar menampilkan 25 entri sekaligus. Tekan **Berikutnya** untuk menampilkan judul lain. Ketuk judul untuk membuka tautan atau mencari lagu tersebut. Pencocokan dapat melewatkan versi konser, remix, atau judul yang berbeda.
 - Menu **Video · YouTube Music** di pemutar mencari metadata video dengan kecocokan nama artis dan judul. Jika judul dan artis cocok, Havana membuka pemutar resmi YouTube di dalam aplikasi. Pilihan pencarian melalui akun menampilkan daftar hasil. Penyematan membutuhkan izin dari pemilik video. Havana menjeda sesi lokal saat pemutar resmi dibuka dan menutupnya ketika aplikasi masuk latar belakang. Pemutaran video di dalam Havana memakai berkas pilihan pengguna atau pustaka yang telah diizinkan.
 
+## Memperbarui satu daftar dan membuka YouTube Music
+
+Pilih **Koleksi → Daftar putar**, buka daftar yang terhubung, lalu ketuk **Sinkronkan pustaka**. Untuk daftar akun, Havana meminta otorisasi penyedia dan membaca semua halaman daftar tersebut, termasuk daftar suka YouTube. Daftar kosong tetap terhubung. Jika permintaan gagal, salinan sebelumnya tetap tersedia.
+
+Di hasil pencarian lagu YouTube, pilih **⋯ → YouTube Music ↗**. Tombol yang sama di daftar terhubung membuka daftar aslinya. Dari menu impor, tombol ini membuka pustaka YouTube Music. Android mencoba aplikasi resmi kemudian penangan tautan yang tersedia. Masuk di aplikasi resmi tidak memberi Havana akses ke akun.
+
+Pemutaran musik di latar belakang, unduhan lagu atau daftar, dan pengaturan kualitas untuk konten YouTube mengikuti ketentuan aplikasi resmi dan keanggotaan pengguna. Lihat [fitur Premium](https://support.google.com/youtubemusic/answer/6313552?hl=id), [unduhan](https://support.google.com/youtubemusic/answer/6313535?hl=id) dan [kualitas audio](https://support.google.com/youtubemusic/answer/9076559?hl=id). Berkas serta progres dari aplikasi resmi tetap berada di sana.
+
+## Memeriksa unduhan Havana
+
+Pada **Koleksi → Unduh**, baris **Siap luring** menghitung berkas yang sudah selesai. Bilah menunjukkan bagian byte yang diterima jika semua ukuran diketahui. Jika ada ukuran yang belum diketahui, bilah menunjukkan bagian lagu yang selesai. **Putar · Siap luring** hanya memutar hasil yang lengkap. **Coba lagi** membuka pilihan format untuk unduhan yang gagal. Entri yang masih menunggu jaringan tetap ditangani Android.
+
 ## Mendengarkan dari katalog publik
 
 1. Di **Cari**, isi judul atau artis lalu ketuk **YouTube Music**. Pilih lagu, video, album, artis atau daftar putar. Pilihan **Hubungkan akun** memakai otorisasi Google terpisah.
@@ -64,7 +76,7 @@ Saat sinkronisasi berhasil, menu impor menampilkan nama profil bila tersedia. Si
 ### Google
 
 1. Pada proyek Google Cloud milik penerbit, aktifkan YouTube Data API v3 dan atur layar persetujuan OAuth. Tambahkan pengguna uji bila proyek masih dalam pengujian.
-2. Daftarkan klien Android dengan paket `id.hairift.havana` serta SHA-1 sertifikat APK yang digunakan. Untuk APK resmi v0.4.0, SHA-1 sertifikat adalah `4D:BB:3F:C3:E8:E5:F7:F3:EC:08:3D:F1:F7:EA:F1:76:D2:5B:FC:3D`. Build debug dan fork memerlukan pendaftaran sertifikat sendiri.
+2. Daftarkan klien Android dengan paket `id.hairift.havana` serta SHA-1 sertifikat APK yang digunakan. Untuk APK resmi v0.4.1, SHA-1 sertifikat adalah `4D:BB:3F:C3:E8:E5:F7:F3:EC:08:3D:F1:F7:EA:F1:76:D2:5B:FC:3D`. Build debug dan fork memerlukan pendaftaran sertifikat sendiri.
 3. Gunakan perangkat dengan Google Play Services dan berikan cakupan `youtube.readonly` saat diminta. Coba impor satu daftar milik akun uji. Pastikan tautan dapat dibuka dan lagu yang cocok muncul di daftar lokal.
 
 Rujukan teknis tersedia di [otorisasi Android](https://developer.android.com/identity/authorization) dan [YouTube Data API](https://developers.google.com/youtube/v3/docs/playlistItems/list).
