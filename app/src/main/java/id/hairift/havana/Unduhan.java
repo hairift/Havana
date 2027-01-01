@@ -235,11 +235,37 @@ final class Unduhan {
         }
         editor.apply();
       }
-      status.clear();
       status.putAll(baru);
+      status.keySet().retainAll(baru.keySet());
     } catch (RuntimeException diabaikan) {
       /* Coba kembali pada pembaruan berikutnya. */
     }
+  }
+
+  record Ringkasan(List<Lagu> siap, List<Lagu> gagal, long diterima, long total) {}
+
+  static Ringkasan rangkum(List<Lagu> daftar, Map<String, Status> keadaan) {
+    var siap = new ArrayList<Lagu>();
+    var gagal = new ArrayList<Lagu>();
+    long diterima = 0, total = 0;
+    boolean lengkap = true;
+    for (var lagu : daftar) {
+      var nilai = keadaan.get(lagu.alamat());
+      if (nilai == null) {
+        lengkap = false;
+        continue;
+      }
+      if (nilai.kode() == DownloadManager.STATUS_SUCCESSFUL) siap.add(lagu);
+      if (nilai.kode() == DownloadManager.STATUS_FAILED) gagal.add(lagu);
+      diterima += Math.max(0, nilai.diterima());
+      if (nilai.total() <= 0) lengkap = false;
+      else total += nilai.total();
+    }
+    return new Ringkasan(siap, gagal, diterima, lengkap ? total : -1);
+  }
+
+  Ringkasan ringkasan(List<Lagu> daftar) {
+    return rangkum(daftar, status);
   }
 
   boolean ada(String alamat) {

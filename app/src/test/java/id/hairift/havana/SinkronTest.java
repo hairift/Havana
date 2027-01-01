@@ -180,4 +180,35 @@ public class SinkronTest {
     assertEquals("", Penyedia.daftarMusik("yt:PL&v=video"));
     assertEquals("", Penyedia.idAkun("y:PL_A-b"));
   }
+
+  @Test
+  public void progresMenimbangUkuranBerkasDanMemisahkanKegagalan() {
+    var a = new Lagu("a", "A", "", "", "", 0);
+    var b = new Lagu("b", "B", "", "", "", 0);
+    var c = new Lagu("c", "C", "", "", "", 0);
+    var status = new HashMap<String, Unduhan.Status>();
+    status.put("a", new Unduhan.Status(android.app.DownloadManager.STATUS_SUCCESSFUL, 10, 10));
+    status.put("b", new Unduhan.Status(android.app.DownloadManager.STATUS_RUNNING, 20, 90));
+    status.put("c", new Unduhan.Status(android.app.DownloadManager.STATUS_FAILED, 0, 10));
+    var hasil = Unduhan.rangkum(Arrays.asList(a, b, c), status);
+    assertEquals(30, hasil.diterima());
+    assertEquals(110, hasil.total());
+    assertEquals(Collections.singletonList(a), hasil.siap());
+    assertEquals(Collections.singletonList(c), hasil.gagal());
+  }
+
+  @Test
+  public void progresTidakMenebakJumlahByte() {
+    var a = new Lagu("a", "A", "", "", "", 0);
+    var b = new Lagu("b", "B", "", "", "", 0);
+    var hasil =
+        Unduhan.rangkum(
+            Arrays.asList(a, b),
+            Collections.singletonMap(
+                "a", new Unduhan.Status(android.app.DownloadManager.STATUS_PAUSED, 12, -1)));
+    assertEquals(-1, hasil.total());
+    assertEquals(12, hasil.diterima());
+    assertTrue(hasil.siap().isEmpty());
+    assertTrue(hasil.gagal().isEmpty());
+  }
 }

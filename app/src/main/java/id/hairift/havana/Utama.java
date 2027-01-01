@@ -281,10 +281,14 @@ public final class Utama extends Berkas implements Player.Listener {
     kontrol.setContentDescription(s(mesin.isPlaying() ? R.string.jeda : R.string.putar));
   }
 
+  private Runnable pantauUnduhan;
+
   private void perbarui() {
-    if (!indikator.isEmpty() && SystemClock.elapsedRealtime() > cekUnduhan) {
+    if ((pantauUnduhan != null || !indikator.isEmpty())
+        && SystemClock.elapsedRealtime() > cekUnduhan) {
       cekUnduhan = SystemClock.elapsedRealtime() + 1300;
       unduhan.perbarui();
+      if (pantauUnduhan != null) pantauUnduhan.run();
       indikator.forEach(
           (v, l) -> {
             String tanda = unduhan.tanda(l.alamat());
@@ -373,6 +377,7 @@ public final class Utama extends Berkas implements Player.Listener {
     akar.setGravity(Gravity.TOP);
     akar.removeAllViews();
     indikator.clear();
+    pantauUnduhan = null;
     posisi = null;
     kontrol = null;
     teksLirik.clear();
@@ -1200,12 +1205,51 @@ public final class Utama extends Berkas implements Player.Listener {
                   : new ArrayList<>(pustaka.koleksi.values()));
   }
 
+  private void panelUnduhan(List<Lagu> daftar) {
+    var ukuran = label("", 14, redup, false);
+    var progres = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
+    progres.setProgressTintList(android.content.res.ColorStateList.valueOf(aksen));
+    var siap =
+        tombol(
+            "",
+            false,
+            () -> {
+              var lagu = unduhan.ringkasan(daftar).siap();
+              if (!lagu.isEmpty()) putar(lagu, 0);
+            });
+    var ulang = tombol("", false, () -> unduhan.pilih(unduhan.ringkasan(daftar).gagal()));
+    isi.addView(ukuran);
+    isi.addView(progres, MATCH_PARENT, dp(18));
+    isi.addView(siap, MATCH_PARENT, WRAP_CONTENT);
+    isi.addView(ulang, MATCH_PARENT, WRAP_CONTENT);
+    spasi(isi, 10);
+    pantauUnduhan =
+        () -> {
+          var hasil = unduhan.ringkasan(daftar);
+          String jumlah = hasil.siap().size() + "/" + daftar.size();
+          String nilai = android.text.format.Formatter.formatShortFileSize(this, hasil.diterima());
+          if (hasil.total() > 0)
+            nilai += " / " + android.text.format.Formatter.formatShortFileSize(this, hasil.total());
+          ukuran.setText(s(R.string.siapluring) + " · " + jumlah + "    " + nilai);
+          progres.setProgress(
+              hasil.total() > 0
+                  ? (int) (100.0 * hasil.diterima() / hasil.total())
+                  : 100 * hasil.siap().size() / daftar.size());
+          siap.setVisibility(hasil.siap().isEmpty() ? View.GONE : View.VISIBLE);
+          siap.setText(s(R.string.putar) + " · " + s(R.string.siapluring));
+          ulang.setVisibility(hasil.gagal().isEmpty() ? View.GONE : View.VISIBLE);
+          ulang.setText(s(R.string.ulangunduh) + " · " + hasil.gagal().size());
+        };
+    pantauUnduhan.run();
+  }
+
   private void daftarLagu(List<Lagu> daftar) {
     if (daftar.isEmpty()) {
       kosong(isi);
       return;
     }
-    if (daftar.stream().anyMatch(l -> l.alamat().startsWith("https://"))) {
+    if (halaman == R.string.koleksi && kategori == R.string.unduh) panelUnduhan(daftar);
+    else if (daftar.stream().anyMatch(l -> l.alamat().startsWith("https://"))) {
       aksi(
           isi,
           s(R.string.unduh)
