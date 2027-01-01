@@ -72,8 +72,10 @@ public class Widget extends AppWidgetProvider {
   }
 
   @Override
-  public void onReceive(Context c, Intent intent) {
-    super.onReceive(c, intent);
+  public void onReceive(Context penerima, Intent intent) {
+    super.onReceive(penerima, intent);
+    // Android melarang koneksi layanan melalui konteks BroadcastReceiver.
+    Context c = penerima.getApplicationContext();
     if (!"id.hairift.KONTROL".equals(intent.getAction())) return;
     var tugas = goAsync();
     var koneksi =
