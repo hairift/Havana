@@ -16,7 +16,8 @@ Havana dapat memutar berkas lokal tanpa masuk akun. Fitur jaringan memakai layan
 
 - Ketik kueri di **Cari**, lalu pilih **Apple Music** atau **YouTube Music**. Pilihan tautan resmi membuka penyedia di luar Havana. Pencarian melalui YouTube Data API memerlukan otorisasi Google.
 - **Beranda → Dunia** menyusun peringkat Havana dari 25 lagu teratas per wilayah di Indonesia, Jepang, Amerika Serikat, Prancis, Spanyol, Tiongkok, Brasil, India, Korea Selatan, dan Britania Raya. Posisi pertama bernilai 25 poin, posisi terakhir satu poin. Judul dan artis dinormalisasi sebelum poin dijumlahkan. Hasil ditampilkan bila setidaknya lima wilayah merespons. Peringkat resmi tiap negara dapat dilihat di **Cari → Tangga lagu**.
-- **Rilis artis** mencari album terbaru yang tersedia pada hasil pencarian untuk artis teratas di riwayat dengar. Pencarian dikirim setelah persetujuan.
+- **Rilis artis** mencari album terbaru yang tersedia pada hasil pencarian untuk artis teratas di riwayat dengar atau dari lagu favorit. Pencarian dikirim setelah persetujuan.
+- **Pilihan hari ini · Apple Music** menampilkan nama hingga lima artis sebelum meminta izin pencarian. Havana menyaring judul yang sudah ada di pustaka, menghapus duplikat, lalu memilih hingga lima lagu per artis dengan urutan harian. Ketuk judul untuk membuka layanan resmi. Pencarian ini memakai katalog Indonesia.
 - Gunakan **Koleksi → Daftar putar → Impor daftar putar**, tempel tautan dari penyedia, atau bagikan tautan ke Havana melalui Android. Sinkronisasi membaca daftar yang dapat diakses akun. Havana tidak menulis perubahan ke penyedia.
 - Metadata diimpor ke daftar putar. Judul dan artis dicocokkan dengan pustaka yang tersedia. Buka daftar lalu tekan **Cocok di perangkat** setelah menambahkan rekaman. Gunakan **Buka tautan resmi** untuk melihat hasil dari penyedia. Pencocokan dapat melewatkan versi konser, remix, atau judul yang berbeda.
 - Menu **Video · YouTube Music** di pemutar mencari metadata video dengan kecocokan nama artis dan judul. Pilih hasil untuk membuka pemutar resmi YouTube di dalam aplikasi atau ikuti tautan penyedia. Penyematan membutuhkan izin dari pemilik video. Havana menjeda sesi lokal saat pemutar resmi dibuka dan menutupnya ketika aplikasi masuk latar belakang. Pemutaran video di dalam Havana memakai berkas pilihan pengguna atau pustaka yang telah diizinkan.
@@ -36,7 +37,7 @@ Integrasi akun memerlukan pendaftaran aplikasi pada penyedia. Kunci privat penan
 ### Google
 
 1. Pada proyek Google Cloud milik penerbit, aktifkan YouTube Data API v3 dan atur layar persetujuan OAuth. Tambahkan pengguna uji bila proyek masih dalam pengujian.
-2. Daftarkan klien Android dengan paket `id.hairift.havana` serta SHA-1 sertifikat APK yang digunakan. Untuk APK resmi v0.2.0, SHA-1 sertifikat adalah `4D:BB:3F:C3:E8:E5:F7:F3:EC:08:3D:F1:F7:EA:F1:76:D2:5B:FC:3D`. Build debug dan fork memerlukan pendaftaran sertifikat sendiri.
+2. Daftarkan klien Android dengan paket `id.hairift.havana` serta SHA-1 sertifikat APK yang digunakan. Untuk APK resmi v0.2.1, SHA-1 sertifikat adalah `4D:BB:3F:C3:E8:E5:F7:F3:EC:08:3D:F1:F7:EA:F1:76:D2:5B:FC:3D`. Build debug dan fork memerlukan pendaftaran sertifikat sendiri.
 3. Gunakan perangkat dengan Google Play Services dan berikan cakupan `youtube.readonly` saat diminta. Coba impor satu daftar milik akun uji. Pastikan tautan dapat dibuka dan lagu yang cocok muncul di daftar lokal.
 
 Rujukan teknis tersedia di [otorisasi Android](https://developer.android.com/identity/authorization) dan [YouTube Data API](https://developers.google.com/youtube/v3/docs/playlistItems/list).
@@ -82,4 +83,3 @@ Cache pemutaran dibatasi 256 MiB dan membuang bagian yang paling lama tidak digu
 ## Pembaruan
 
 Pemeriksaan harian memakai JobScheduler saat ada jaringan. Jadwal dapat tertunda karena penghematan baterai. Pemeriksaan bisa dimatikan di Pengaturan. **Periksa sekarang** membaca rilis GitHub termasuk versi pratinjau. Sesudah pengguna memilih unduh, Havana memeriksa SHA-256, paket, versi, dan sertifikat. Android tetap meminta persetujuan pemasangan. Jika pemasangan diblokir, gunakan [halaman rilis](https://github.com/hairift/Havana/releases).
-

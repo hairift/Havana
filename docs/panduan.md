@@ -31,6 +31,12 @@ Ketuk **⋯** di layar pemutar untuk memilih mode berkendara, pengatur tidur, ke
 
 Buka **Lirik** dan pilih berkas LRC atau TXT milik Anda. Untuk menggunakan LRCLIB, ketuk **Cari · LRCLIB** dan setujui pengiriman metadata. Pilih hasil yang sesuai. Berkas lokal tetap bisa digunakan saat layanan tidak tersedia. Batasnya 65.536 karakter dan 500 penanda waktu. Format LRC mendukung menit, detik, dan pecahan detik hingga tiga angka. Ketuk baris sinkron untuk berpindah posisi, tahan untuk membagikan kartu gambar. TXT ditampilkan sebagai teks biasa. Pada LRC, gunakan **Pilih baris** untuk membuat kartu dari beberapa baris. Ketuk **Bagikan** atau **Simpan ke galeri**. Pada Android 8 dan 9, pilih sendiri folder tujuan.
 
+### Memasang Canvas
+
+Di pemutar penuh, buka **⋯ → Canvas → Pilih berkas**. Pilih video dari perangkat. Havana mengulang klip tanpa suara di atas sampul ketika musik diputar. Klip ikut berhenti ketika musik dijeda atau aplikasi berada di latar belakang. Di Jelajah, video bawaan lagu mendapat prioritas. Pilih **Canvas → Hapus** untuk melepas klip tanpa menghapus berkas aslinya.
+
+Pilihan klip tersimpan di perangkat dan tidak disertakan dalam cadangan. Jika sumber dipindahkan atau izin baca dicabut, pilih ulang berkasnya.
+
 ## Statistik dan arsip
 
 Buka Statistik untuk melihat grafik tujuh hari dan distribusi waktu dengar sepanjang hari. Ketuk batang jam untuk melihat durasi. Genre mengikuti metadata rekaman. Sesudah memperbarui dari 0.1.0, jalankan pemindaian ulang untuk membaca genre pada Android 11 atau lebih baru.

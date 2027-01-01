@@ -7,13 +7,13 @@
   <img alt="Media3" src="https://img.shields.io/badge/Media3-1.6.1-8bbcff">
   <img alt="Material 3" src="https://img.shields.io/badge/Material-3-bcafff">
   <img alt="GPLv3" src="https://img.shields.io/badge/Lisensi-GPLv3-ced681">
-  <img alt="Versi pratinjau" src="https://img.shields.io/badge/Pratinjau-0.2.0-cef583">
-  <p><a href="https://github.com/hairift/Havana/releases/download/v0.2.0/Havana-0.2.0.apk"><b>Unduh APK</b></a> · <a href="https://hairift.github.io/Havana/">Situs</a> · <a href="https://github.com/hairift/Havana/releases/tag/v0.2.0">Catatan rilis</a> · <a href="docs/panduan.md">Panduan</a> · <a href="docs/rancangan.md">Rancangan</a></p>
+  <img alt="Versi pratinjau" src="https://img.shields.io/badge/Pratinjau-0.2.1-cef583">
+  <p><a href="https://github.com/hairift/Havana/releases/download/v0.2.1/Havana-0.2.1.apk"><b>Unduh APK</b></a> · <a href="https://hairift.github.io/Havana/">Situs</a> · <a href="https://github.com/hairift/Havana/releases/tag/v0.2.1">Catatan rilis</a> · <a href="docs/panduan.md">Panduan</a> · <a href="docs/rancangan.md">Rancangan</a></p>
 </div>
 
 Pilih berkas di ponsel atau pindai koleksi musik. Havana menyimpan antrean terakhir, menampilkan lirik yang Anda sediakan, dan merangkum waktu dengar di perangkat. Pemutaran lokal bekerja tanpa akun dan tanpa internet.
 
-**Versi 0.2.0 masih berupa pratinjau.** APK universal ditujukan untuk Android 8.0 ke atas. Uji pemasangan dilakukan pada emulator Android 16 x86_64. Perangkat fisik, versi Android lain, dan seluruh kombinasi codec belum diuji.
+**Versi 0.2.1 masih berupa pratinjau.** APK universal ditujukan untuk Android 8.0 ke atas. Uji pemasangan dilakukan pada emulator Android 16 x86_64. Perangkat fisik, versi Android lain, dan seluruh kombinasi codec belum diuji.
 
 ## Galeri
 
@@ -49,10 +49,10 @@ Ketuk gambar untuk melihat ukuran penuh. Tangkapan layar berasal dari emulator d
 
 | Bagian | Yang dapat dilakukan |
 | --- | --- |
-| Beranda dan Jelajah | Buka pilihan harian, album, riwayat, atau usap vertikal untuk berpindah lagu lokal. |
+| Beranda dan Jelajah | Buka pilihan harian dari koleksi atau cari lagu lain dari artis favorit di Apple Music, album, riwayat, atau usap vertikal untuk berpindah lagu lokal. |
 | Koleksi | Pindai MediaStore, pilih berkas, cari judul, urutkan, buat daftar putar, dan tandai favorit. |
 | Pemutar | Dengarkan di latar belakang, seret lagu dalam antrean, ulangi, acak, lompat 5 atau 10 detik, ubah kecepatan, dan pilih crossfade atau timer dengan penurunan volume. |
-| Audio dan video | Atur equalizer, penguat bas dan volume sesuai dukungan perangkat, lewati hening, lanjutkan lewat radio lokal, atau tampilkan video dari berkas yang dipilih. |
+| Audio dan video | Atur equalizer, penguat bas dan volume sesuai dukungan perangkat, lewati hening, lanjutkan lewat radio lokal, tampilkan video atau pasangkan klip Canvas tanpa suara ke lagu pilihan. |
 | Lirik | Cari lirik melalui LRCLIB atau impor LRC dan TXT. Ketuk baris sinkron untuk menuju waktu tertentu atau tahan untuk membuat kartu. |
 | Katalog | Telusuri metadata Apple Music, rilis artis dan tangga lagu per negara. Lihat peringkat dunia dari sepuluh wilayah dan impor daftar putar Spotify JSON atau YouTube CSV. |
 | Pustaka pribadi | Impor daftar HTTPS dan unduh sumber yang diizinkan satu per satu atau sekaligus. Lihat [format JSON](docs/panduan.md#menambahkan-musik). |
@@ -63,7 +63,7 @@ Ketuk gambar untuk melihat ukuran penuh. Tangkapan layar berasal dari emulator d
 
 ## Pemasangan
 
-1. Buka [rilis v0.2.0](https://github.com/hairift/Havana/releases/tag/v0.2.0) dan unduh **Havana-0.2.0.apk**. Cocokkan SHA-256 dengan berkas checksum.
+1. Buka [rilis v0.2.1](https://github.com/hairift/Havana/releases/tag/v0.2.1) dan unduh **Havana-0.2.1.apk**. Cocokkan SHA-256 dengan berkas checksum.
 2. Buka APK pada perangkat Android. Jika diperlukan, izinkan pemasangan dari aplikasi pembuka berkas untuk sementara.
 3. Buka Havana dan pilih bahasa. Gunakan **Pilih berkas** bila Anda hanya ingin memberikan akses ke lagu tertentu.
 
