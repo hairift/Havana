@@ -24,10 +24,10 @@ final class VideoResmi {
   }
 
   static Dialog tampil(Utama layar, String id) {
-    return putar(layar, Collections.singletonList(id), false);
+    return putar(layar, Collections.singletonList(id), false, false);
   }
 
-  static Dialog putar(Utama layar, List<String> daftar, boolean vertikal) {
+  static Dialog putar(Utama layar, List<String> daftar, boolean vertikal, boolean radio) {
     if (daftar.isEmpty() || daftar.stream().anyMatch(i -> !i.matches("[A-Za-z0-9_-]{11}")))
       throw new IllegalArgumentException();
     int[] posisi = {0};
@@ -63,14 +63,20 @@ final class VideoResmi {
           }
         });
     layar.isi(wadah, web);
+    var aliran = new AliranVideo(layar, dialog, web, daftar, posisi);
     if (vertikal) {
       var arah = layar.baris(wadah);
       var hitung = layar.label("1 / " + daftar.size(), 16, Color.WHITE, true);
       java.util.function.IntConsumer geser =
           delta -> {
             int baru = posisi[0] + delta;
-            if (baru < 0 || baru >= daftar.size()) return;
+            Runnable jumlah = () -> hitung.setText((posisi[0] + 1) + " / " + daftar.size());
+            if (baru < 0 || baru >= daftar.size()) {
+              if (baru >= daftar.size()) aliran.lanjut(jumlah);
+              return;
+            }
             posisi[0] = baru;
+            aliran.lanjut(jumlah);
             hitung.setText((baru + 1) + " / " + daftar.size());
             web.loadUrl(
                 "https://www.youtube.com/embed/" + daftar.get(baru) + "?autoplay=1",
@@ -126,6 +132,10 @@ final class VideoResmi {
           return inset;
         });
     wadah.requestApplyInsets();
+    if (radio) {
+      aliran.radio();
+      return dialog;
+    }
     web.loadUrl(
         "https://www.youtube.com/embed/"
             + id

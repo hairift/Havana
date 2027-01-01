@@ -1602,6 +1602,10 @@ public final class Utama extends Berkas implements Player.Listener {
   }
 
   private void putarVideo(List<Katalog.Hasil> lagu, boolean vertikal) {
+    putarVideo(lagu, vertikal, false);
+  }
+
+  private void putarVideo(List<Katalog.Hasil> lagu, boolean vertikal, boolean radio) {
     var daftar = new ArrayList<String>();
     for (var item : lagu) {
       String id = VideoResmi.id(Uri.parse(item.tautan()));
@@ -1613,7 +1617,7 @@ public final class Utama extends Berkas implements Player.Listener {
     }
     mesin.pause();
     try {
-      dialogVideo = VideoResmi.putar(this, daftar, vertikal);
+      dialogVideo = VideoResmi.putar(this, daftar, vertikal, radio);
     } catch (RuntimeException e) {
       pesan(s(R.string.gagal));
     }
@@ -1864,7 +1868,15 @@ public final class Utama extends Berkas implements Player.Listener {
         },
         i -> {
           if (i == 2) {
-            muatMusik("Radio", () -> MusikPublik.radio(id), true);
+            int asal = halaman, giliran = ++permintaan;
+            pesan("Radio …");
+            jalankan(
+                () -> {
+                  var hasil = MusikPublik.radio(id);
+                  return () -> {
+                    if (giliran == permintaan && asal == halaman) putarVideo(hasil, false, true);
+                  };
+                });
             return;
           }
           if (i == 3) {

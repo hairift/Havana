@@ -9,6 +9,15 @@ import org.junit.Test;
 
 public class MusikPublikTest {
   @Test
+  public void radioMenyambungTanpaMengulang() {
+    var awal = Arrays.asList("12345678901", "aaaaaaaaaaa");
+    var calon =
+        Arrays.asList("12345678901", "bbbbbbbbbbb", null, "rusak", "bbbbbbbbbbb", "ccccccccccc");
+    assertEquals(Arrays.asList("bbbbbbbbbbb", "ccccccccccc"), AliranVideo.baru(awal, calon));
+    assertTrue(AliranVideo.baru(awal, awal).isEmpty());
+  }
+
+  @Test
   public void urutanRadioTidakMemuatDuplikat() throws Exception {
     var radio = new JSONArray();
     for (String id : new String[] {"12345678901", "12345678901", "id-rusak", "abcdefghijk"}) {

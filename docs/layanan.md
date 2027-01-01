@@ -32,7 +32,7 @@ Havana dapat memutar berkas lokal tanpa masuk akun. Fitur jaringan memakai layan
 3. Gunakan **Impor daftar putar → URL** untuk menempelkan tautan biasa atau ID. Pilih **Impor daftar publik**. Spotify dapat membatasi jumlah lagu yang ditampilkan dalam sematan publik. Buka daftar yang sudah diimpor lalu ketuk **Sinkronkan pustaka** untuk meminta ulang metadata publik.
 4. Dari daftar, gunakan **YouTube Music · Putar** untuk membuka lagu YouTube atau mencari padanan lagu Spotify secara berurutan. Judul dan artis dikirim setelah persetujuan. Pasangan disimpan di perangkat. Hasil menunjukkan jumlah yang cocok dibandingkan dengan jumlah entri. Pindah halaman untuk menghentikan pencarian berikutnya.
 
-Katalog publik memakai struktur data halaman penyedia yang dapat berubah. Tidak ada kata sandi atau kuki akun yang diminta. Pemutar YouTube memerlukan koneksi dan izin penyematan. Beberapa video memerlukan interaksi atau pembukaan di aplikasi YouTube. Antrean sematan memuat hingga 100 video. Pemutar ditutup ketika Havana masuk latar belakang.
+Katalog publik memakai struktur data halaman penyedia yang dapat berubah. Tidak ada kata sandi atau kuki akun yang diminta. Pemutar YouTube memerlukan koneksi dan izin penyematan. Beberapa video memerlukan interaksi atau pembukaan di aplikasi YouTube. Antrean biasa memuat hingga 100 video. Radio dan Jelajah meminta rekomendasi tambahan dari lagu aktif ketika tersisa paling banyak empat entri. Havana melewati ID yang sudah masuk antrean. Jika hasil kosong atau koneksi terputus, daftar yang sudah dimuat tetap tersedia. Pemutar ditutup ketika Havana masuk latar belakang.
 
 ## Mendengarkan dan mengunduh rekaman terbuka
 
