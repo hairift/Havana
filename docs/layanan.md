@@ -34,6 +34,13 @@ Havana dapat memutar berkas lokal tanpa masuk akun. Fitur jaringan memakai layan
 
 Katalog publik memakai struktur data halaman penyedia yang dapat berubah. Tidak ada kata sandi atau kuki akun yang diminta. Pemutar YouTube memerlukan koneksi dan izin penyematan. Beberapa video memerlukan interaksi atau pembukaan di aplikasi YouTube. Antrean biasa memuat hingga 100 video. Radio dan Jelajah meminta rekomendasi tambahan dari lagu aktif ketika tersisa paling banyak empat entri. Havana melewati ID yang sudah masuk antrean. Jika hasil kosong atau koneksi terputus, daftar yang sudah dimuat tetap tersedia. Pemutar ditutup ketika Havana masuk latar belakang.
 
+## Memutar rekaman sendiri dari hasil pencarian
+
+1. Tambahkan berkas audio, daftar HTTPS atau album Internet Archive ke Koleksi. Cari lagu melalui YouTube Music.
+2. Havana mencocokkan judul dan artis dengan rekaman di Koleksi. Bila ada beberapa versi yang sama, pilih **⋯ → Pasangkan rekaman** pada hasil yang diinginkan. Pasangan manual tersimpan di perangkat. Untuk membatalkannya, buka menu yang sama dan pilih **Lepas pasangan**. Ikon di tiap baris daftar impor juga dapat digunakan untuk memasangkan rekaman.
+3. **Putar koleksi** membuka antrean audio dari pasangan yang tersedia. Gunakan widget, notifikasi atau layar kunci saat aplikasi berada di latar belakang. Tombol **Putar** pada hasil video tetap membuka pemutar resmi YouTube di layar depan.
+4. Jika pasangan mempunyai sumber berkas HTTPS, pilih **Unduh** pada baris atau bagian atas daftar. Havana mengambil salinan dari alamat rekaman di Koleksi. Tautan YouTube dan Spotify hanya digunakan sebagai identitas katalog. Pasangan manual, nama profil dan token akun tidak disertakan dalam cadangan.
+
 ## Mendengarkan dan mengunduh rekaman terbuka
 
 Di **Cari**, masukkan kata kunci lalu pilih **Internet Archive · Creative Commons**. Jika kolom kosong, pencarian memakai kata *ambient*. Pilih album dan periksa tautan sumber serta lisensi yang dicantumkan pengunggah. Pilih **Putar** untuk streaming atau **Unduh** untuk memilih format yang tersedia. Untuk satu lagu saja, tambahkan album ke daftar putar dan buka menu lagu. Tindakan tersebut juga memasukkan metadata album ke koleksi. Periksa status unduhan melalui **Koleksi → Unduh**.
@@ -52,10 +59,12 @@ Pada menu impor, pilih **Spotify JSON / YouTube CSV** untuk membaca salinan data
 
 Integrasi akun memerlukan pendaftaran aplikasi pada penyedia. Kunci privat penandatanganan, rahasia klien, dan token OAuth tidak boleh dibagikan atau dimasukkan ke Git.
 
+Saat sinkronisasi berhasil, menu impor menampilkan nama profil bila tersedia. Sinkronisasi membaca halaman lanjutan untuk daftar dan isinya. Daftar privat dikenali berdasarkan ID penyedia. Perubahan nama di layanan tidak mengganti nama yang sudah tersimpan di perangkat. Daftar yang tak bisa dibaca karena izin atau karena sudah dihapus dilewati. Havana tidak menghapus salinan lokal hanya karena daftar tidak lagi dapat diakses. Jika izin memungkinkan, sinkronisasi YouTube juga membaca daftar video yang disukai.
+
 ### Google
 
 1. Pada proyek Google Cloud milik penerbit, aktifkan YouTube Data API v3 dan atur layar persetujuan OAuth. Tambahkan pengguna uji bila proyek masih dalam pengujian.
-2. Daftarkan klien Android dengan paket `id.hairift.havana` serta SHA-1 sertifikat APK yang digunakan. Untuk APK resmi v0.3.1, SHA-1 sertifikat adalah `4D:BB:3F:C3:E8:E5:F7:F3:EC:08:3D:F1:F7:EA:F1:76:D2:5B:FC:3D`. Build debug dan fork memerlukan pendaftaran sertifikat sendiri.
+2. Daftarkan klien Android dengan paket `id.hairift.havana` serta SHA-1 sertifikat APK yang digunakan. Untuk APK resmi v0.4.0, SHA-1 sertifikat adalah `4D:BB:3F:C3:E8:E5:F7:F3:EC:08:3D:F1:F7:EA:F1:76:D2:5B:FC:3D`. Build debug dan fork memerlukan pendaftaran sertifikat sendiri.
 3. Gunakan perangkat dengan Google Play Services dan berikan cakupan `youtube.readonly` saat diminta. Coba impor satu daftar milik akun uji. Pastikan tautan dapat dibuka dan lagu yang cocok muncul di daftar lokal.
 
 Rujukan teknis tersedia di [otorisasi Android](https://developer.android.com/identity/authorization) dan [YouTube Data API](https://developers.google.com/youtube/v3/docs/playlistItems/list).
@@ -92,7 +101,7 @@ Daftar enam kolom pada versi 0.1 tetap dapat diimpor. Kolom ketujuh memuat genre
 ]
 ```
 
-Alamat contoh harus diganti dengan sumber yang benar-benar tersedia. Durasi menggunakan milidetik. Ukuran ditaksir dari bitrate bila `bytes` tidak diberikan. Untuk unduhan massal, aplikasi menawarkan format yang sama pada semua rekaman yang dapat diunduh. Manifes HLS dan DASH membutuhkan berkas alternatif untuk disimpan luring. Tidak ada konversi codec atau ekstraksi berkas dari penyedia katalog.
+Alamat contoh harus diganti dengan sumber yang benar-benar tersedia. Durasi menggunakan milidetik. Ukuran ditaksir dari bitrate bila `bytes` tidak diberikan. Untuk unduhan massal, aplikasi menawarkan format yang sama pada semua rekaman yang dapat diunduh. Jika format atau ukuran beragam, tersedia pilihan ukuran terkecil atau terbesar per lagu selama pilihan itu menghasilkan kombinasi berbeda. Havana mengutamakan ukuran yang diketahui dan memakai pilihan pertama bila semua ukuran tidak diketahui. Mode hemat data juga mengutamakan berkas yang lebih kecil untuk pemutaran baru. Menu lagu menampilkan format unduhan, jumlah byte dan progres. Untuk memilih sendiri sumber pemutaran jaringan, ketuk **⋯ → Putar · Pilih format**. Manifes HLS dan DASH membutuhkan berkas alternatif untuk disimpan luring. Tidak ada konversi codec atau ekstraksi berkas dari penyedia katalog.
 
 **Koleksi → Unduh** menampilkan status. Tanda centang menunjukkan unduhan selesai. Tanda seru menunjukkan kegagalan. Pada Android 10 atau lebih baru berkas masuk ke Downloads/Havana. Pada versi sebelumnya berkas masuk ke direktori unduhan khusus aplikasi. Pemutar memprioritaskan salinan lokal ketika antrean dibuka kembali.
 
