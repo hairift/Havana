@@ -22,7 +22,7 @@ final class Katalog {
           unik.put(k, h);
         }
         berhasil++;
-      } catch (IOException diabaikan) {
+      } catch (IOException | JSONException diabaikan) {
         /* Beberapa wilayah tidak menyediakan tangga lagu. */
       }
     }
@@ -40,7 +40,7 @@ final class Katalog {
     var koneksi = (HttpURLConnection) new URL(alamat).openConnection();
     koneksi.setConnectTimeout(8000);
     koneksi.setReadTimeout(12000);
-    koneksi.setRequestProperty("User-Agent", "Havana/0.1.0");
+    koneksi.setRequestProperty("User-Agent", "Havana/0.2.0");
     try (var aliran = koneksi.getInputStream();
         var isi = new ByteArrayOutputStream()) {
       byte[] blok = new byte[8192];

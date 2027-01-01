@@ -20,6 +20,7 @@ public final class Pemutar extends MediaSessionService implements Player.Listene
   private long sejak, total;
   private long simpanTerakhir;
   static Equalizer efek;
+  static Penguat penguat;
 
   @Override
   public void onCreate() {
@@ -102,13 +103,18 @@ public final class Pemutar extends MediaSessionService implements Player.Listene
 
   @Override
   public void onAudioSessionIdChanged(int id) {
+    if (penguat != null) {
+      penguat.lepas();
+      penguat = null;
+    }
     if (efek != null) efek.release();
     efek = null;
     try {
+      penguat = new Penguat(id, pustaka.data);
       efek = new Equalizer(0, id);
       for (short i = 0; i < efek.getNumberOfBands(); i++)
         efek.setBandLevel(i, (short) pustaka.data.getInt("eq" + i, 0));
-      efek.setEnabled(true);
+      efek.setEnabled(pustaka.data.getBoolean("equalizer", true));
     } catch (RuntimeException diabaikan) {
       /* Beberapa perangkat tidak menyediakan efek audio. */
     }
@@ -193,6 +199,10 @@ public final class Pemutar extends MediaSessionService implements Player.Listene
     mesin.removeListener(this);
     sesi.release();
     mesin.release();
+    if (penguat != null) {
+      penguat.lepas();
+      penguat = null;
+    }
     if (efek != null) efek.release();
     efek = null;
     super.onDestroy();

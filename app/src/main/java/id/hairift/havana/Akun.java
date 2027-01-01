@@ -175,11 +175,21 @@ final class Akun {
           "YouTube · " + layar.s(R.string.sinkron),
           "Spotify · " + layar.s(R.string.sinkron),
           "URL · Spotify / YouTube",
-          layar.s(R.string.putus)
+          layar.s(R.string.putus),
+          "Spotify JSON / YouTube CSV",
+          "YouTube · Video"
         },
         i -> {
           if (i == 0) google(token -> sinkron(false, "", token));
           if (i == 1) spotify("");
+          if (i == 4) layar.buka(Berkas.ARSIP);
+          if (i == 5)
+            layar.masukan(
+                "YouTube URL",
+                alamat -> {
+                  if (VideoResmi.id(Uri.parse(alamat)) != null) layar.tautan(alamat);
+                  else gagal();
+                });
           if (i == 2) layar.masukan("URL", this::tautan);
           if (i == 3) {
             status = rahasia = null;
@@ -205,6 +215,10 @@ final class Akun {
     }
     String host = uri.getHost();
     String kode = uri.getQueryParameter("list");
+    if (kode == null && VideoResmi.id(uri) != null) {
+      layar.tautan(alamat);
+      return;
+    }
     if ("open.spotify.com".equals(host)
         && uri.getPathSegments().contains("playlist")
         && uri.getLastPathSegment() != null
@@ -221,19 +235,20 @@ final class Akun {
     layar.jalankan(
         () -> {
           List<Penyedia.Daftar> hasil = Penyedia.impor(spotify, kode, token);
-          return () -> {
-            for (var daftar : hasil) {
-              String nama = daftar.nama();
-              if (!layar.pustaka.daftar("daftar").contains(nama))
-                layar.pustaka.balik("daftar", nama);
-              var isi = new ArrayList<String>();
-              for (var lagu : daftar.isi()) isi.add(lagu.simpan());
-              layar.pustaka.ubah("luar:p:" + nama, isi);
-              layar.pustaka.cocokkan("p:" + nama);
-            }
-            layar.pesan(hasil.size() + " " + layar.s(R.string.daftar));
-            layar.segarkan();
-          };
+          return () -> layar.terimaArsip(hasil);
         });
+  }
+
+  void terima(List<Penyedia.Daftar> hasil) {
+    for (var daftar : hasil) {
+      String nama = daftar.nama();
+      if (!layar.pustaka.daftar("daftar").contains(nama)) layar.pustaka.balik("daftar", nama);
+      var isi = new ArrayList<String>();
+      for (var lagu : daftar.isi()) isi.add(lagu.simpan());
+      layar.pustaka.ubah("luar:p:" + nama, isi);
+      layar.pustaka.cocokkan("p:" + nama);
+    }
+    layar.pesan(hasil.size() + " " + layar.s(R.string.daftar));
+    layar.segarkan();
   }
 }

@@ -28,6 +28,10 @@ abstract class Berkas extends Layar {
 
   abstract void hentikan();
 
+  static final int ARSIP = 83;
+
+  abstract void terimaArsip(List<Penyedia.Daftar> hasil);
+
   String tujuanLirik;
 
   void jalankan(Callable<Runnable> tugas) {
@@ -163,7 +167,8 @@ abstract class Berkas extends Layar {
           });
       return;
     }
-    if (kode != AUDIO && kode != CADANGAN && kode != PULIHKAN && kode != LIRIK) return;
+    if (kode != AUDIO && kode != CADANGAN && kode != PULIHKAN && kode != LIRIK && kode != ARSIP)
+      return;
     if (status != RESULT_OK || hasil == null) return;
     if (kode == AUDIO) {
       audio(hasil, false);
@@ -181,6 +186,10 @@ abstract class Berkas extends Layar {
             return () -> pesan(s(R.string.cadang) + " ✓");
           }
           String isi = teks(getContentResolver().openInputStream(uri));
+          if (kode == ARSIP) {
+            var daftar = ArsipMusik.baca(isi);
+            return () -> terimaArsip(daftar);
+          }
           if (kode == LIRIK && (isi.length() > 65536 || Lirik.baca(isi).size() > 500))
             throw new IOException();
           if (kode == LIRIK)

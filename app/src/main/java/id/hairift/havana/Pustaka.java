@@ -155,6 +155,9 @@ final class Pustaka {
         || nama.equals("warna")
         || nama.equals("transisi")
         || nama.equals("hening")
+        || nama.equals("equalizer")
+        || nama.equals("bas")
+        || nama.equals("penguat")
         || nama.equals("radio")
         || nama.equals("gerak")
         || nama.equals("gaya")
@@ -189,15 +192,23 @@ final class Pustaka {
     for (var it = json.keys(); it.hasNext(); ) {
       String nama = it.next();
       if (dicadangkan(nama)) {
-        if (nama.equals("hening") || nama.equals("gerak") || nama.equals("radio")) {
+        if (nama.equals("equalizer")
+            || nama.equals("hening")
+            || nama.equals("gerak")
+            || nama.equals("radio")) {
           editor.putBoolean(nama, json.getBoolean(nama));
           continue;
         }
         if (nama.equals("warna")
             || nama.equals("transisi")
             || nama.equals("gaya")
+            || nama.equals("bas")
+            || nama.equals("penguat")
             || nama.startsWith("eq")) {
           int angka = json.getInt(nama);
+          if (nama.equals("bas") && (angka < 0 || angka > 1000)
+              || nama.equals("penguat") && (angka < 0 || angka > 600))
+            throw new JSONException("audio");
           if (nama.equals("transisi") && (angka < 0 || angka > 12))
             throw new JSONException("transisi");
           if (nama.equals("gaya") && (angka < 0 || angka > 1)) throw new JSONException("gaya");
