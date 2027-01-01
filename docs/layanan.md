@@ -37,7 +37,7 @@ Integrasi akun memerlukan pendaftaran aplikasi pada penyedia. Kunci privat penan
 ### Google
 
 1. Pada proyek Google Cloud milik penerbit, aktifkan YouTube Data API v3 dan atur layar persetujuan OAuth. Tambahkan pengguna uji bila proyek masih dalam pengujian.
-2. Daftarkan klien Android dengan paket `id.hairift.havana` serta SHA-1 sertifikat APK yang digunakan. Untuk APK resmi v0.2.1, SHA-1 sertifikat adalah `4D:BB:3F:C3:E8:E5:F7:F3:EC:08:3D:F1:F7:EA:F1:76:D2:5B:FC:3D`. Build debug dan fork memerlukan pendaftaran sertifikat sendiri.
+2. Daftarkan klien Android dengan paket `id.hairift.havana` serta SHA-1 sertifikat APK yang digunakan. Untuk APK resmi v0.2.2, SHA-1 sertifikat adalah `4D:BB:3F:C3:E8:E5:F7:F3:EC:08:3D:F1:F7:EA:F1:76:D2:5B:FC:3D`. Build debug dan fork memerlukan pendaftaran sertifikat sendiri.
 3. Gunakan perangkat dengan Google Play Services dan berikan cakupan `youtube.readonly` saat diminta. Coba impor satu daftar milik akun uji. Pastikan tautan dapat dibuka dan lagu yang cocok muncul di daftar lokal.
 
 Rujukan teknis tersedia di [otorisasi Android](https://developer.android.com/identity/authorization) dan [YouTube Data API](https://developers.google.com/youtube/v3/docs/playlistItems/list).

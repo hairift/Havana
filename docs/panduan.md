@@ -45,7 +45,7 @@ Ketuk **Rekap tahunan** lalu pilih tahun. Lihat delapan bagian, simpan kartu ke 
 
 ## Widget dan tampilan
 
-Tahan area kosong layar utama Android, pilih **Widget**, lalu cari Havana. Pilih Ringkas, Lebar, Acak, atau Favorit. Dua widget pertama mengontrol antrean. Lebar menampilkan progres berkala. Acak dan Favorit memulai daftar masing-masing. Isi koleksi dan tandai lagu favorit terlebih dahulu.
+Tahan area kosong layar utama Android, pilih **Widget**, lalu cari Havana. Pilih Ringkas, Lebar, Acak, atau Favorit. Dua widget pertama mengontrol antrean. Lebar menampilkan progres berkala. Acak dan Favorit memulai daftar masing-masing. Isi koleksi dan tandai lagu favorit terlebih dahulu. Setelah memperbarui aplikasi, buka Havana dan putar satu lagu untuk menyegarkan kontrol widget yang sudah terpasang.
 
 Di Pengaturan, pilih palet atau mode gelap, terang, AMOLED, dan sistem. Pilihan warna sistem memerlukan Android 12 ke atas. Pilihan Sampul mengikuti perubahan lagu. Warna diambil dari sampul asli atau ilustrasi lokal. Bahasa aplikasi dapat diubah tanpa mengganti bahasa perangkat.
 
