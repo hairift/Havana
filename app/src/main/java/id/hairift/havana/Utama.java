@@ -34,6 +34,9 @@ public final class Utama extends Berkas implements Player.Listener {
     private String judulKatalog="";
     private String hapusAsli;
     private int permintaan;
+    private androidx.viewpager2.widget.ViewPager2 jelajah;
+    private List<Lagu> racikan;
+    private boolean menggulir;
     private SeekBar posisi;
     private TextView durasi,barisAktif;
     private final NavigableMap<Long,TextView> teksLirik=new TreeMap<>();
@@ -71,7 +74,13 @@ public final class Utama extends Berkas implements Player.Listener {
             mesin.addListener(this);
             if(mesin.getMediaItemCount()==0) {
                 Lagu akhir=pustaka.koleksi.get(pref("terakhir",""));
-                if(akhir!=null) mesin.setMediaItem(akhir.media());
+                if(akhir!=null) {
+                    var daftar=pustaka.ambil(pustaka.daftar("antrean"));
+                    if(!daftar.contains(akhir)) daftar.add(akhir);
+                    long posisi=akhir.alamat().equals(pref("posisiId",""))?pustaka.data.getLong("posisi",0):0;
+                    if(posisi>=akhir.durasi()-1000) posisi=0;
+                    mesin.setMediaItems(daftar.stream().map(Lagu::media).collect(Collectors.toList()),daftar.indexOf(akhir),posisi);
+                }
             }
             segarkan();
             if(keadaan==null) onNewIntent(getIntent());
@@ -105,7 +114,16 @@ public final class Utama extends Berkas implements Player.Listener {
 
     @Override public void onPlayerError(PlaybackException galat) { pesan(s(R.string.gagal)); }
     @Override public void onMediaItemTransition(MediaItem item,int alasan) {
-        jam.post(()->{if(!isDestroyed() && halaman!=R.string.cari) segarkan();});
+        jam.post(()->{if(isDestroyed()) return;
+            if(halaman==R.string.jelajah && jelajah!=null) {
+                if(aktif()!=null && racikan.contains(aktif())) {
+                    menggulir=true;
+                    jelajah.setCurrentItem(racikan.indexOf(aktif()),false);
+                    menggulir=false;
+                }
+                return;
+            }
+            if(halaman!=R.string.cari) segarkan();});
     }
     @Override public void onIsPlayingChanged(boolean jalan) { perbaruiKontrol(); }
 
@@ -178,6 +196,8 @@ public final class Utama extends Berkas implements Player.Listener {
         if(halaman==R.string.mobil) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         if(!awal) kepala();
+        if(halaman==R.string.jelajah && !pustaka.koleksi.isEmpty()) { jelajah();return; }
+        jelajah=null;
         gulir=new ScrollView(this);
         gulir.setVerticalScrollBarEnabled(false);
         isi=grup(false);
@@ -264,6 +284,68 @@ public final class Utama extends Berkas implements Player.Listener {
         isi.addView(lewati);
     }
 
+    private void jelajah() {
+        racikan=new ArrayList<>(pustaka.koleksi.values());
+        var ringkasan=new Ringkasan(pustaka,0);
+        Collections.shuffle(racikan);
+        racikan.sort(Comparator.comparingLong((Lagu lagu)->ringkasan.artis.getOrDefault(lagu.artis(),0L)).reversed());
+        jelajah=new androidx.viewpager2.widget.ViewPager2(this);
+        jelajah.setOrientation(androidx.viewpager2.widget.ViewPager2.ORIENTATION_VERTICAL);
+        jelajah.setOffscreenPageLimit(1);
+        class Halaman extends androidx.recyclerview.widget.RecyclerView.ViewHolder {
+            Halaman(LinearLayout induk) {super(induk);}
+        }
+        jelajah.setAdapter(new androidx.recyclerview.widget.RecyclerView.Adapter<Halaman>(){
+            @Override public int getItemCount() {return racikan.size();}
+            @Override public Halaman onCreateViewHolder(ViewGroup induk,int jenis) {
+                var kartu=grup(false);
+                kartu.setGravity(Gravity.CENTER);
+                kartu.setLayoutParams(new ViewGroup.LayoutParams(MATCH_PARENT,MATCH_PARENT));
+                jarak(kartu,20,8);
+                return new Halaman(kartu);
+            }
+            @Override public void onBindViewHolder(Halaman halaman,int nomor) {
+                var lagu=racikan.get(nomor);
+                var kartu=(LinearLayout)halaman.itemView;
+                kartu.removeAllViews();
+                int sisi=Math.max(80,Math.min(400,Math.min(getResources().getConfiguration().screenWidthDp-48,
+                    getResources().getConfiguration().screenHeightDp-315)));
+                kartu.addView(sampul(lagu,sisi),dp(sisi),dp(sisi));
+                spasi(kartu,24);
+                kartu.addView(label(lagu.judul(),28,teks,true),WRAP_CONTENT,WRAP_CONTENT);
+                kartu.addView(label(lagu.artis(),17,redup,false),WRAP_CONTENT,WRAP_CONTENT);
+                spasi(kartu,14);
+                kartu.addView(label((nomor+1)+"  /  "+racikan.size()+"   ↓",14,aksen,true),WRAP_CONTENT,WRAP_CONTENT);
+                klik(kartu,Utama.this::jeda);
+            }
+        });
+        isi(akar,jelajah);
+        var bawah=baris(akar);
+        bawah.setGravity(Gravity.CENTER);
+        jarak(bawah,0,12);
+        ikon(bawah,R.drawable.suka,R.string.suka,56,aksen,()->{
+            if(aktif()!=null) {
+                pustaka.balik("suka",aktif().alamat());
+                pesan(s(R.string.suka)+(pustaka.daftar("suka").contains(aktif().alamat())?" ✓":" −"));
+            }
+        });
+        kontrol=ikon(bawah,R.drawable.putar,R.string.putar,68,kontras,this::jeda);
+        kontrol.setBackground(bentuk(aksen,28));
+        ikon(bawah,R.drawable.antre,R.string.putar,56,teks,()->bukaHalaman(R.string.putar));
+        int awal=aktif()==null?0:Math.max(0,racikan.indexOf(aktif()));
+        jelajah.setCurrentItem(awal,false);
+        putar(racikan,awal);
+        jelajah.registerOnPageChangeCallback(new androidx.viewpager2.widget.ViewPager2.OnPageChangeCallback(){
+            @Override public void onPageSelected(int indeks) {
+                if(!menggulir && halaman==R.string.jelajah && indeks!=mesin.getCurrentMediaItemIndex()) {
+                    mesin.seekToDefaultPosition(indeks);
+                    mesin.play();
+                }
+            }
+        });
+        perbaruiKontrol();
+    }
+
     private void beranda() {
         var semua=new ArrayList<>(pustaka.koleksi.values());
         if(semua.isEmpty()) { kosong(isi);return; }
@@ -295,7 +377,13 @@ public final class Utama extends Berkas implements Player.Listener {
         isi.addView(hero,MATCH_PARENT,WRAP_CONTENT);
         var ringkas=new Ringkasan(pustaka,0);
         boolean ada=!ringkas.terbaru.isEmpty();
-        judul(isi,s(ada?R.string.riwayat:R.string.album));
+        var bagian=baris(isi);
+        jarak(bagian,0,10);
+        isi(bagian,label(s(ada?R.string.riwayat:R.string.album),21,teks,true));
+        var jelajahi=tombol(s(R.string.jelajah)+" ↓",false,()->bukaHalaman(R.string.jelajah));
+        jelajahi.setBackground(null);
+        jelajahi.setTextColor(aksen);
+        bagian.addView(jelajahi);
         var geser=new HorizontalScrollView(this);
         geser.setHorizontalScrollBarEnabled(false);
         var kartu=grup(true);
@@ -628,6 +716,7 @@ public final class Utama extends Berkas implements Player.Listener {
     private void penuh() {
         var lagu=aktif();
         boolean mobil=halaman==R.string.mobil;
+        if(mobil) spasi(isi,Math.max(0,(getResources().getConfiguration().screenHeightDp-485)/2));
         boolean lebar=getResources().getConfiguration().screenWidthDp>600;
         var wadah=lebar?baris(isi):isi;
         if(!mobil) {

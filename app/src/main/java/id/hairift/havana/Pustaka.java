@@ -102,7 +102,7 @@ final class Pustaka {
     void pulihkan(String isi) throws JSONException {
         var json = new JSONObject(isi);
         var lagu = new JSONArray(json.getString("lagu"));
-        var editor = data.edit().remove("terakhir").remove("tidur");
+        var editor = data.edit().remove("terakhir").remove("tidur").remove("antrean").remove("posisiId");
         for(String nama:data.getAll().keySet()) if(dicadangkan(nama)) editor.remove(nama);
         for(var it=json.keys();it.hasNext();) {
             String nama=it.next();

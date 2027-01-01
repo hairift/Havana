@@ -15,6 +15,7 @@ public final class Pemutar extends MediaSessionService implements Player.Listene
     private final Handler jam = new Handler(Looper.getMainLooper());
     private String aktif="";
     private long sejak, total;
+    private long simpanTerakhir;
     static Equalizer efek;
 
     @Override public void onCreate() {
@@ -36,6 +37,18 @@ public final class Pemutar extends MediaSessionService implements Player.Listene
         sejak=mesin.isPlaying()?SystemClock.elapsedRealtime():0;
     }
 
+    private void simpanPosisi() {
+        var item=mesin.getCurrentMediaItem();
+        if(item!=null) pustaka.data.edit().putString("posisiId",item.mediaId).putLong("posisi",Math.max(0,mesin.getCurrentPosition())).apply();
+    }
+
+    @Override public void onTimelineChanged(Timeline garis,int alasan) {
+        if(alasan!=Player.TIMELINE_CHANGE_REASON_PLAYLIST_CHANGED) return;
+        var alamat=new java.util.ArrayList<String>();
+        for(int i=0;i<mesin.getMediaItemCount();i++) alamat.add(mesin.getMediaItemAt(i).mediaId);
+        pustaka.ubah("antrean",alamat);
+    }
+
     private void rekam() {
         hitung();
         if(!aktif.isEmpty()) pustaka.catat(aktif,total);
@@ -51,7 +64,7 @@ public final class Pemutar extends MediaSessionService implements Player.Listene
 
     @Override public void onIsPlayingChanged(boolean jalan) {
         hitung();
-        if(!jalan) rekam();
+        if(!jalan) { rekam();simpanPosisi(); }
         Widget.segarkan(this,mesin);
     }
 
@@ -98,11 +111,16 @@ public final class Pemutar extends MediaSessionService implements Player.Listene
             } else mesin.setVolume(Math.max(0,Math.min(1,sisa/10000f)));
         } else mesin.setVolume(1);
         mesin.setSkipSilenceEnabled(pustaka.data.getBoolean("hening",false));
-        if(mesin.isPlaying() && SystemClock.elapsedRealtime()/500%10==0) Widget.segarkan(this,mesin);
+        if(mesin.isPlaying() && SystemClock.elapsedRealtime()-simpanTerakhir>=5000) {
+            simpanTerakhir=SystemClock.elapsedRealtime();
+            simpanPosisi();
+            Widget.segarkan(this,mesin);
+        }
         jam.postDelayed(this::periksa,500);
     }
 
     @Override public void onDestroy() {
+        simpanPosisi();
         rekam();
         jam.removeCallbacksAndMessages(null);
         mesin.removeListener(this);
