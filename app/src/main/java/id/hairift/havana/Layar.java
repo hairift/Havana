@@ -12,7 +12,7 @@ import com.bumptech.glide.Glide;
 import androidx.core.graphics.ColorUtils;
 import static android.view.ViewGroup.LayoutParams.*;
 
-abstract class Layar extends Activity {
+abstract class Layar extends androidx.activity.ComponentActivity {
     Pustaka pustaka;
     int latar, panel, teks, redup, aksen, kontras;
     static final String[] TEMA={"Havana","Karang","Laguna","Mawar","Lavender","Mangga","Kopi","Safir","Mint","Senja","Spider-Man","Batman","Hulk","Iron Man","Black Panther","Aang","Sakura","Aurora"};

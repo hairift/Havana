@@ -65,15 +65,24 @@ public final class Pemutar extends MediaSessionService implements Player.Listene
         } catch(RuntimeException diabaikan) { /* Beberapa perangkat tidak menyediakan efek audio. */ }
     }
 
+    @Override public void onPlayWhenReadyChanged(boolean putar,int alasan) {
+        if(!putar && alasan==Player.PLAY_WHEN_READY_CHANGE_REASON_END_OF_MEDIA_ITEM) {
+            pustaka.data.edit().remove("tidur").apply();
+            mesin.setPauseAtEndOfMediaItems(false);
+            mesin.setVolume(1);
+        }
+    }
+
     private void periksa() {
         long batas=pustaka.data.getLong("tidur",0);
+        mesin.setPauseAtEndOfMediaItems(batas==-1);
         long sisa=batas==-1?mesin.getDuration()-mesin.getCurrentPosition():batas-System.currentTimeMillis();
         if(batas!=0 && (batas>0 || mesin.getDuration()>0)) {
-            if(sisa<=500) {
+            if(sisa<=500 && batas>0) {
                 mesin.pause();
                 pustaka.data.edit().remove("tidur").apply();
                 mesin.setVolume(1);
-            } else mesin.setVolume(Math.min(1,sisa/10000f));
+            } else mesin.setVolume(Math.max(0,Math.min(1,sisa/10000f)));
         } else mesin.setVolume(1);
         mesin.setSkipSilenceEnabled(pustaka.data.getBoolean("hening",false));
         if(mesin.isPlaying() && SystemClock.elapsedRealtime()/500%10==0) Widget.segarkan(this,mesin);

@@ -36,7 +36,8 @@ final class Pustaka {
         Uri sumber = Media.EXTERNAL_CONTENT_URI;
         String[] kolom = {Media._ID,Media.TITLE,Media.ARTIST,Media.ALBUM,Media.ALBUM_ID,Media.DURATION};
         try (var k = konteks.getContentResolver().query(sumber,kolom,Media.IS_MUSIC+"!=0",null,Media.DATE_ADDED+" DESC")) {
-            while (k!=null && k.moveToNext()) {
+            if (k==null) throw new IllegalStateException();
+            while (k.moveToNext()) {
                 hasil.add(new Lagu(ContentUris.withAppendedId(sumber,k.getLong(0)).toString(),
                     k.getString(1),Objects.toString(k.getString(2),""),Objects.toString(k.getString(3),""),
                     "content://media/external/audio/albumart/"+k.getLong(4),k.getLong(5)));
@@ -87,21 +88,27 @@ final class Pustaka {
         ubah("riwayat",riwayat.subList(0,Math.min(riwayat.size(),10000)));
     }
 
+    private boolean dicadangkan(String nama) {
+        return nama.equals("lagu") || nama.equals("suka") || nama.equals("daftar") || nama.startsWith("p:") ||
+            nama.equals("riwayat") || nama.equals("tema") || nama.equals("mode") || nama.startsWith("lrc:");
+    }
+
     String cadangan() throws JSONException {
         JSONObject hasil = new JSONObject();
-        for(var entri:data.getAll().entrySet()) hasil.put(entri.getKey(),entri.getValue());
+        for(var entri:data.getAll().entrySet()) if(dicadangkan(entri.getKey())) hasil.put(entri.getKey(),entri.getValue());
         return hasil.toString();
     }
 
     void pulihkan(String isi) throws JSONException {
         var json = new JSONObject(isi);
         var lagu = new JSONArray(json.getString("lagu"));
-        var editor = data.edit().clear();
+        var editor = data.edit().remove("terakhir").remove("tidur");
+        for(String nama:data.getAll().keySet()) if(dicadangkan(nama)) editor.remove(nama);
         for(var it=json.keys();it.hasNext();) {
             String nama=it.next();
-            if(nama.equals("lagu") || nama.equals("suka") || nama.equals("daftar") || nama.startsWith("p:") ||
-               nama.equals("riwayat") || nama.equals("tema") || nama.equals("mode") || nama.startsWith("lrc:")) {
+            if(dicadangkan(nama)) {
                 String nilai=json.getString(nama);
+                if(nama.startsWith("lrc:") && (nilai.length()>65536 || Lirik.baca(nilai).size()>500)) throw new JSONException("LRC");
                 if(nama.equals("riwayat")) {
                     var baris=new JSONArray(nilai);
                     for(int i=0;i<baris.length();i++)

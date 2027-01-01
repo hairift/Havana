@@ -15,6 +15,7 @@ abstract class Berkas extends Layar {
     static final int AUDIO=10, CADANGAN=11, PULIHKAN=12, LIRIK=13;
     final ExecutorService pekerja=Executors.newSingleThreadExecutor();
     abstract void segarkan();
+    abstract void hentikan();
     String tujuanLirik;
 
     void jalankan(Callable<Runnable> tugas) {
@@ -120,13 +121,14 @@ abstract class Berkas extends Layar {
                 return ()->pesan(s(R.string.cadang)+" ✓");
             }
             String isi=teks(getContentResolver().openInputStream(uri));
+            if(kode==LIRIK && (isi.length()>65536 || Lirik.baca(isi).size()>500)) throw new IOException();
             if(kode==LIRIK) return ()->{
                 if(tujuanLirik!=null) pustaka.data.edit().putString("lrc:"+tujuanLirik,isi).apply();
                 segarkan();
             };
             return ()->new AlertDialog.Builder(this).setMessage(R.string.timpa).setNegativeButton(R.string.batal,null)
                 .setPositiveButton(android.R.string.ok,(d,i)->{
-                    try { pustaka.pulihkan(isi); recreate(); }
+                    try { pustaka.pulihkan(isi); hentikan(); recreate(); }
                     catch(JSONException gagal) { pesan(s(R.string.gagal)); }
                 }).show();
         });
