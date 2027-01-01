@@ -1019,23 +1019,10 @@ public final class Utama extends Berkas implements Player.Listener {
               pustaka.cocokkan(kunci);
               segarkan();
             });
-        aksi(
-            isi,
-            s(R.string.tautan),
-            () -> {
-              var item = new ArrayList<Penyedia.Entri>();
-              for (String baris : luar)
-                try {
-                  item.add(Penyedia.Entri.baca(baris));
-                } catch (org.json.JSONException e) {
-                  pesan(s(R.string.gagal));
-                  return;
-                }
-              pilih(
-                  detail,
-                  item.stream().map(l -> l.judul() + " · " + l.artis()).toArray(String[]::new),
-                  i -> tautan(item.get(i).url()));
-            });
+        judul(isi, s(R.string.lagu) + " · " + luar.size());
+        var entri = grup(false);
+        isi.addView(entri);
+        barisImpor(entri, luar, 0);
       }
       aksi(
           isi,
@@ -1060,7 +1047,67 @@ public final class Utama extends Berkas implements Player.Listener {
                       })
                   .show());
     }
+    if (!kunci.isEmpty() && !pustaka.daftar("luar:" + kunci).isEmpty()) {
+      if (pilihan.isEmpty()) return;
+      judul(isi, s(R.string.lokal));
+    }
     daftarLagu(pilihan);
+  }
+
+  private void barisImpor(LinearLayout induk, List<String> sumber, int mulai) {
+    int akhir = Math.min(mulai + 25, sumber.size());
+    for (int i = mulai; i < akhir; i++) {
+      Penyedia.Entri lagu;
+      try {
+        lagu = Penyedia.Entri.baca(sumber.get(i));
+      } catch (org.json.JSONException rusak) {
+        continue;
+      }
+      var baris = baris(induk);
+      jarak(baris, 0, 9);
+      baris.addView(label(Integer.toString(i + 1), 13, aksen, true), dp(35), WRAP_CONTENT);
+      var info = grup(false);
+      info.addView(label(lagu.judul().isEmpty() ? lagu.url() : lagu.judul(), 16, teks, true));
+      if (!lagu.artis().isEmpty()) info.addView(label(lagu.artis(), 13, redup, false));
+      isi(baris, info);
+      baris.addView(label("↗", 18, aksen, false));
+      klik(
+          baris,
+          () -> {
+            if (!lagu.url().startsWith("https://open.spotify.com/track/")) {
+              tautan(lagu.url());
+              return;
+            }
+            pilih(
+                lagu.judul(),
+                new String[] {"YouTube Music", s(R.string.tautan)},
+                j -> {
+                  if (j == 1) {
+                    bukaDiLuar(lagu.url());
+                    return;
+                  }
+                  var pasangan = pref("pasangan:" + lagu.url(), "");
+                  if (!pasangan.isEmpty()) tautan(pasangan);
+                  else youtube(lagu.judul() + " " + lagu.artis(), null);
+                });
+          });
+    }
+    if (akhir < sumber.size()) {
+      var tombol =
+          tombol(s(R.string.lanjut) + " · " + akhir + "/" + sumber.size(), false, () -> {});
+      induk.addView(tombol, MATCH_PARENT, WRAP_CONTENT);
+      klik(
+          tombol,
+          () -> {
+            induk.removeView(tombol);
+            barisImpor(induk, sumber, akhir);
+          });
+    }
+  }
+
+  private String jumlahDaftar(String nama) {
+    int luar = pustaka.daftar("luar:p:" + nama).size();
+    return nama + "   ·   " + (luar == 0 ? pustaka.daftar("p:" + nama).size() : luar);
   }
 
   private void koleksi() {
@@ -1109,7 +1156,7 @@ public final class Utama extends Berkas implements Player.Listener {
       for (String nama : pustaka.daftar("daftar"))
         aksi(
             isi,
-            nama + "   ·   " + pustaka.daftar("p:" + nama).size(),
+            jumlahDaftar(nama),
             () -> {
               detail = nama;
               kunci = "p:" + nama;
@@ -1778,7 +1825,7 @@ public final class Utama extends Berkas implements Player.Listener {
     judul(
         isi,
         !temuan.isEmpty() && temuan.get(0).tautan().contains("youtube.com")
-            ? "YouTube Music ↗"
+            ? "YouTube Music · " + temuan.size()
             : "Apple Music ↗");
     int i = 0;
     for (var hasil : temuan) {
@@ -1790,7 +1837,7 @@ public final class Utama extends Berkas implements Player.Listener {
       gambar.setClipToOutline(true);
       if (!hasil.gambar().isEmpty())
         com.bumptech.glide.Glide.with(this).load(hasil.gambar()).into(gambar);
-      baris.addView(gambar, dp(50), dp(50));
+      if (!hasil.gambar().isEmpty()) baris.addView(gambar, dp(50), dp(50));
       spasi(baris, 10);
       var kolom = grup(false);
       kolom.addView(label(hasil.nama(), 16, teks, true));
