@@ -1,0 +1,29 @@
+<resources>
+    <string name="data">Jaringan</string>
+    <string name="wifi">Otomatis (Wi-Fi)</string>
+    <string name="instan">Selalu instan</string>
+    <string name="hemat">Hemat data</string>
+    <string name="arsip">Arsip</string>
+    <string name="jam">Jam dengar</string>
+    <string name="genre">Genre</string>
+    <string name="pilihbaris">Pilih baris</string>
+    <string name="galeri">Simpan ke galeri</string>
+    <string name="global">Dunia</string>
+    <string name="selesai">Selesai</string>
+    <string name="imporakun">Impor daftar putar</string>
+    <string name="sinkron">Sinkronkan pustaka</string>
+    <string name="hubungkan">Hubungkan akun</string>
+    <string name="putus">Putuskan akun</string>
+    <string name="akses">Periksa akses akun dan konfigurasi layanan di panduan.</string>
+    <string name="otomatis">Periksa pembaruan otomatis</string>
+    <string name="sekarang">Periksa sekarang</string>
+    <string name="terkini">Versi sudah terbaru</string>
+    <string name="format">Pilih format</string>
+    <string name="asalsumber">Format sumber</string>
+    <string name="lokal">Di perangkat</string>
+    <string name="izinkatalog">Kirim judul dan artis ke penyedia untuk mencari hasil?</string>
+    <string name="tautan">Buka tautan resmi</string>
+    <string name="cocok">Cocok di perangkat</string>
+    <string name="gagalunduh">Unduhan gagal</string>
+    <string name="menunggu">Menunggu</string>
+</resources>

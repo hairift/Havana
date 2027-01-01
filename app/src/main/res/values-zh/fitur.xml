@@ -1,0 +1,29 @@
+<resources>
+    <string name="data">网络</string>
+    <string name="wifi">自动 (Wi-Fi)</string>
+    <string name="instan">始终预载</string>
+    <string name="hemat">节省流量</string>
+    <string name="arsip">归档</string>
+    <string name="jam">收听时段</string>
+    <string name="genre">流派</string>
+    <string name="pilihbaris">选择行</string>
+    <string name="galeri">保存到相册</string>
+    <string name="global">全球</string>
+    <string name="selesai">完成</string>
+    <string name="imporakun">导入歌单</string>
+    <string name="sinkron">同步音乐库</string>
+    <string name="hubungkan">连接账号</string>
+    <string name="putus">断开账号</string>
+    <string name="akses">请检查账号和服务设置。</string>
+    <string name="otomatis">自动检查更新</string>
+    <string name="sekarang">立即检查</string>
+    <string name="terkini">已是最新版</string>
+    <string name="format">选择格式</string>
+    <string name="asalsumber">原始格式</string>
+    <string name="lokal">设备上</string>
+    <string name="izinkatalog">发送歌名和歌手以搜索？</string>
+    <string name="tautan">打开官方链接</string>
+    <string name="cocok">本地匹配</string>
+    <string name="gagalunduh">下载失败</string>
+    <string name="menunggu">等待中</string>
+</resources>

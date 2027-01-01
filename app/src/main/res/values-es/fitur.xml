@@ -1,0 +1,29 @@
+<resources>
+    <string name="data">Red</string>
+    <string name="wifi">Automático (Wi-Fi)</string>
+    <string name="instan">Precargar siempre</string>
+    <string name="hemat">Ahorro de datos</string>
+    <string name="arsip">Archivo</string>
+    <string name="jam">Horas de escucha</string>
+    <string name="genre">Género</string>
+    <string name="pilihbaris">Elegir líneas</string>
+    <string name="galeri">Guardar en galería</string>
+    <string name="global">Mundial</string>
+    <string name="selesai">Listo</string>
+    <string name="imporakun">Importar lista</string>
+    <string name="sinkron">Sincronizar biblioteca</string>
+    <string name="hubungkan">Conectar cuenta</string>
+    <string name="putus">Desconectar cuenta</string>
+    <string name="akses">Comprueba la cuenta y la configuración.</string>
+    <string name="otomatis">Buscar actualizaciones automáticamente</string>
+    <string name="sekarang">Comprobar ahora</string>
+    <string name="terkini">Al día</string>
+    <string name="format">Elegir formato</string>
+    <string name="asalsumber">Formato original</string>
+    <string name="lokal">En el dispositivo</string>
+    <string name="izinkatalog">¿Enviar título y artista al proveedor?</string>
+    <string name="tautan">Abrir enlace oficial</string>
+    <string name="cocok">Coincidencias locales</string>
+    <string name="gagalunduh">Descarga fallida</string>
+    <string name="menunggu">Pendiente</string>
+</resources>

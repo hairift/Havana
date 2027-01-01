@@ -1,0 +1,29 @@
+<resources>
+    <string name="data">Network</string>
+    <string name="wifi">Auto (Wi-Fi)</string>
+    <string name="instan">Always preload</string>
+    <string name="hemat">Data saver</string>
+    <string name="arsip">Archive</string>
+    <string name="jam">Listening hours</string>
+    <string name="genre">Genre</string>
+    <string name="pilihbaris">Select lines</string>
+    <string name="galeri">Save to gallery</string>
+    <string name="global">Global</string>
+    <string name="selesai">Done</string>
+    <string name="imporakun">Import playlist</string>
+    <string name="sinkron">Sync library</string>
+    <string name="hubungkan">Connect account</string>
+    <string name="putus">Disconnect account</string>
+    <string name="akses">Check account access and provider setup in the guide.</string>
+    <string name="otomatis">Automatic update checks</string>
+    <string name="sekarang">Check now</string>
+    <string name="terkini">Up to date</string>
+    <string name="format">Choose format</string>
+    <string name="asalsumber">Source format</string>
+    <string name="lokal">On device</string>
+    <string name="izinkatalog">Send the title and artist to the provider to search?</string>
+    <string name="tautan">Open official link</string>
+    <string name="cocok">Matched on device</string>
+    <string name="gagalunduh">Download failed</string>
+    <string name="menunggu">Pending</string>
+</resources>

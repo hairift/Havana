@@ -1,0 +1,29 @@
+<resources>
+    <string name="data">Réseau</string>
+    <string name="wifi">Auto (Wi-Fi)</string>
+    <string name="instan">Toujours précharger</string>
+    <string name="hemat">Économie de données</string>
+    <string name="arsip">Archives</string>
+    <string name="jam">Heures d’écoute</string>
+    <string name="genre">Genre</string>
+    <string name="pilihbaris">Choisir les lignes</string>
+    <string name="galeri">Enregistrer dans la galerie</string>
+    <string name="global">Monde</string>
+    <string name="selesai">Terminé</string>
+    <string name="imporakun">Importer une playlist</string>
+    <string name="sinkron">Synchroniser la bibliothèque</string>
+    <string name="hubungkan">Connecter un compte</string>
+    <string name="putus">Déconnecter le compte</string>
+    <string name="akses">Vérifiez le compte et la configuration.</string>
+    <string name="otomatis">Recherche automatique des mises à jour</string>
+    <string name="sekarang">Vérifier maintenant</string>
+    <string name="terkini">À jour</string>
+    <string name="format">Choisir le format</string>
+    <string name="asalsumber">Format original</string>
+    <string name="lokal">Sur cet appareil</string>
+    <string name="izinkatalog">Envoyer le titre et l’artiste au fournisseur ?</string>
+    <string name="tautan">Ouvrir le lien officiel</string>
+    <string name="cocok">Correspondances locales</string>
+    <string name="gagalunduh">Échec du téléchargement</string>
+    <string name="menunggu">En attente</string>
+</resources>

@@ -1265,6 +1265,26 @@ public final class Utama extends Berkas implements Player.Listener {
     jarak(grup, 18, 12);
     try {
       short[] rentang = efek.getBandLevelRange();
+      var preset=new Button(this);
+      preset.setText("Preset");
+      grup.addView(preset);
+      var bilahSemua=new ArrayList<SeekBar>();
+      preset.setOnClickListener(v->{
+        String[] nama=new String[efek.getNumberOfPresets()+1];
+        nama[0]="Flat";
+        for(short i=1;i<nama.length;i++)nama[i]=efek.getPresetName((short)(i-1));
+        pilih("Equalizer",nama,i->{
+          if(efek!=Pemutar.efek)return;
+          try{
+            if(i>0)efek.usePreset((short)(i-1));
+            for(short j=0;j<bilahSemua.size();j++){
+              if(i==0)efek.setBandLevel(j,(short)0);
+              bilahSemua.get(j).setProgress(efek.getBandLevel(j)-rentang[0]);
+            }
+            preset.setText(nama[i]);
+          }catch(RuntimeException gagal){pesan(s(R.string.gagal));}
+        });
+      });
       for (short i = 0; i < efek.getNumberOfBands(); i++) {
         short pita = i;
         var judul = new TextView(this);
@@ -1289,7 +1309,7 @@ public final class Utama extends Berkas implements Player.Listener {
 
               public void onStopTrackingTouch(SeekBar v) {}
             });
-        grup.addView(bilah, MATCH_PARENT, dp(44));
+        bilahSemua.add(bilah);grup.addView(bilah, MATCH_PARENT, dp(44));
       }
       new AlertDialog.Builder(this).setTitle("Equalizer").setView(grup).show();
     } catch (RuntimeException gagal) {
@@ -1302,6 +1322,27 @@ public final class Utama extends Berkas implements Player.Listener {
       int indeks = i;
       var item = mesin.getMediaItemAt(i);
       var baris = baris(isi);
+      var gagang=label("☰  ",18,redup,false);
+      gagang.setContentDescription(s(R.string.urut));
+      gagang.setMinHeight(dp(48));
+      baris.addView(gagang);
+      gagang.setOnLongClickListener(v->v.startDragAndDrop(ClipData.newPlainText("Havana",""),new View.DragShadowBuilder(baris),indeks,0));
+      baris.setOnDragListener((v,e)->{
+        if(!(e.getLocalState() instanceof Integer))return false;
+        switch(e.getAction()){
+          case DragEvent.ACTION_DRAG_ENTERED:v.setBackgroundColor(panelAksen());break;
+          case DragEvent.ACTION_DRAG_EXITED:case DragEvent.ACTION_DRAG_ENDED:v.setBackgroundColor(0);break;
+          case DragEvent.ACTION_DRAG_LOCATION:
+            int[] titik=new int[2];v.getLocationInWindow(titik);
+            float y=titik[1]+e.getY();
+            if(y<dp(140))gulir.scrollBy(0,-dp(12));
+            if(y>akar.getHeight()-dp(100))gulir.scrollBy(0,dp(12));break;
+          case DragEvent.ACTION_DROP:
+            int asal=(Integer)e.getLocalState();
+            if(asal!=indeks && Math.max(asal,indeks)<mesin.getMediaItemCount()){mesin.moveMediaItem(asal,indeks);jam.post(this::segarkan);}
+        }
+        return true;
+      });
       var nama =
           label(
               (i + 1) + "   " + item.mediaMetadata.title,
@@ -1580,6 +1621,14 @@ public final class Utama extends Berkas implements Player.Listener {
             segarkan();
           });
     }
+    aksi(isi,"Crossfade · "+pustaka.data.getInt("transisi",0)+" s",()->pilih("Crossfade",new String[]{s(R.string.mati),"2 s","4 s","6 s","8 s","12 s"},i->{
+        pustaka.data.edit().putInt("transisi",new int[]{0,2,4,6,8,12}[i]).apply();segarkan();
+    }));
+    String[] modeData={"otomatis","instan","hemat"};
+    String[] modeNama={s(R.string.wifi),s(R.string.instan),s(R.string.hemat)};
+    aksi(isi,s(R.string.data)+" · "+modeNama[Math.max(0,Arrays.asList(modeData).indexOf(pref("jaringan","otomatis")))],()->pilih(s(R.string.data),modeNama,i->{
+        pustaka.data.edit().putString("jaringan",modeData[i]).apply();segarkan();
+    }));
     boolean hening = pustaka.data.getBoolean("hening", false);
     aksi(
         isi,
@@ -1610,7 +1659,7 @@ public final class Utama extends Berkas implements Player.Listener {
                     R.string.hapus,
                     (d, i) -> pustaka.data.edit().remove("riwayat").remove("cari").apply())
                 .show());
-    judul(isi, "Havana 0.1.0 · GPLv3");
+    judul(isi, "Havana 0.2.0 · GPLv3");
     aksi(isi, s(R.string.pembaruan), () -> tautan("https://github.com/hairift/Havana/releases"));
   }
 }
