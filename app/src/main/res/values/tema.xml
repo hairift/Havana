@@ -1,0 +1,7 @@
+<resources>
+    <style name="Tema" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="android:windowBackground">#16171C</item>
+        <item name="colorPrimary">#647B33</item>
+        <item name="android:navigationBarColor">#16171C</item>
+    </style>
+</resources>

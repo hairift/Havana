@@ -1,0 +1,93 @@
+package id.hairift.havana;
+
+import android.os.*;
+import android.content.*;
+import android.media.audiofx.Equalizer;
+import androidx.media3.common.*;
+import androidx.media3.exoplayer.ExoPlayer;
+import androidx.media3.session.*;
+
+@androidx.annotation.OptIn(markerClass=androidx.media3.common.util.UnstableApi.class)
+public final class Pemutar extends MediaSessionService implements Player.Listener {
+    private ExoPlayer mesin;
+    private MediaSession sesi;
+    private Pustaka pustaka;
+    private final Handler jam = new Handler(Looper.getMainLooper());
+    private String aktif="";
+    private long sejak, total;
+    static Equalizer efek;
+
+    @Override public void onCreate() {
+        super.onCreate();
+        pustaka=new Pustaka(this);
+        mesin=new ExoPlayer.Builder(this).setAudioAttributes(AudioAttributes.DEFAULT,true)
+            .setHandleAudioBecomingNoisy(true).setWakeMode(C.WAKE_MODE_LOCAL).build();
+        mesin.addListener(this);
+        sesi=new MediaSession.Builder(this,mesin).build();
+        jam.post(this::periksa);
+    }
+
+    @Override public MediaSession onGetSession(MediaSession.ControllerInfo info) {
+        return sesi;
+    }
+
+    private void hitung() {
+        if(sejak!=0) total+=SystemClock.elapsedRealtime()-sejak;
+        sejak=mesin.isPlaying()?SystemClock.elapsedRealtime():0;
+    }
+
+    private void rekam() {
+        hitung();
+        if(!aktif.isEmpty()) pustaka.catat(aktif,total);
+        total=0;
+    }
+
+    @Override public void onMediaItemTransition(MediaItem lagu,int alasan) {
+        rekam();
+        aktif=lagu==null?"":lagu.mediaId;
+        pustaka.data.edit().putString("terakhir",aktif).apply();
+        Widget.segarkan(this,mesin);
+    }
+
+    @Override public void onIsPlayingChanged(boolean jalan) {
+        hitung();
+        if(!jalan) rekam();
+        Widget.segarkan(this,mesin);
+    }
+
+    @Override public void onAudioSessionIdChanged(int id) {
+        if(efek!=null) efek.release();
+        efek=null;
+        try {
+            efek=new Equalizer(0,id);
+            for(short i=0;i<efek.getNumberOfBands();i++) efek.setBandLevel(i,(short)pustaka.data.getInt("eq"+i,0));
+            efek.setEnabled(true);
+        } catch(RuntimeException diabaikan) { /* Beberapa perangkat tidak menyediakan efek audio. */ }
+    }
+
+    private void periksa() {
+        long batas=pustaka.data.getLong("tidur",0);
+        long sisa=batas==-1?mesin.getDuration()-mesin.getCurrentPosition():batas-System.currentTimeMillis();
+        if(batas!=0 && (batas>0 || mesin.getDuration()>0)) {
+            if(sisa<=500) {
+                mesin.pause();
+                pustaka.data.edit().remove("tidur").apply();
+                mesin.setVolume(1);
+            } else mesin.setVolume(Math.min(1,sisa/10000f));
+        } else mesin.setVolume(1);
+        mesin.setSkipSilenceEnabled(pustaka.data.getBoolean("hening",false));
+        if(mesin.isPlaying() && SystemClock.elapsedRealtime()/500%10==0) Widget.segarkan(this,mesin);
+        jam.postDelayed(this::periksa,500);
+    }
+
+    @Override public void onDestroy() {
+        rekam();
+        jam.removeCallbacksAndMessages(null);
+        mesin.removeListener(this);
+        sesi.release();
+        mesin.release();
+        if(efek!=null) efek.release();
+        efek=null;
+        super.onDestroy();
+    }
+}
