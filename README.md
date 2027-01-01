@@ -7,13 +7,13 @@
   <img alt="Media3" src="https://img.shields.io/badge/Media3-1.6.1-8bbcff">
   <img alt="Material 3" src="https://img.shields.io/badge/Material-3-bcafff">
   <img alt="GPLv3" src="https://img.shields.io/badge/Lisensi-GPLv3-ced681">
-  <img alt="Versi pratinjau" src="https://img.shields.io/badge/Pratinjau-0.1.0-cef583">
-  <p><a href="https://github.com/hairift/Havana/releases/download/v0.1.0/Havana-0.1.0.apk"><b>Unduh APK</b></a> · <a href="https://hairift.github.io/Havana/">Situs</a> · <a href="https://github.com/hairift/Havana/releases/tag/v0.1.0">Catatan rilis</a> · <a href="docs/panduan.md">Panduan</a> · <a href="docs/rancangan.md">Rancangan</a></p>
+  <img alt="Versi pratinjau" src="https://img.shields.io/badge/Pratinjau-0.2.0-cef583">
+  <p><a href="https://github.com/hairift/Havana/releases/download/v0.2.0/Havana-0.2.0.apk"><b>Unduh APK</b></a> · <a href="https://hairift.github.io/Havana/">Situs</a> · <a href="https://github.com/hairift/Havana/releases/tag/v0.2.0">Catatan rilis</a> · <a href="docs/panduan.md">Panduan</a> · <a href="docs/rancangan.md">Rancangan</a></p>
 </div>
 
 Pilih berkas di ponsel atau pindai koleksi musik. Havana menyimpan antrean terakhir, menampilkan lirik yang Anda sediakan, dan merangkum waktu dengar di perangkat. Pemutaran lokal bekerja tanpa akun dan tanpa internet.
 
-**Versi 0.1.0 masih berupa pratinjau.** APK universal ditujukan untuk Android 8.0 ke atas. Uji pemasangan dilakukan pada emulator Android 16 x86_64. Perangkat fisik, versi Android lain, dan seluruh kombinasi codec belum diuji.
+**Versi 0.2.0 masih berupa pratinjau.** APK universal ditujukan untuk Android 8.0 ke atas. Uji pemasangan dilakukan pada emulator Android 16 x86_64. Perangkat fisik, versi Android lain, dan seluruh kombinasi codec belum diuji.
 
 ## Galeri
 
@@ -39,25 +39,31 @@ Ketuk gambar untuk melihat ukuran penuh. Tangkapan layar berasal dari emulator d
 |:---:|:---:|:---:|:---:|
 | [<img src="docs/img/album.webp" width="180" alt="Album">](docs/img/album.webp) | [<img src="docs/img/spiderman.webp" width="180" alt="Spider-Man">](docs/img/spiderman.webp) | [<img src="docs/img/jepang.webp" width="180" alt="Bahasa Jepang">](docs/img/jepang.webp) | [<img src="docs/img/mandarin.webp" width="180" alt="Bahasa Mandarin">](docs/img/mandarin.webp) |
 
+| Impor | Hasil impor | Arsip tahunan | Pengaturan |
+|:---:|:---:|:---:|:---:|
+| [<img src="docs/img/impor.webp" width="180" alt="Pilihan impor">](docs/img/impor.webp) | [<img src="docs/img/hasil-impor.webp" width="180" alt="Daftar hasil impor">](docs/img/hasil-impor.webp) | [<img src="docs/img/arsip.webp" width="180" alt="Arsip tahunan">](docs/img/arsip.webp) | [<img src="docs/img/pengaturan.webp" width="180" alt="Pengaturan pemutaran">](docs/img/pengaturan.webp) |
+
+[![Pemutar dalam posisi mendatar](docs/img/lanskap.webp)](docs/img/lanskap.webp)
+
 ## Fitur
 
 | Bagian | Yang dapat dilakukan |
 | --- | --- |
 | Beranda dan Jelajah | Buka pilihan harian, album, riwayat, atau usap vertikal untuk berpindah lagu lokal. |
 | Koleksi | Pindai MediaStore, pilih berkas, cari judul, urutkan, buat daftar putar, dan tandai favorit. |
-| Pemutar | Dengarkan di latar belakang, atur antrean, ulangi, acak, lompat 5 atau 10 detik, ubah kecepatan, dan pasang timer. |
-| Audio dan video | Gunakan equalizer perangkat, lewati hening, lanjutkan lewat radio lokal, atau tampilkan video dari berkas yang dipilih. |
-| Lirik | Impor LRC atau TXT. Ketuk baris sinkron untuk menuju waktu tertentu atau tahan untuk membuat kartu. |
-| Katalog | Telusuri metadata Apple Music, rilis artis dan tangga lagu per negara. Buka hasil di layanan penyedia. |
+| Pemutar | Dengarkan di latar belakang, seret lagu dalam antrean, ulangi, acak, lompat 5 atau 10 detik, ubah kecepatan, dan pilih crossfade atau timer dengan penurunan volume. |
+| Audio dan video | Atur equalizer, penguat bas dan volume sesuai dukungan perangkat, lewati hening, lanjutkan lewat radio lokal, atau tampilkan video dari berkas yang dipilih. |
+| Lirik | Cari lirik melalui LRCLIB atau impor LRC dan TXT. Ketuk baris sinkron untuk menuju waktu tertentu atau tahan untuk membuat kartu. |
+| Katalog | Telusuri metadata Apple Music, rilis artis dan tangga lagu per negara. Lihat peringkat dunia dari sepuluh wilayah dan impor daftar putar Spotify JSON atau YouTube CSV. |
 | Pustaka pribadi | Impor daftar HTTPS dan unduh sumber yang diizinkan satu per satu atau sekaligus. Lihat [format JSON](docs/panduan.md#menambahkan-musik). |
-| Statistik | Lihat grafik tujuh hari, peringkat berdasarkan waktu dengar, dan rekap tahunan delapan bagian. |
+| Statistik | Lihat jam dengar, genre, grafik tujuh hari, peringkat berdasarkan waktu dengar, dan rekap tahunan delapan bagian. |
 | Tampilan | Pilih 18 palet termasuk Spider-Man, warna sistem atau sampul, serta mode terang, gelap, AMOLED dan sistem. |
 | Bahasa | Indonesia, Inggris, Mandarin, Jepang, Spanyol dan Prancis. |
 | Widget | Ringkas 4×1, Lebar 4×2, Acak 2×2 dan Favorit 2×2. |
 
 ## Pemasangan
 
-1. Buka [rilis v0.1.0](https://github.com/hairift/Havana/releases/tag/v0.1.0) dan unduh **Havana-0.1.0.apk**. Cocokkan SHA-256 dengan berkas checksum.
+1. Buka [rilis v0.2.0](https://github.com/hairift/Havana/releases/tag/v0.2.0) dan unduh **Havana-0.2.0.apk**. Cocokkan SHA-256 dengan berkas checksum.
 2. Buka APK pada perangkat Android. Jika diperlukan, izinkan pemasangan dari aplikasi pembuka berkas untuk sementara.
 3. Buka Havana dan pilih bahasa. Gunakan **Pilih berkas** bila Anda hanya ingin memberikan akses ke lagu tertentu.
 
@@ -87,11 +93,15 @@ Untuk membangun APK rilis sendiri, sediakan keystore pribadi di `~/.havana/rilis
 
 ## Privasi
 
+Baca [koneksi layanan dan pengaturan akun](docs/layanan.md) untuk mengetahui tujuan pengiriman data, kebijakan cache, cara impor, dan pemeriksaan pembaruan.
+
 Havana menyimpan metadata, riwayat, lirik, dan pengaturan di ruang privat aplikasi. Cadangan JSON dapat memuat tautan pribadi dan tidak menyertakan berkas audio. Akses katalog mengirim kueri atau wilayah ke penyedia. Permintaan gambar dan media daring menghubungi alamat sumber. Gunakan hanya materi yang Anda miliki atau diizinkan untuk diakses.
 
 ## Batas versi pratinjau
 
-Belum tersedia sinkronisasi akun layanan musik, impor daftar putar Spotify atau YouTube, pengambilan lirik otomatis, pencocokan video resmi, crossfade, konversi format unduhan, dan pembaruan otomatis. Katalog eksternal hanya menyediakan informasi dan tautan. Laporkan masalah melalui [GitHub Issues](https://github.com/hairift/Havana/issues) dengan versi Android dan langkah untuk mengulanginya. Jangan sertakan tautan pribadi atau cadangan.
+Fitur lokal dapat digunakan tanpa akun. Untuk sinkronisasi satu arah, integrasi Google perlu didaftarkan oleh penerbit dan Spotify memerlukan ID klien. Kedua alur akun belum diuji dengan akun nyata. Pencarian YouTube melalui API mencakup video musik. Pemilik video dapat membatasi penyematan. Unduhan memerlukan sumber berkas yang diizinkan dan hanya menawarkan format yang disediakan sumber.
+
+Laporkan masalah melalui [GitHub Issues](https://github.com/hairift/Havana/issues) dengan versi Android dan langkah untuk mengulanginya. Jangan sertakan tautan pribadi atau cadangan.
 
 ## Lisensi
 

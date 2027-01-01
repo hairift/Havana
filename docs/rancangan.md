@@ -21,7 +21,7 @@ flowchart TD
     I --> M[Riwayat, statistik, rekap tahunan]
 ```
 
-Beranda menampilkan pilihan harian dengan urutan acak yang konsisten sepanjang hari. Saat riwayat masih kosong, baris di bawahnya menampilkan album. Setelah ada sesi dengar, baris ini beralih ke riwayat. Jelajah menyusun lagu berdasarkan waktu dengar artis, lalu mengacak lagu yang punya peringkat sama.
+Beranda menampilkan pilihan harian dengan prioritas favorit dan artis yang sering didengar. Lagu baru diputar mendapat prioritas lebih rendah. Urutan acak untuk skor yang sama memakai tanggal sebagai benih. Saat riwayat masih kosong, baris di bawahnya menampilkan album. Setelah ada sesi dengar, baris ini beralih ke riwayat. Jelajah menyusun lagu berdasarkan waktu dengar artis, lalu mengacak lagu yang punya peringkat sama.
 
 ## Komponen
 
@@ -38,6 +38,11 @@ Beranda menampilkan pilihan harian dengan urutan acak yang konsisten sepanjang h
 | `Lirik` | Penguraian stempel waktu dan pengurutan baris |
 | `Sampul`, `Kartu` | Ilustrasi lokal dan pembuatan kartu PNG |
 | `Katalog` | Metadata iTunes Search dan Apple Music Marketing Tools |
+| `Transisi`, `Penguat` | Tumpang tindih dua dekoder, kontrol bas dan penguatan audio |
+| `Tembolok`, `Unduhan` | Cache LRU, pramuat, format sumber dan status DownloadManager |
+| `Akun`, `Penyedia`, `ArsipMusik` | Otorisasi, pembacaan daftar putar dan impor berkas |
+| `PencariLirik`, `VideoResmi` | Pencarian LRCLIB dan pemutar sematan YouTube |
+| `Pembaruan` | Jadwal pemeriksaan, verifikasi paket dan pemasang Android |
 
 ## Data dan pemutaran
 
