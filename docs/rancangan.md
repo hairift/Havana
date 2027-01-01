@@ -41,6 +41,7 @@ Beranda menampilkan pilihan harian dengan prioritas favorit dan artis yang serin
 | `Transisi`, `Penguat` | Tumpang tindih dua dekoder, kontrol bas dan penguatan audio |
 | `Tembolok`, `Unduhan` | Cache LRU, pramuat, format sumber dan status DownloadManager |
 | `Akun`, `Penyedia`, `ArsipMusik` | Otorisasi, pembacaan daftar putar dan impor berkas |
+| `AudioYouTube`, `KlienNewPipe` | Format audio publik, pemilihan bitrate dan penyegaran tautan berdasarkan ID video. Akses akun dipisahkan dari akses media. |
 | `PencariLirik`, `VideoResmi` | Pencarian LRCLIB dan pemutar sematan YouTube |
 | `Pembaruan` | Jadwal pemeriksaan, verifikasi paket dan pemasang Android |
 

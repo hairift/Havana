@@ -7,17 +7,17 @@
   <img alt="Media3" src="https://img.shields.io/badge/Media3-1.6.1-8bbcff">
   <img alt="Material 3" src="https://img.shields.io/badge/Material-3-bcafff">
   <img alt="GPLv3" src="https://img.shields.io/badge/Lisensi-GPLv3-ced681">
-  <img alt="Versi pratinjau" src="https://img.shields.io/badge/Pratinjau-0.5.0-cef583">
-  <p><a href="https://github.com/hairift/Havana/releases/download/v0.5.0/Havana-0.5.0.apk"><b>Unduh APK</b></a> · <a href="https://hairift.github.io/Havana/">Situs</a> · <a href="https://github.com/hairift/Havana/releases/tag/v0.5.0">Catatan rilis</a> · <a href="docs/panduan.md">Panduan</a> · <a href="docs/rancangan.md">Rancangan</a></p>
+  <img alt="Versi pratinjau" src="https://img.shields.io/badge/Pratinjau-0.6.0-cef583">
+  <p><a href="https://github.com/hairift/Havana/releases/download/v0.6.0/Havana-0.6.0.apk"><b>Unduh APK</b></a> · <a href="https://hairift.github.io/Havana/">Situs</a> · <a href="https://github.com/hairift/Havana/releases/tag/v0.6.0">Catatan rilis</a> · <a href="docs/panduan.md">Panduan</a> · <a href="docs/rancangan.md">Rancangan</a></p>
 </div>
 
 Pilih berkas di ponsel atau pindai koleksi musik. Havana menyimpan antrean terakhir, menampilkan lirik yang Anda sediakan, dan merangkum waktu dengar di perangkat. Pemutaran lokal bekerja tanpa akun dan tanpa internet.
 
-**Versi 0.5.0 masih berupa pratinjau.** APK universal ditujukan untuk Android 8.0 ke atas. Uji pemasangan dilakukan pada emulator Android 16 x86_64. Perangkat fisik, versi Android lain, dan seluruh kombinasi codec belum diuji.
+**Versi 0.6.0 masih berupa pratinjau.** APK universal ditujukan untuk Android 8.0 ke atas. Uji pemasangan dilakukan pada emulator Android 16 x86_64. Perangkat fisik, versi Android lain, dan seluruh kombinasi codec belum diuji.
 
 ## Galeri
 
-Ketuk gambar untuk melihat ukuran penuh. Galeri lokal menggunakan berkas audio hening, metadata rekaan dan contoh penanda waktu LRC. Layar katalog dan unduhan menggunakan metadata nyata dari Internet Archive. Media uji tidak disertakan dalam APK.
+Ketuk gambar untuk melihat ukuran penuh. Galeri lokal menggunakan berkas audio hening, metadata rekaan dan contoh penanda waktu LRC. Layar katalog dan unduhan menggunakan metadata Internet Archive dan YouTube. Media uji tidak disertakan dalam APK.
 
 | Beranda | Pemutar | Jelajah | Koleksi |
 |:---:|:---:|:---:|:---:|
@@ -47,15 +47,17 @@ Ketuk gambar untuk melihat ukuran penuh. Galeri lokal menggunakan berkas audio h
 
 ### Musik daring dan unduhan
 
-| Daftar impor | Izin pencarian | Rekaman tersedia |
+| Daftar video | Format satu video | Format dua video |
 |:---:|:---:|:---:|
-| [<img src="docs/img/daftar-audio.png" width="200" alt="Dua entri CSV di YouTube · Koleksi">](docs/img/daftar-audio.png) | [<img src="docs/img/izin-audio.png" width="200" alt="Persetujuan pencarian di Internet Archive">](docs/img/izin-audio.png) | [<img src="docs/img/hasil-audio.png" width="200" alt="Hanya satu rekaman yang cocok">](docs/img/hasil-audio.png) |
+| [<img src="docs/img/youtube-daftar.png" width="200" alt="Daftar dua film terbuka di Havana">](docs/img/youtube-daftar.png) | [<img src="docs/img/youtube-tunggal.png" width="200" alt="Perbandingan ukuran M4A dan WebM">](docs/img/youtube-tunggal.png) | [<img src="docs/img/youtube-massal.png" width="200" alt="Pilihan bitrate untuk dua video">](docs/img/youtube-massal.png) |
+
+Contoh pengujian menggunakan [Big Buck Bunny](https://peach.blender.org/about/) dan [Sintel](https://durian.blender.org/about/) dari Blender Foundation. Rekaman tidak disertakan dalam APK.
 
 | Pilih format | Pantau unduhan | Putar luring |
 |:---:|:---:|:---:|
 | [<img src="docs/img/pilihan-audio.png" width="200" alt="Pilihan MP3, FLAC dan WAV beserta ukurannya">](docs/img/pilihan-audio.png) | [<img src="docs/img/progres-unduhan.png" width="200" alt="Progres 65 persen dan jumlah byte">](docs/img/progres-unduhan.png) | [<img src="docs/img/siap-luring.png" width="200" alt="Satu berkas selesai diputar tanpa koneksi">](docs/img/siap-luring.png) |
 
-Buka **Koleksi → Daftar putar → YouTube · Koleksi** untuk melihat daftar yang diimpor. Pilih **Audio · Havana** untuk mencari rekaman yang tersedia di Koleksi atau Internet Archive, lalu putar dan unduh di Havana. Fitur ini tidak mengambil audio dari aliran YouTube. [Panduan layanan](docs/layanan.md) menjelaskan izin Google, pencarian dan pilihan format.
+Buka **Cari → YouTube Music**, pilih satu lagu, lalu ketuk **YouTube · Audio**. Dari **Koleksi → Daftar putar → YouTube · Koleksi**, gunakan tombol yang sama untuk beberapa video. [Panduan audio](docs/layanan.md#audio-dari-youtube) menjelaskan pemilihan format, batasan dan izin unduh.
 
 | Katalog | Album dan lisensi | Pilihan format |
 |:---:|:---:|:---:|
@@ -87,11 +89,11 @@ Buka **Koleksi → Daftar putar → YouTube · Koleksi** untuk melihat daftar ya
 
 ## Memakai koleksi dari katalog
 
-Pada hasil YouTube Music, buka **⋯ → Pasangkan rekaman** untuk memilih salinan yang sudah ada di Koleksi. **Putar koleksi** memakai rekaman tersebut di latar belakang. Lagu dari sumber HTTPS yang diizinkan dapat diunduh satu per satu atau bersama. [Panduan sumber dan format](docs/layanan.md#memutar-rekaman-sendiri-dari-hasil-pencarian) menjelaskan perbedaan antara rekaman koleksi dan pemutar resmi penyedia.
+Havana menggunakan [NewPipeExtractor v0.27.3](https://github.com/TeamNewPipe/NewPipeExtractor/releases/tag/v0.27.3) untuk membaca pilihan audio publik berdasarkan ID video. Pemutaran menggunakan AndroidX Media3. Perubahan layanan dapat memengaruhi ketersediaan. Unduh hanya konten yang diizinkan dan ikuti ketentuan penyedia.
 
 ## Pemasangan
 
-1. Buka [rilis v0.5.0](https://github.com/hairift/Havana/releases/tag/v0.5.0) dan unduh **Havana-0.5.0.apk**. Cocokkan SHA-256 dengan berkas checksum.
+1. Buka [rilis v0.6.0](https://github.com/hairift/Havana/releases/tag/v0.6.0) dan unduh **Havana-0.6.0.apk**. Cocokkan SHA-256 dengan berkas checksum.
 2. Buka APK pada perangkat Android. Jika diperlukan, izinkan pemasangan dari aplikasi pembuka berkas untuk sementara.
 3. Buka Havana dan pilih bahasa. Gunakan **Pilih berkas** bila Anda hanya ingin memberikan akses ke lagu tertentu.
 
@@ -99,7 +101,7 @@ APK berisi satu paket tanpa pemisahan arsitektur. Pembaruan memerlukan identitas
 
 ## Pengembangan
 
-Gunakan JDK 17, SDK Android 36, dan Gradle Wrapper 8.14. Atur `ANDROID_HOME` atau `sdk.dir` di `local.properties`. Pada Windows ganti `./gradlew` dengan `.\gradlew.bat`.
+Gunakan JDK 17, SDK Android 36, dan Gradle Wrapper 9.6.0. Atur `ANDROID_HOME` atau `sdk.dir` di `local.properties`. Pada Windows ganti `./gradlew` dengan `.\gradlew.bat`.
 
 ```sh
 git clone https://github.com/hairift/Havana.git

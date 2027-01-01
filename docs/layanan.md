@@ -7,7 +7,8 @@ Havana dapat memutar berkas lokal tanpa masuk akun. Fitur jaringan memakai layan
 | Pencarian Apple Music dan radar | Apple | Kata kunci, wilayah atau nama hingga lima artis teratas |
 | Tangga lagu | YouTube Music atau Apple Music Marketing Tools | Kode wilayah |
 | Daftar publik | Spotify atau YouTube Music | ID daftar putar |
-| Musik terbuka | Internet Archive | Kueri, identitas album dan berkas, serta judul dan artis setelah persetujuan pencarian pasangan |
+| Musik terbuka | Internet Archive | Kueri, identitas album dan berkas |
+| Audio YouTube | YouTube dan server media Google melalui NewPipeExtractor | ID video dan permintaan media tanpa token akun |
 | Radio dan video | YouTube Music dan pemutar YouTube | ID video, daftar putar dan alamat aplikasi |
 | Pencarian YouTube Music | Katalog publik atau YouTube Data API | Kueri, atau judul dan artis saat mencari video |
 | Sinkronisasi satu arah | Google atau Spotify | Izin baca, ID daftar putar dan token sesi |
@@ -27,17 +28,19 @@ Havana dapat memutar berkas lokal tanpa masuk akun. Fitur jaringan memakai layan
 
 ## Koleksi YouTube di Havana
 
-Buka **Koleksi → Daftar putar → YouTube · Koleksi**. Layar ini memuat daftar publik yang diimpor, arsip CSV YouTube dan daftar dari akun Google. Ketuk judul untuk membuka isi daftar di Havana. **Sinkronkan pustaka** memakai persetujuan Google melalui layanan Android. Penerbit perlu mendaftarkan klien OAuth terlebih dahulu. Havana tidak membaca kuki aplikasi lain.
+Buka **Koleksi → Daftar putar → YouTube · Koleksi**. Pilih **Hubungkan akun** untuk memilih akun Google melalui Android dan memberikan izin baca. Nama akun disimpan di preferensi privat setelah persetujuan dan dikecualikan dari cadangan. Layar ini memuat daftar publik yang diimpor, arsip CSV YouTube dan daftar dari akun Google. Ketuk judul untuk membuka isi daftar di Havana. **Sinkronkan pustaka** memakai persetujuan Google melalui layanan Android. Penerbit perlu mendaftarkan klien OAuth terlebih dahulu. Havana tidak membaca kuki aplikasi lain.
 
 Dari dalam daftar yang terhubung, pilih **Sinkronkan pustaka** untuk memuat ulang semua halaman daftar tersebut. Daftar kosong tetap terhubung. Jika permintaan gagal, salinan sebelumnya tetap tersedia. Daftar CSV hanya berubah ketika diimpor ulang.
 
-## Audio dari katalog
+## Audio dari YouTube
 
-1. Pilih **Audio · Havana** dari hasil pencarian YouTube Music, detail daftar YouTube, atau menu satu lagu. Untuk tautan video tanpa metadata, Havana meminta judul dan kanal dari YouTube melalui oEmbed.
-2. Havana memeriksa pasangan yang sudah disimpan dan judul serta artis di Koleksi. Untuk lagu yang belum tersedia, Havana meminta izin sebelum mengirim judul dan nama artis ke Internet Archive. Pilih **Batal** untuk menghentikan pencarian. Untuk satu lagu, gunakan **Pasangkan rekaman** jika berkas sudah ada di Koleksi.
-3. Pencarian memeriksa rekaman dengan penanda lisensi Creative Commons atau domain publik. Judul dan artis harus cocok pada rilis dan berkas. Havana melewati hasil ganda. Konfirmasikan daftar yang ditemukan sebelum menyimpan pasangan. Kesamaan metadata tidak menjamin rekaman identik.
-4. Pilih **Putar** untuk memakai pemutar audio Havana, **Unduh** untuk memilih format satu atau beberapa lagu, atau **Pilih format** untuk memutar satu rekaman daring dalam format tertentu. Angka di judul menunjukkan jumlah lagu tersedia dibanding seluruh entri. Buka **Koleksi → Unduh** untuk melihat progres.
-5. Sumber audio adalah berkas Koleksi atau Internet Archive. Jika tidak tersedia, video YouTube tetap dapat diputar di layar depan menggunakan pemutar tersemat sesuai izin penyedia. Havana tidak mengambil atau menyimpan aliran audio YouTube. Lihat [kebijakan layanan YouTube](https://developers.google.com/youtube/terms/developer-policies).
+1. Buka **Cari → YouTube Music**, pilih lagu dan ketuk **YouTube · Audio**. Untuk URL, gunakan **Impor daftar putar → YouTube · Video**. Di halaman daftar, tombol audio memproses ID video yang tersedia secara berurutan. Ketuk **Batal** untuk menghentikan antrean pencarian berikutnya.
+2. [NewPipeExtractor](https://github.com/TeamNewPipe/NewPipeExtractor/releases/tag/v0.27.3) memeriksa format audio publik menurut ID. Havana mempertahankan urutan dan menampilkan jumlah video yang dapat diproses. Video yang tak tersedia dilewati. Tidak ada pencarian pengganti berdasarkan judul di Internet Archive.
+3. Pilih **Putar** untuk mendengarkan melalui Media3, termasuk di latar belakang. Untuk satu video, **Pilih format** menampilkan wadah audio, bitrate dan ukuran jika tersedia. Mode hemat memakai bitrate terendah, mode biasa memilih bitrate tertinggi yang tersedia.
+4. Gunakan **Unduh** hanya untuk materi yang Anda berhak simpan dan sesuai ketentuan layanan. Konfirmasikan izin lalu pilih format. Pada daftar campuran, Havana menawarkan format bersama atau ukuran per lagu. Android dapat melanjutkan unduhan yang terputus selama tautan masih berlaku.
+5. **Koleksi → Unduh** menampilkan status. Berkas yang selesai diprioritaskan saat diputar. Havana menyimpan ID video dan pilihan format dalam pustaka. Alamat sementara berlaku terbatas dan diperbarui ketika diperlukan. Android menerima alamat media untuk menjalankan unduhan.
+
+Sesi Google dipakai untuk metadata pustaka melalui API resmi. Permintaan media publik tidak membawa kuki akun atau token OAuth. Siaran langsung, pembatasan akun, pembatasan wilayah, dan perubahan di layanan dapat membuat audio tidak tersedia. Pemutar video tersemat tersedia sebagai pilihan terpisah. Lihat [ketentuan YouTube](https://www.youtube.com/t/terms) dan [kebijakan layanan API](https://developers.google.com/youtube/terms/developer-policies).
 
 ## Memeriksa unduhan Havana
 
@@ -54,16 +57,13 @@ Katalog publik memakai struktur data halaman penyedia yang dapat berubah. Tidak 
 
 ## Memutar rekaman sendiri dari hasil pencarian
 
-1. Tambahkan berkas audio, daftar HTTPS atau album Internet Archive ke Koleksi. Cari lagu melalui YouTube Music.
-2. Havana mencocokkan judul dan artis dengan rekaman di Koleksi. Bila ada beberapa versi yang sama, pilih **⋯ → Pasangkan rekaman** pada hasil yang diinginkan. Pasangan manual tersimpan di perangkat. Untuk membatalkannya, buka menu yang sama dan pilih **Lepas pasangan**. Ikon di tiap baris daftar impor juga dapat digunakan untuk memasangkan rekaman.
-3. **Putar koleksi** membuka antrean audio dari pasangan yang tersedia. Gunakan widget, notifikasi atau layar kunci saat aplikasi berada di latar belakang. Tombol **Putar** pada hasil video tetap membuka pemutar resmi YouTube di layar depan.
-4. Jika pasangan mempunyai sumber berkas HTTPS, pilih **Unduh** pada baris atau bagian atas daftar. Havana mengambil salinan dari alamat rekaman di Koleksi. Tautan YouTube dan Spotify hanya digunakan sebagai identitas katalog. Pasangan manual, nama profil dan token akun tidak disertakan dalam cadangan.
+Gunakan **⋯ → Pasangkan rekaman** untuk menautkan berkas pribadi ke daftar impor. Tindakan ini hanya memengaruhi pencocokan koleksi. Tombol **YouTube · Audio** selalu menggunakan ID video, termasuk saat judul dan artis juga ada di pustaka lokal.
 
 ## Mendengarkan dan mengunduh rekaman terbuka
 
 Di **Cari**, masukkan kata kunci lalu pilih **Internet Archive · Creative Commons**. Jika kolom kosong, pencarian memakai kata *ambient*. Pilih album dan periksa tautan sumber serta lisensi yang dicantumkan pengunggah. Pilih **Putar** untuk streaming atau **Unduh** untuk memilih format yang tersedia. Untuk satu lagu saja, tambahkan album ke daftar putar dan buka menu lagu. Tindakan tersebut juga memasukkan metadata album ke koleksi. Periksa status unduhan melalui **Koleksi → Unduh**.
 
-Havana mengelompokkan salinan MP3, FLAC, OGG, WAV, M4A atau Opus berdasarkan berkas asal. Tidak semua album memiliki beberapa format. Penyedia dapat membatasi ketersediaan atau menghapus berkas. Unduhan tidak menyalin aliran dari pemutar YouTube atau Spotify.
+Havana mengelompokkan salinan MP3, FLAC, OGG, WAV, M4A atau Opus berdasarkan berkas asal. Tidak semua album memiliki beberapa format. Penyedia dapat membatasi ketersediaan atau menghapus berkas. Katalog ini terpisah dari audio YouTube.
 
 ## Impor dari berkas
 
@@ -82,7 +82,7 @@ Saat sinkronisasi berhasil, menu impor menampilkan nama profil bila tersedia. Si
 ### Google
 
 1. Pada proyek Google Cloud milik penerbit, aktifkan YouTube Data API v3 dan atur layar persetujuan OAuth. Tambahkan pengguna uji bila proyek masih dalam pengujian.
-2. Daftarkan klien Android dengan paket `id.hairift.havana` serta SHA-1 sertifikat APK yang digunakan. Untuk APK resmi v0.5.0, SHA-1 sertifikat adalah `4D:BB:3F:C3:E8:E5:F7:F3:EC:08:3D:F1:F7:EA:F1:76:D2:5B:FC:3D`. Build debug dan fork memerlukan pendaftaran sertifikat sendiri.
+2. Daftarkan klien Android dengan paket `id.hairift.havana` serta SHA-1 sertifikat APK yang digunakan. Untuk APK resmi v0.6.0, SHA-1 sertifikat adalah `4D:BB:3F:C3:E8:E5:F7:F3:EC:08:3D:F1:F7:EA:F1:76:D2:5B:FC:3D`. Build debug dan fork memerlukan pendaftaran sertifikat sendiri.
 3. Gunakan perangkat dengan Google Play Services dan berikan cakupan `youtube.readonly` saat diminta. Coba impor satu daftar milik akun uji. Pastikan tautan dapat dibuka dan lagu yang cocok muncul di daftar lokal.
 
 Rujukan teknis tersedia di [otorisasi Android](https://developer.android.com/identity/authorization) dan [YouTube Data API](https://developers.google.com/youtube/v3/docs/playlistItems/list).
