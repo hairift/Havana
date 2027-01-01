@@ -64,4 +64,13 @@
     <string name="w2">Havana · ミックス</string>
     <string name="w3">Havana · お気に入り</string>
     <string name="privasi">バックアップにはリンク、歌詞、履歴が含まれます。非公開で保管してください。</string>
+    <string name="tangga">ランキング</string>
+    <string name="rilis">新着リリース</string>
+    <string name="radio">ローカルラジオ</string>
+    <string name="jelajah">見つける</string>
+    <string name="jaringan">検索語を Apple に送信して情報と公式リンクを取得しますか？</string>
+    <string name="asli">端末から元のファイルを削除</string>
+    <string name="hasil">結果なし</string>
+    <string name="gerak">ジャケットの動き</string>
+    <string name="jedaotomatis">曲の終了時に停止</string>
 </resources>

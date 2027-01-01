@@ -64,4 +64,13 @@
     <string name="w2">Havana · Acak</string>
     <string name="w3">Havana · Favorit</string>
     <string name="privasi">Berkas ini berisi alamat media, lirik, dan riwayat. Simpan di tempat pribadi.</string>
+    <string name="tangga">Tangga lagu</string>
+    <string name="rilis">Rilis artis</string>
+    <string name="radio">Radio lokal</string>
+    <string name="jelajah">Jelajah</string>
+    <string name="jaringan">Kirim kata pencarian ke Apple untuk melihat metadata dan tautan resmi?</string>
+    <string name="asli">Hapus berkas asli dari perangkat</string>
+    <string name="hasil">Tidak ada hasil</string>
+    <string name="gerak">Gerak sampul</string>
+    <string name="jedaotomatis">Jeda setelah lagu</string>
 </resources>

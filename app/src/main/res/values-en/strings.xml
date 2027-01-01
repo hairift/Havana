@@ -64,4 +64,13 @@
     <string name="w2">Havana · Mix</string>
     <string name="w3">Havana · Favorites</string>
     <string name="privasi">This file includes media URLs, lyrics and history. Keep it private.</string>
+    <string name="tangga">Charts</string>
+    <string name="rilis">Artist releases</string>
+    <string name="radio">Local radio</string>
+    <string name="jelajah">Explore</string>
+    <string name="jaringan">Send the search term to Apple for metadata and official links?</string>
+    <string name="asli">Delete original file from device</string>
+    <string name="hasil">No results</string>
+    <string name="gerak">Artwork motion</string>
+    <string name="jedaotomatis">Pause after track</string>
 </resources>

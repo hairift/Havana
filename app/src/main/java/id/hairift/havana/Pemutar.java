@@ -73,6 +73,19 @@ public final class Pemutar extends MediaSessionService implements Player.Listene
         }
     }
 
+    @Override public void onPlaybackStateChanged(int keadaan) {
+        if(keadaan!=Player.STATE_ENDED || !mesin.getPlayWhenReady() || !pustaka.data.getBoolean("radio",false)
+            || pustaka.data.getLong("tidur",0)==-1) return;
+        var sumber=new Pustaka(this);
+        var lagu=new java.util.ArrayList<>(sumber.koleksi.values());
+        if(lagu.size()<2) return;
+        lagu.removeIf(l->l.alamat().equals(aktif));
+        java.util.Collections.shuffle(lagu);
+        mesin.setMediaItems(lagu.stream().limit(25).map(Lagu::media).collect(java.util.stream.Collectors.toList()));
+        mesin.prepare();
+        mesin.play();
+    }
+
     private void periksa() {
         long batas=pustaka.data.getLong("tidur",0);
         mesin.setPauseAtEndOfMediaItems(batas==-1);

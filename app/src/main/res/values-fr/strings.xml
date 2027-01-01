@@ -64,4 +64,13 @@
     <string name="w2">Havana · Mix</string>
     <string name="w3">Havana · Favoris</string>
     <string name="privasi">Contient des liens, paroles et historiques. Gardez ce fichier privé.</string>
+    <string name="tangga">Classements</string>
+    <string name="rilis">Nouveautés</string>
+    <string name="radio">Radio locale</string>
+    <string name="jelajah">Explorer</string>
+    <string name="jaringan">Envoyer la recherche à Apple pour voir les informations et liens officiels ?</string>
+    <string name="asli">Supprimer le fichier original de cet appareil</string>
+    <string name="hasil">Aucun résultat</string>
+    <string name="gerak">Pochette animée</string>
+    <string name="jedaotomatis">Pause en fin de titre</string>
 </resources>

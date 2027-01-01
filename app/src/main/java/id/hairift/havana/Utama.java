@@ -28,6 +28,12 @@ public final class Utama extends Berkas implements Player.Listener {
     private TextureView video;
     private boolean tampilVideo;
     private int gayaLirik;
+    private android.animation.ValueAnimator gerak;
+    private final int KATALOG=901;
+    private List<Katalog.Hasil> temuan=new ArrayList<>();
+    private String judulKatalog="";
+    private String hapusAsli;
+    private int permintaan;
     private SeekBar posisi;
     private TextView durasi,barisAktif;
     private final NavigableMap<Long,TextView> teksLirik=new TreeMap<>();
@@ -84,6 +90,7 @@ public final class Utama extends Berkas implements Player.Listener {
     }
 
     @Override protected void onDestroy() {
+        if(gerak!=null) gerak.cancel();
         jam.removeCallbacksAndMessages(null);
         pekerja.shutdownNow();
         if(mesin!=null) mesin.removeListener(this);
@@ -159,6 +166,7 @@ public final class Utama extends Berkas implements Player.Listener {
     @Override void segarkan() {
         if(mesin==null) return;
         if(video!=null) { mesin.clearVideoTextureView(video); video=null; }
+        if(gerak!=null) { gerak.cancel();gerak=null; }
         akar.removeAllViews();
         posisi=null;
         kontrol=null;
@@ -181,6 +189,7 @@ public final class Utama extends Berkas implements Player.Listener {
         if(halaman==R.string.beranda) beranda();
         else if(halaman==R.string.koleksi) koleksi();
         else if(halaman==R.string.cari) cari();
+        else if(halaman==KATALOG) katalog();
         else if(halaman==R.string.statistik) statistik();
         else if(halaman==R.string.setelan) setelan();
         else if(halaman==R.string.antre) antrean();
@@ -201,7 +210,7 @@ public final class Utama extends Berkas implements Player.Listener {
             atas.addView(logo,dp(42),dp(42));
             spasi(atas,8);
         } else if(!jejak.isEmpty()) ikon(atas,R.drawable.kembali,R.string.kembali,48,teks,this::kembali);
-        String nama=halaman==R.string.beranda?"Havana":halaman==R.string.opsi?detail:halaman==R.string.putar?"Havana":s(halaman);
+        String nama=halaman==R.string.beranda?"Havana":halaman==KATALOG?judulKatalog:halaman==R.string.opsi?detail:halaman==R.string.putar?"Havana":s(halaman);
         isi(atas,label(nama,25,teks,true));
         if(halaman==R.string.beranda || halaman==R.string.koleksi) {
             ikon(atas,R.drawable.tambah,R.string.tambah,48,teks,this::tambah);
@@ -346,7 +355,9 @@ public final class Utama extends Berkas implements Player.Listener {
 
     private void opsi(Lagu lagu) {
         var opsi=new ArrayList<>(Arrays.asList(s(R.string.suka),s(R.string.lanjut),s(R.string.antre),s(R.string.daftar),s(R.string.artis),s(R.string.album),s(R.string.bagikan),s(R.string.hapus)));
-        if(lagu.alamat().startsWith("https://")) opsi.add(s(R.string.unduh));
+        boolean daring=lagu.alamat().startsWith("https://");
+        if(daring) opsi.add(s(R.string.unduh));
+        if(Build.VERSION.SDK_INT>=30 && lagu.alamat().startsWith("content://media/external/audio/media/")) opsi.add(s(R.string.asli));
         pilih(lagu.judul(),opsi.toArray(new String[0]),i->{
             if(i==0) pustaka.balik("suka",lagu.alamat());
             if(i==1) mesin.addMediaItem(Math.min(mesin.getMediaItemCount(),mesin.getCurrentMediaItemIndex()+1),lagu.media());
@@ -370,9 +381,33 @@ public final class Utama extends Berkas implements Player.Listener {
                     return;
                 }
             }
-            if(i==8) unduh(lagu);
+            if(i==8 && daring) unduh(lagu);
+            else if(i==8 && Build.VERSION.SDK_INT>=30) {
+                try {
+                    hapusAsli=lagu.alamat();
+                    var konfirmasi=android.provider.MediaStore.createDeleteRequest(getContentResolver(),Collections.singletonList(Uri.parse(hapusAsli)));
+                    startIntentSenderForResult(konfirmasi.getIntentSender(),56,null,0,0,0);
+                } catch(Exception gagal) { pesan(s(R.string.gagal)); }
+            }
             segarkan();
         });
+    }
+
+    @Override protected void onActivityResult(int kode,int status,Intent hasil) {
+        if(kode==56) {
+            if(status==RESULT_OK && hapusAsli!=null) {
+                pustaka.koleksi.remove(hapusAsli);
+                pustaka.simpan();
+                if(mesin!=null) {
+                    for(int i=mesin.getMediaItemCount()-1;i>=0;i--)
+                        if(mesin.getMediaItemAt(i).mediaId.equals(hapusAsli)) mesin.removeMediaItem(i);
+                    pilihan.removeIf(l->l.alamat().equals(hapusAsli));
+                    segarkan();
+                }
+            }
+            return;
+        }
+        super.onActivityResult(kode,status,hasil);
     }
 
     private void pilihDaftar(Lagu lagu) {
@@ -401,6 +436,8 @@ public final class Utama extends Berkas implements Player.Listener {
         bukaHalaman(R.string.opsi);
     }
     private void detail() {
+        if(kunci.isEmpty() && !pilihan.isEmpty() && detail.equals(pilihan.get(0).artis()))
+            aksi(isi,s(R.string.rilis)+" · Apple Music",()->daring(detail,"album","id",true));
         if(!kunci.isEmpty()) {
             pilihan=pustaka.ambil(pustaka.daftar(kunci));
             aksi(isi,s(R.string.hapus)+" · "+detail,()->new AlertDialog.Builder(this).setMessage(detail+"?")
@@ -469,6 +506,17 @@ public final class Utama extends Berkas implements Player.Listener {
         input.setBackground(bentuk(panel,24));
         jarak(input,20,16);
         isi.addView(input,MATCH_PARENT,WRAP_CONTENT);
+        var jaringan=baris(isi);
+        jarak(jaringan,0,10);
+        isi(jaringan,tombol("Apple Music ↗",false,()->{
+            if(kueri.isEmpty()) {input.requestFocus();pesan(input.getHint().toString());return;}
+            pilih("Apple Music",new String[]{s(R.string.lagu),s(R.string.album),s(R.string.artis)},i->
+                daring(kueri,new String[]{"song","album","musicArtist"}[i],"id",false));
+        }));
+        spasi(jaringan,6);
+        isi(jaringan,tombol(s(R.string.tangga),false,()->pilih(s(R.string.tangga),
+            new String[]{"Indonesia","日本","USA","France","España","中国","Brasil","India","한국","UK"},
+            i->daring("","chart",new String[]{"id","jp","us","fr","es","cn","br","in","kr","gb"}[i],false))));
         var riwayat=grup(false);
         isi.addView(riwayat);
         var hasil=grup(false);
@@ -504,6 +552,54 @@ public final class Utama extends Berkas implements Player.Listener {
         });
         input.setText(kueri);
         input.setSelection(input.length());
+    }
+
+    private void daring(String kata,String jenis,String negara,boolean rilis) {
+        Runnable mulai=()->{
+            int tugas=++permintaan;
+            int sumber=halaman;
+            pesan("Apple Music …");
+            jalankan(()->{
+                var hasil=Katalog.temukan(kata,jenis,negara);
+                if(rilis) hasil.sort(Comparator.comparing(Katalog.Hasil::tanggal).reversed());
+                return ()->{
+                    if(tugas!=permintaan || halaman!=sumber) return;
+                    if(hasil.isEmpty()) { pesan(s(R.string.hasil));return; }
+                    temuan=hasil;
+                    judulKatalog=jenis.equals("chart")?s(R.string.tangga)+" · "+negara.toUpperCase(Locale.ROOT):kata;
+                    bukaHalaman(KATALOG);
+                };
+            });
+        };
+        if(kata.isEmpty()) mulai.run();
+        else new AlertDialog.Builder(this).setMessage(R.string.jaringan).setNegativeButton(R.string.batal,null)
+            .setPositiveButton(android.R.string.ok,(d,i)->mulai.run()).show();
+    }
+
+    private void katalog() {
+        judul(isi,"Apple Music ↗");
+        int i=0;
+        for(var hasil:temuan) {
+            var baris=baris(isi);
+            jarak(baris,0,7);
+            baris.addView(label(""+(++i),14,aksen,true),dp(28),WRAP_CONTENT);
+            var gambar=new ImageView(this);
+            gambar.setBackground(bentuk(panel,10));
+            gambar.setClipToOutline(true);
+            if(!hasil.gambar().isEmpty()) com.bumptech.glide.Glide.with(this).load(hasil.gambar()).into(gambar);
+            baris.addView(gambar,dp(50),dp(50));
+            spasi(baris,10);
+            var kolom=grup(false);
+            kolom.addView(label(hasil.nama(),16,teks,true));
+            kolom.addView(label(hasil.artis()+"  "+hasil.tanggal(),13,redup,false));
+            isi(baris,kolom);
+            klik(baris,()->tautan(hasil.tautan()));
+        }
+    }
+
+    private void tautan(String alamat) {
+        try {startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse(alamat)));}
+        catch(ActivityNotFoundException gagal) { pesan(s(R.string.gagal)); }
     }
 
     private void mini() {
@@ -545,7 +641,21 @@ public final class Utama extends Berkas implements Player.Listener {
                 int tinggi=Math.max(1,Math.min(ukuran,ukuran*mesin.getVideoSize().height/mesin.getVideoSize().width));
                 kotak.addView(video,dp(ukuran),dp(tinggi));
                 mesin.setVideoTextureView(video);
-            } else kotak.addView(gambar,dp(ukuran),dp(ukuran));
+            } else {
+                kotak.addView(gambar,dp(ukuran),dp(ukuran));
+                if(pustaka.data.getBoolean("gerak",false) && android.animation.ValueAnimator.areAnimatorsEnabled()) {
+                    gerak=android.animation.ValueAnimator.ofFloat(1f,1.045f);
+                    gerak.setDuration(10000);
+                    gerak.setRepeatMode(android.animation.ValueAnimator.REVERSE);
+                    gerak.setRepeatCount(android.animation.ValueAnimator.INFINITE);
+                    gerak.addUpdateListener(a->{
+                        float faktor=(float)a.getAnimatedValue();
+                        gambar.setScaleX(faktor);
+                        gambar.setScaleY(faktor);
+                    });
+                    gerak.start();
+                }
+            }
             wadah.addView(kotak,lebar?dp(ukuran):MATCH_PARENT,WRAP_CONTENT);
             spasi(wadah,18);
             klik(gambar,()->bukaHalaman(R.string.lirik));
@@ -798,6 +908,11 @@ public final class Utama extends Berkas implements Player.Listener {
         });
         aksi(isi,s(R.string.mode),()->pilih(s(R.string.mode),new String[]{s(R.string.gelap),s(R.string.terang),"AMOLED",s(R.string.sistem)},i->atur("mode",new String[]{"gelap","terang","oled","sistem"}[i])));
         aksi(isi,s(R.string.bahasa),this::bahasa);
+        for(int kode:new int[]{R.string.radio,R.string.gerak}) {
+            String kunci=kode==R.string.radio?"radio":"gerak";
+            boolean nilai=pustaka.data.getBoolean(kunci,false);
+            aksi(isi,s(kode)+(nilai?"  ✓":"  ○"),()->{pustaka.data.edit().putBoolean(kunci,!nilai).apply();segarkan();});
+        }
         boolean hening=pustaka.data.getBoolean("hening",false);
         aksi(isi,s(R.string.hening)+(hening?"  ✓":"  ○"),()->{pustaka.data.edit().putBoolean("hening",!hening).apply();segarkan();});
         judul(isi,s(R.string.koleksi));
@@ -807,6 +922,6 @@ public final class Utama extends Berkas implements Player.Listener {
         aksi(isi,s(R.string.bersih),()->new AlertDialog.Builder(this).setMessage(s(R.string.bersih)+"?")
             .setNegativeButton(R.string.batal,null).setPositiveButton(R.string.hapus,(d,i)->pustaka.data.edit().remove("riwayat").remove("cari").apply()).show());
         judul(isi,"Havana 0.1.0 · GPLv3");
-        aksi(isi,s(R.string.pembaruan),()->startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse("https://github.com/hairift/Havana/releases"))));
+        aksi(isi,s(R.string.pembaruan),()->tautan("https://github.com/hairift/Havana/releases"));
     }
 }

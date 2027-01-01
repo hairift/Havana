@@ -64,4 +64,13 @@
     <string name="w2">Havana · 随机</string>
     <string name="w3">Havana · 收藏</string>
     <string name="privasi">备份包含媒体链接、歌词和历史记录。请妥善保管。</string>
+    <string name="tangga">排行榜</string>
+    <string name="rilis">艺人新作</string>
+    <string name="radio">本地电台</string>
+    <string name="jelajah">发现</string>
+    <string name="jaringan">允许将搜索词发送给 Apple 以获取信息和官方链接？</string>
+    <string name="asli">删除设备上的原文件</string>
+    <string name="hasil">没有结果</string>
+    <string name="gerak">封面动画</string>
+    <string name="jedaotomatis">歌曲结束时暂停</string>
 </resources>
