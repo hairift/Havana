@@ -79,20 +79,34 @@ final class VideoResmi {
       layar.isi(arah, layar.tombol("↑", false, () -> geser.accept(-1)));
       arah.addView(hitung);
       layar.isi(arah, layar.tombol("↓", false, () -> geser.accept(1)));
-      var sentuh =
-          new GestureDetector(
-              layar,
-              new GestureDetector.SimpleOnGestureListener() {
-                @Override
-                public boolean onFling(MotionEvent awal, MotionEvent akhir, float x, float y) {
-                  if (awal == null
-                      || Math.abs(y) < Math.abs(x)
-                      || Math.abs(akhir.getY() - awal.getY()) < layar.dp(72)) return false;
-                  geser.accept(y < 0 ? 1 : -1);
-                  return true;
+      // Jarak tetap bekerja saat WebView lambat dan kecepatan usapan mendekati nol.
+      float[] awal = new float[2];
+      boolean[] tunggal = {false};
+      web.setOnTouchListener(
+          (v, e) -> {
+            switch (e.getActionMasked()) {
+              case MotionEvent.ACTION_DOWN -> {
+                awal[0] = e.getX();
+                awal[1] = e.getY();
+                tunggal[0] = true;
+              }
+              case MotionEvent.ACTION_POINTER_DOWN, MotionEvent.ACTION_CANCEL -> tunggal[0] = false;
+              case MotionEvent.ACTION_UP -> {
+                float dx = e.getX() - awal[0], dy = e.getY() - awal[1];
+                if (tunggal[0]
+                    && Math.abs(dy) > layar.dp(72)
+                    && Math.abs(dy) > Math.abs(dx) * 1.4f) {
+                  int langkah = dy < 0 ? 1 : -1;
+                  web.post(
+                      () -> {
+                        if (dialog.isShowing()) geser.accept(langkah);
+                      });
                 }
-              });
-      web.setOnTouchListener((v, e) -> sentuh.onTouchEvent(e));
+                tunggal[0] = false;
+              }
+            }
+            return false;
+          });
     }
     dialog.setContentView(wadah);
     dialog.setOnDismissListener(
